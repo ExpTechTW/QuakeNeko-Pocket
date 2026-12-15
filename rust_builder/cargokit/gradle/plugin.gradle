@@ -144,11 +144,11 @@ class CargoKitPlugin implements Plugin<Project> {
                 platforms = plugin.getTargetPlatforms().collect()
             }
 
-            // Same thing addFlutterDependencies does in flutter.gradle
-            if (buildType == "debug") {
-                platforms.add("android-x86")
-                platforms.add("android-x64")
-            }
+            // QNP patch: do not append android-x86 and android-x64 for debug.
+            // The stock copy did, matching an old flutter.gradle. Flutter 3.50
+            // already names the ABIs through -Ptarget-platform, and the two
+            // extras compiled another copy of qn-engine each. That debuginfo
+            // filled the GitHub runner while linking libqnp_bridge.so.
 
             // The task name depends on plugin properties, which are not available
             // at this point

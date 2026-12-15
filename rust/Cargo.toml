@@ -19,5 +19,16 @@ qn-engine = { git = "https://github.com/ExpTechTW/QuakeNeko", rev = "7e9d882e38c
 qn-net = { git = "https://github.com/ExpTechTW/QuakeNeko", rev = "7e9d882e38c0cabe619cb5b1c902574c8935e8f2" }
 serde_json = "1"
 
+# Debug APKs use this profile. Full debuginfo on qn-engine filled the
+# GitHub-hosted runner while linking libqnp_bridge.so (no space left on
+# device) and dominated the link time. Line tables keep a file and a line
+# on a panic in this crate. Dependency debuginfo is what consumes the disk,
+# so it is off.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

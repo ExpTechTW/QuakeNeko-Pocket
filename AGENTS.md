@@ -67,6 +67,8 @@ The copy is patched. Every change is marked `// QNP patch:`:
 - `rust_builder/cargokit/build_tool/lib/src/builder.dart` — the build log
   prints that `rustup run` line. The stock copy only records it at a level
   Flutter does not show
+- `rust_builder/cargokit/gradle/plugin.gradle` — a debug build does not
+  add `android-x86` and `android-x64` on top of `-Ptarget-platform`
 
 `rust/cargokit.yaml` sets that version for debug, release and profile.
 Git dependencies are fetched with the git CLI (`net.git-fetch-with-cli`), because a global `insteadOf` that rewrites `https://github.com/` to SSH makes Cargo's libgit2 fail authentication. `tool/dev/rust_check.sh` runs from the repo root, so `.cargo/config.toml` applies; Cargokit builds from a temp directory and passes the same setting as `extra_flags` on each profile.

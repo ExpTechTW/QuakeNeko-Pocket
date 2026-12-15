@@ -142,7 +142,8 @@ fi
 for patched in \
   rust_builder/cargokit/build_tool/lib/src/options.dart \
   rust_builder/cargokit/build_tool/lib/src/rustup.dart \
-  rust_builder/cargokit/build_tool/lib/src/builder.dart
+  rust_builder/cargokit/build_tool/lib/src/builder.dart \
+  rust_builder/cargokit/gradle/plugin.gradle
 do
   if [[ ! -f $patched ]]; then
     report "${patched} is missing — cargokit was not integrated"

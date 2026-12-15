@@ -31,6 +31,29 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // `flutter build apk --target-platform` arrives as -Ptarget-platform.
+        // The Flutter plugin then sets abiFilters to every ABI it knows, so a
+        // plugin AAR still packs the others into an APK that flag asked to
+        // keep to one. Override only when the property is set; a build
+        // without it stays the fat debug APK.
+        val targetPlatform = findProperty("target-platform") as? String
+        if (!targetPlatform.isNullOrEmpty()) {
+            val abiByPlatform =
+                mapOf(
+                    "android-arm" to "armeabi-v7a",
+                    "android-arm64" to "arm64-v8a",
+                    "android-x64" to "x86_64",
+                )
+            ndk {
+                abiFilters.clear()
+                for (name in targetPlatform.split(',')) {
+                    abiFilters +=
+                        abiByPlatform[name]
+                            ?: error("Unknown target-platform '$name'")
+                }
+            }
+        }
     }
 
     signingConfigs {
