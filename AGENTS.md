@@ -1,0 +1,256 @@
+# Working in this repository
+
+QuakeNeko Pocket is the landscape phone and tablet app for QuakeNeko, the
+seismic waveform tool. Phase 0 is the skeleton: a Flutter shell, the gates,
+and the version scheme. The Rust engine is not in the tree yet — what it will
+look like is [ROADMAP.md](ROADMAP.md).
+
+The toolchain, the gates, the commit format and the version scheme follow
+DPIP. This file describes only what this repository contains.
+
+## Where things are written down
+
+Each topic has exactly one home. Nothing below is repeated elsewhere — the
+other files point here, and this file points at them.
+
+| File | Owns |
+|---|---|
+| **[ROADMAP.md](ROADMAP.md)** | Phases, default decisions, and the planned Rust bridge |
+| **[ARCHITECTURE.md](ARCHITECTURE.md)** | Folder layout, layer rules, and the contracts that exist today: logging, state, routing, calibrated time, persistence |
+| **[DESIGN.md](DESIGN.md)** | Landscape layout, theme, icons, localization |
+| **[commit.md](commit.md)** | Commit format, in full (中文) |
+| **[pr.md](pr.md)** | Pull request title and description format (中文) |
+| **[README.md](README.md)** | What the app is, for people who do not work on it |
+| this file | Toolchain, running, verification, versions |
+
+## Toolchain
+
+**mise is required.** Not preferred — required. Without it the scripts refuse to
+run and tell you how to install it, because there is nothing to pin against and
+a build off the wrong SDK looks exactly like a build off the right one.
+
+Flutter is pinned in `mise.toml` (3.50.3). **Every workflow has a script under
+`tool/`.** Never type the toolchain yourself — not `flutter`, not `dart`, and
+not `mise exec`. A shell's PATH is resolved once and `mise activate` caches it,
+so a toolchain bump leaves the old SDK on PATH until the session is replaced,
+and a run against the wrong SDK announces nothing: it builds, it runs, its
+tests pass.
+
+| Where | What it refuses |
+|---|---|
+| `require_mise` in `tool/dev/_lib.sh` | no mise, no `mise.toml`, or a flutter that resolves outside mise's own installs |
+| `pinned` in `tool/dev/_lib.sh` | the only place a script may invoke the toolchain: it clears `GIT_*` and runs `mise exec` |
+| `tool/check/tooling.sh` | a bare toolchain command in a fenced doc block or in CI; and, for every script in `tool/`, one that does not parse, is not executable, has no shebang, or reaches the toolchain without going through `pinned` |
+| `tool/run.sh` | runs `require_mise` and `tool/check/tooling.sh` before it starts anything |
+
+`require_mise` also runs `tool/internal/apply_sdk_patches.sh`. That script
+applies `tool/patches/*.patch` when the directory exists. **It does not.**
+There is no patch in this repo, and a missing directory is a no-op. The hook
+stays so a future SDK fix has one place to live.
+
+```sh
+tool/dev/analyze.sh
+```
+
+| Do this | Run |
+|---|---|
+| Start the app | `tool/run.sh` (see [Running](#running)) |
+| Start the app on Windows | `tool/run.ps1` |
+| Run the tests | `tool/dev/test.sh` |
+| Test coverage, into `coverage/` | `tool/dev/coverage.sh` (see [Coverage](#coverage)) |
+| Format + analyze | `tool/dev/analyze.sh` |
+| Reformat in place | `tool/dev/format.sh` |
+| Resolve dependencies | `tool/dev/deps.sh` (`--offline` when pub.dev stalls) |
+| Regenerate after `@freezed` / `@JsonSerializable` edits | `tool/dev/codegen.sh` |
+| Regenerate l10n by hand (a build does it anyway) | `tool/dev/l10n.sh` |
+| Throw away the build output | `tool/dev/clean.sh` |
+| Release build | `tool/dev/build.sh {android\|android-debug\|android-profile\|bundle\|ios}` |
+| Everything CI runs, plus the local commit-message range | `tool/check.sh` |
+| Before writing any commit | `tool/commit.sh` — and `.githooks/pre-commit` runs it whether you do or not (see [commit.md](commit.md)) |
+| One-time git-hook setup | `tool/dev/setup.sh` (`tool/run.sh` does it for you) |
+| Version label, train, code, date | `tool/release/version.sh` |
+| Release note from commit messages | `tool/release/notes.sh` (nothing in CI calls it yet) |
+| Refresh `lib/core/build_info.g.dart` | `tool/release/build_info.sh` (the git hooks do this) |
+
+`tool/` is organised by what a script is for: `dev/` daily workflows, `check/`
+the CI gates, `release/` versioning and notes, `internal/` pieces other
+scripts call and nobody runs by hand.
+
+| Script | What it is |
+|---|---|
+| `tool/dev/_lib.sh` | sourced, not launched: `repo_root`, `require_mise`, `pinned`, the content-hash cache (`QNP_NO_CACHE=1` bypasses it; stamps live in `$GIT_DIR/qnp-checks`) |
+| `tool/check/commits.sh` | commit-message gate |
+| `tool/check/workflows.sh` | actionlint, via `tool/internal/pinned_tool.sh` |
+| `tool/check/workflow_security.sh` | zizmor `--offline`, via `tool/internal/pinned_tool.sh` |
+| `tool/check/layering.sh` | import-direction gate |
+| `tool/check/l10n.sh` | ARB parity and hardcoded UI strings |
+| `tool/check/storage.sh` | no `shared_preferences`; SQLite only from the allowlist |
+| `tool/check/wall_clock.sh` | every `DateTime.now()` in `lib/` needs a `// wall-clock:` reason |
+| `tool/check/pubspec_lock.sh` | no absolute path in `pubspec.lock` |
+| `tool/check/tooling.sh` | no bare toolchain command |
+| `tool/check/build_info.sh` | the committed stub and `tool/release/build_info.sh` declare the same names |
+| `tool/internal/colorize_logs.sh` | colours log tags; `tool/run.sh` pipes into it |
+| `tool/internal/merge_lcov.sh` | merges lcov reports. CI does not shard, so nothing there calls it |
+| `tool/internal/pinned_tool.sh` | downloads a checksummed actionlint or zizmor into the git directory |
+| `tool/internal/apply_sdk_patches.sh` | SDK patch hook; no-op while `tool/patches/` is absent |
+
+## Running
+
+```sh
+tool/run.sh -d "iPhone 17 Pro"
+```
+
+On Windows, `tool\run.ps1 -d "Pixel 9"` — or `bash tool/run.sh` under Git Bash
+or WSL, which is the one that colours the log. `run.ps1` deliberately does not
+pipe: `$LASTEXITCODE` is unreliable when a native command feeds a cmdlet, and a
+wrapper that reports a failed build as a success is worse than an uncoloured
+one.
+
+**This is the only supported way to start the app.** A debug build started any
+other way refuses to run. `bootstrap` reads `QNP_RUN_SH` (`tool/run.sh` and
+`tool/run.ps1` pass `--dart-define=QNP_RUN_SH=true`) and, in debug only, exits
+if it is missing. A release build is produced without the define and is not
+blocked.
+
+Arguments pass through untouched, and hot reload still works: the tool reads
+`supportsColor` from stdout and its keystrokes from stdin, and a pipe only
+touches the first.
+
+Select the device with `-d <name|id>`. A bare launch with no device, once
+piped, cannot draw the interactive picker.
+
+- `tool/run.sh` runs the pinned toolchain and pipes it through
+  `tool/internal/colorize_logs.sh`. Colour is added by the pipe, not by the
+  app: on iOS an escape sequence cannot survive the platform log path.
+- The first launch installs `.githooks` via `tool/dev/setup.sh` when
+  `core.hooksPath` is not already `.githooks`.
+- On macOS it also deletes leaked simulator DevFS directories named
+  `QuakeNeko-Pocket` plus six characters, and only when no run is live.
+- If a launch stalls at **Downloading packages**, resolve from the local cache
+  first with `tool/dev/deps.sh --offline`, then re-run.
+- The visible simulator window in Xcode 26+ is **DeviceHub.app** — it replaced
+  `Simulator.app`, and `open -a Simulator` no longer works. `tool/run.sh` boots
+  the simulator headless, so open it separately to see or touch anything:
+
+  ```sh
+  open "$(xcode-select -p)/../Applications/DeviceHub.app"
+  ```
+
+## Coverage
+
+```sh
+tool/dev/coverage.sh
+```
+
+It runs the test suite with coverage and writes `coverage/lcov.info`, plus
+`coverage/html/` where `genhtml` is installed. `tool/check.sh` calls it with
+`--if-changed`, which skips when the inputs have not changed. `--shard K/N` is
+implemented; CI does not use it.
+
+Generated code is left out by the `// coverage:ignore-file` comment.
+`build.yaml` has source_gen add it to every `.g.dart`, and `l10n.yaml` has
+gen-l10n add it to the localizations.
+
+**CI does not upload to Codecov.** The `test` job in
+`.github/workflows/ci.yml` runs `tool/dev/coverage.sh` once and uploads
+`coverage/lcov.info` as the `lcov` artifact (kept 7 days). There is no second
+job that merges shards.
+
+## Commits
+
+The full specification, with examples, is **[commit.md](commit.md)**. The parts
+worth knowing before writing one:
+
+```
+<type>(<scope>): <English summary>
+
+New(zh-Hant): <一行，使用者感覺得到的事>
+New(en-US): <the same, in English>
+```
+
+- **Each `Category(locale):` line is one changelog entry**, extracted by
+  `tool/release/notes.sh`. Categories are `New` / `Optimization` / `Fix`.
+  `zh-Hant` and `en-US` are required. `zh-Hans` and `ja-JP` are optional.
+  No other locale is accepted.
+- **There is no prose body.** Why it was done goes in a code comment.
+- `feat` / `fix` / `perf` need at least one entry line; everything else needs
+  none and does not appear in a note.
+- The category is **declared, not inferred from the type**.
+- **Rebase, never merge.** CI refuses a merge commit and a branch that is
+  behind its base (`ci.yml`, pull requests only). `tool/check.sh` does not
+  repeat that check; `tool/commit.sh --push` does, before the push.
+- **One thing per commit.** No gate can check this.
+- **Never** add a tool attribution: `Generated with …`, 🤖, a model name, or
+  an agent's name in a trailer. The gate rejects those. Do not add a
+  `Co-Authored-By:` of your own either.
+
+## Before pushing
+
+Everything the local gate runs, in order. All of it must be clean:
+
+```sh
+tool/check.sh
+```
+
+That list is what `.github/workflows/ci.yml` runs, with two differences that
+are on purpose. CI passes the push or pull-request range to
+`tool/check/commits.sh`; locally the range is commits since `origin/main`
+(or `main`). CI's codegen step diffs a clean checkout and excludes
+`lib/core/build_info.g.dart`; locally the generated files are hashed before
+and after `tool/dev/codegen.sh`. And the "rebased, no merge commit" check
+runs in CI on pull requests only — `tool/check.sh` does not run it.
+
+Individually, if you want to fail faster:
+
+```sh
+tool/check/commits.sh origin/main..HEAD
+tool/check/workflows.sh
+tool/check/workflow_security.sh
+tool/check/layering.sh
+tool/check/l10n.sh
+tool/check/storage.sh
+tool/check/wall_clock.sh
+tool/check/pubspec_lock.sh
+tool/check/tooling.sh
+tool/check/build_info.sh
+tool/dev/analyze.sh
+tool/dev/codegen.sh
+tool/dev/test.sh
+```
+
+The bash gates need only bash and python3, so they fail fast without the
+toolchain. The two workflow gates download their linters, each at a pinned
+release with a pinned checksum, the first time they run in a clone. The only
+workflow is `.github/workflows/ci.yml`. It has two jobs, `checks` and `test`.
+
+## Versions
+
+Nobody edits a version by hand. `tool/release/version.sh` derives all three
+values from git state:
+
+| | | |
+|---|---|---|
+| `label` | what a human sees | `26.1` · `26w33a` |
+| `train` | what Apple is told | `26.1` |
+| `code` | what both stores sort by | `126000298` |
+
+`SCHEME=1` (`tool/release/version.sh`). This app has never been published, so
+there is no earlier store ordinal to clear. The code is
+`1 | yy | commits this year` in `Asia/Taipei`: the smallest value in 2026 is
+`126000001`. Do not lower `SCHEME` after a store has accepted a build.
+
+A `v*` tag on HEAD is a release (`label` is the tag without `v`, `train` is
+`major.minor`). Anything else is a snapshot (`<yy>w<week><letter>`, and
+`train` is the next release after the newest `v*` tag, or `<yy>.1` when there
+is none). `pubspec.yaml`'s `version:` is a placeholder for local runs only.
+No workflow publishes a build to a store yet; when one does, it must take
+these three values from the script and refuse a `code` that is not strictly
+above every code a store has already accepted.
+
+Read the header of `tool/release/version.sh` before changing any of it.
+
+## Reporting
+
+Say what was actually done. If a test fails, show the output; if a step was
+skipped, say so. Do not report work as finished until it is verified — the
+list under *Before pushing* is what "verified" means here.
