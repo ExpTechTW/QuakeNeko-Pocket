@@ -1,0 +1,34 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  # Tighten typing so the API-parsing surface can't quietly use `dynamic`:
+  # a raw `data['mag']` or unchecked cast becomes an analysis error, not a
+  # runtime surprise on a renamed field.
+  language:
+    strict-casts: true
+    strict-raw-types: true
+  exclude:
+    # Build output, incl. SPM-checked-out dependency sources.
+    - build/**
+    # Generated code (freezed / json_serializable / l10n).
+    - "**/*.freezed.dart"
+    - "**/*.g.dart"
+    - lib/l10n/gen/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
+  errors:
+    # Logging must go through core/logging Log — never print/debugPrint.
+    avoid_print: error
+
+linter:
+  rules:
+    avoid_print: true
+    # Every import in lib/ is `package:quakeneko_pocket/…`. tool/check/layering.sh reads
+    # imports with grep and recognises only that form, so a relative import
+    # would carry a cross-layer dependency straight past it — this is what
+    # makes "the gate saw every import" true rather than merely usual.
+    always_use_package_imports: true
