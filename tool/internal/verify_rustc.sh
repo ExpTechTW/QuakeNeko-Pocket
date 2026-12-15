@@ -4,15 +4,19 @@
 #     tool/internal/verify_rustc.sh android <build-log> <apk>
 #     tool/internal/verify_rustc.sh ios <build-log> <Runner.app>
 #
-# cargokit prints `rustup run 1.100.1 cargo build` because the vendored patch
-# names the toolchain. The log has to contain that line. The binary has to
-# agree: libstd's debug builds carry `rustc version 1.100.1`, and a release
-# build that strips that sentence still carries the compiler's source path
-# `/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/`, which is the commit that
-# sentence names (1.100.1, 2026-11-25). Either one in the artifact is enough.
+# Android: cargokit's stdout reaches the Flutter log, so the log has to contain
+# `rustup run 1.100.1 cargo build` and must not build through stable, beta, or
+# nightly. The APK's arm64 `libqnp_bridge.so` has to carry the same compiler.
+# The APK must also contain only `lib/arm64-v8a/`.
 #
-# The Android APK must also contain only `lib/arm64-v8a/`. The workflow asks
-# the build for that one ABI; this is what notices if the flag was dropped.
+# iOS: Xcode drops cargokit's stdout, so the Flutter log never has that line.
+# The check is the binary. libstd's debug builds carry `rustc version 1.100.1`,
+# and a release build that strips that sentence still carries
+# `/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/`, the commit that sentence
+# names (1.100.1, 2026-11-25). Either one is enough. The vendored cargokit
+# (`logging.dart`) writes only to stdout and stderr and opens no log file, so
+# there is nothing else to read; the <build-log> argument is accepted and
+# ignored on iOS.
 source "$(dirname "${BASH_SOURCE[0]}")/../dev/_lib.sh"
 cd "$(repo_root)"
 
@@ -29,19 +33,30 @@ platform=$1
 log=$2
 artifact=$3
 
-[[ -f $log ]] || {
-  echo "no build log at $log" >&2
-  exit 1
-}
-if ! grep -qF "rustup run $version cargo build" "$log"; then
-  echo "the build log never ran \`rustup run $version cargo build\`" >&2
-  echo "cargokit did not select the pinned toolchain" >&2
-  exit 1
-fi
-if grep -qE 'rustup run (stable|beta|nightly) cargo build' "$log"; then
-  echo "the build log also ran cargo through rustup's stable/beta/nightly channel" >&2
-  exit 1
-fi
+case "$platform" in
+android)
+  [[ -f $log ]] || {
+    echo "no build log at $log" >&2
+    exit 1
+  }
+  if ! grep -qF "rustup run $version cargo build" "$log"; then
+    echo "the build log never ran \`rustup run $version cargo build\`" >&2
+    echo "cargokit did not select the pinned toolchain" >&2
+    exit 1
+  fi
+  if grep -qE 'rustup run (stable|beta|nightly) cargo build' "$log"; then
+    echo "the build log also ran cargo through rustup's stable/beta/nightly channel" >&2
+    exit 1
+  fi
+  ;;
+ios)
+  # See the header: the Flutter log is not cargokit's stdout on iOS.
+  ;;
+*)
+  echo "unknown platform $platform" >&2
+  exit 2
+  ;;
+esac
 
 python3 -I - "$platform" "$artifact" "$version" "$commit" <<'PY'
 import pathlib, sys, zipfile

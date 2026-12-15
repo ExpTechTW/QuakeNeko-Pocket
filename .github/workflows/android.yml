@@ -93,6 +93,11 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-
 
+      # The debug link of libqnp_bridge.so needs the room the image spends on
+      # toolchains this job never runs. The script refuses outside CI.
+      - name: Free runner disk
+        run: bash tool/internal/free_runner_disk.sh
+
       # One ABI. `tool/dev/build.sh` already forwards arguments to
       # `flutter build`, so the arm64 limit does not need a new mode.
       - name: Build the arm64 debug APK
