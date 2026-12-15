@@ -1,0 +1,29 @@
+{
+  "id": "main",
+  "rows": [
+    {
+      "nslc": {
+        "net": "TW",
+        "sta": "NACB",
+        "loc": "",
+        "cha": "BHZ"
+      },
+      "kind": "wave"
+    }
+  ],
+  "window": {
+    "kind": "fixed",
+    "t0": 1765000000,
+    "t1": 1765000060
+  },
+  "px_width": 900,
+  "display": {
+    "utc_offset_secs": 28800,
+    "filter": {
+      "kind": "highpass",
+      "low_hz": 1,
+      "zero_phase": true
+    },
+    "axis_px_width": 450
+  }
+}

@@ -1,0 +1,25 @@
+[
+  {
+    "id": "earthscope-tw",
+    "name": "EarthScope",
+    "protocol": "seedlink",
+    "enabled": true,
+    "endpoint": "rtserve.earthscope.org:18000",
+    "fdsn": "https://service.earthscope.org",
+    "discover_taiwan": false,
+    "filter": "",
+    "poll_secs": 10,
+    "use_seedlink": true,
+    "use_fdsn": false,
+    "streams": [
+      {"net": "TW", "sta": "KMNB", "loc": "", "cha": "BHZ"},
+      {"net": "TW", "sta": "NACB", "loc": "", "cha": "BHZ"},
+      {"net": "TW", "sta": "SSLB", "loc": "", "cha": "BHZ"},
+      {"net": "TW", "sta": "TPUB", "loc": "", "cha": "BHZ"},
+      {"net": "TW", "sta": "TWGB", "loc": "", "cha": "BHZ"},
+      {"net": "TW", "sta": "YHNB", "loc": "", "cha": "BHZ"},
+      {"net": "TW", "sta": "YULB", "loc": "", "cha": "BHZ"},
+      {"net": "IU", "sta": "TATO", "loc": "00", "cha": "BHZ"}
+    ]
+  }
+]

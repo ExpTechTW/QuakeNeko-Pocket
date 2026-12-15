@@ -1,0 +1,37 @@
+{
+  "id": "main",
+  "rows": [
+    {
+      "nslc": {
+        "net": "TW",
+        "sta": "KMNB",
+        "loc": "",
+        "cha": "BHZ"
+      },
+      "kind": "wave"
+    },
+    {
+      "nslc": {
+        "net": "IU",
+        "sta": "TATO",
+        "loc": "00",
+        "cha": "BHZ"
+      },
+      "kind": "wave"
+    }
+  ],
+  "window": {
+    "kind": "live",
+    "span_s": 60
+  },
+  "px_width": 900,
+  "display": {
+    "utc_offset_secs": 28800,
+    "filter": {
+      "kind": "bandpass",
+      "low_hz": 1,
+      "high_hz": 10
+    },
+    "axis_px_width": 450
+  }
+}
