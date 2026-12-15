@@ -69,6 +69,7 @@ The copy is patched. Every change is marked `// QNP patch:`:
   Flutter does not show
 
 `rust/cargokit.yaml` sets that version for debug, release and profile.
+Git dependencies are fetched with the git CLI (`net.git-fetch-with-cli`), because a global `insteadOf` that rewrites `https://github.com/` to SSH makes Cargo's libgit2 fail authentication. `tool/dev/rust_check.sh` runs from the repo root, so `.cargo/config.toml` applies; Cargokit builds from a temp directory and passes the same setting as `extra_flags` on each profile.
 `tool/check/rust_toolchain.sh` refuses a mismatch with `mise.toml`, and
 refuses a tree whose `// QNP patch:` markers are gone. Re-running integrate
 overwrites the copy; the gate is what says so.

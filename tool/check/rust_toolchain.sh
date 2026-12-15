@@ -6,6 +6,10 @@
 # Two copies of the version, and they have to be the same string:
 #   - mise.toml tools.rust.version
 #   - every `toolchain:` in rust/cargokit.yaml
+# Git dependencies are fetched with the git CLI. The repo-root
+# `.cargo/config.toml` covers `tool/dev/rust_check.sh` (cargo walks up from
+# the working directory). Cargokit cds away from that file, so each profile's
+# `extra_flags` repeats `net.git-fetch-with-cli=true`.
 # And the vendored cargokit copy has to still carry its `// QNP patch:`
 # markers. `flutter_rust_bridge_codegen integrate` recopies that tree and
 # would silently go back to `rustup run stable`.
@@ -70,6 +74,70 @@ else
   done
 fi
 
+if ! python3 - <<'PY'
+import re
+import sys
+from pathlib import Path
+
+want = ["--config", "net.git-fetch-with-cli=true"]
+text = Path("rust/cargokit.yaml").read_text(encoding="utf-8")
+parts = re.split(r"(?m)^  (debug|release|profile):\s*$", text)
+found = {}
+items = iter(parts[1:])
+for name, body in zip(items, items):
+    found[name] = body
+
+missing = [name for name in ("debug", "release", "profile") if name not in found]
+if missing:
+    print(
+        "rust/cargokit.yaml missing profiles: " + ", ".join(missing),
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+
+def flags_of(body):
+    flow = re.search(r"extra_flags:\s*\[([^\]]*)\]", body)
+    if flow:
+        return [a or b for a, b in re.findall(r'"([^"]*)"|\'([^\']*)\'', flow.group(1))]
+    block = re.search(r"(?m)^    extra_flags:\s*$", body)
+    if not block:
+        return []
+    flags = []
+    for line in body[block.end() :].splitlines():
+        if line.startswith("      - "):
+            flags.append(line[8:].strip().strip("\"'"))
+            continue
+        if line.strip():
+            break
+    return flags
+
+
+for name in ("debug", "release", "profile"):
+    got = flags_of(found[name])
+    if got != want:
+        print(
+            f"rust/cargokit.yaml {name} extra_flags must be {want}, got {got}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
+cfg_path = Path(".cargo/config.toml")
+if not cfg_path.is_file():
+    print(".cargo/config.toml is missing", file=sys.stderr)
+    sys.exit(1)
+cfg = cfg_path.read_text(encoding="utf-8")
+if "[net]" not in cfg or not re.search(r"(?m)^git-fetch-with-cli\s*=\s*true\s*$", cfg):
+    print(
+        ".cargo/config.toml must set [net] git-fetch-with-cli = true",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+PY
+then
+  fail=1
+fi
+
 # Files integrate overwrites. Each one has to mention the patch by name.
 for patched in \
   rust_builder/cargokit/build_tool/lib/src/options.dart \
@@ -88,7 +156,8 @@ done
 if ((fail)); then
   printf '\nThe bridge builds with one Rust. mise.toml picks it; cargokit.yaml repeats it;\n' >&2
   printf 'the vendored cargokit copy is what actually passes it to rustup.\n' >&2
+  printf 'Git dependencies use the git CLI: .cargo/config.toml, and extra_flags on every profile.\n' >&2
   exit 1
 fi
 
-echo "rust toolchain OK — cargokit builds with mise's rust ${parsed[0]}."
+echo "rust toolchain OK — cargokit builds with mise's rust ${parsed[0]}, git fetch via the git CLI."

@@ -1,9 +1,17 @@
 # The compiler mise.toml pins. Both profiles, and the profile build: a missing
 # profile entry falls back to the `stable` channel, which this pin replaces.
+#
+# `extra_flags` is the yaml key for `CargoBuildOptions.flags`. Cargokit appends
+# them to `cargo build`. It cds to a temp directory first, so the repo-root
+# `.cargo/config.toml` is not on that walk; the flag has to travel with the
+# command. `tool/dev/rust_check.sh` stays at the repo root and reads the file.
 cargo:
   debug:
     toolchain: "1.100.1"
+    extra_flags: ["--config", "net.git-fetch-with-cli=true"]
   release:
     toolchain: "1.100.1"
+    extra_flags: ["--config", "net.git-fetch-with-cli=true"]
   profile:
     toolchain: "1.100.1"
+    extra_flags: ["--config", "net.git-fetch-with-cli=true"]

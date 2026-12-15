@@ -1,0 +1,11 @@
+# Cargo finds this file by walking up from the current directory.
+# `tool/dev/rust_check.sh` invokes cargo from the repo root, so this applies.
+# Cargokit cds into a temp directory before `cargo build` and does not see it;
+# those builds pass the same setting as `extra_flags` in `rust/cargokit.yaml`.
+#
+# libgit2 does not honour an `insteadOf` rewrite the way the git CLI does.
+# A global rewrite of https://github.com/ to SSH makes the built-in fetch
+# fail authentication. The git CLI uses the same keys as an ordinary clone.
+# A runner without that rewrite fetches the public repository over HTTPS.
+[net]
+git-fetch-with-cli = true
