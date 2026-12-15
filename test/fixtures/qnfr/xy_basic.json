@@ -1,0 +1,69 @@
+{
+  "viewport": "xy",
+  "now": 20,
+  "t0": 10,
+  "t1": 20,
+  "dt": 1,
+  "k0": 100,
+  "rows": [
+    {
+      "label": "TW.NACB..BHZ",
+      "rate": 40,
+      "yMin": -40,
+      "yMax": 0,
+      "latencyS": null,
+      "mode": "xy",
+      "count": 2,
+      "coverage": [
+        {
+          "state": "held",
+          "t0": 0,
+          "t1": 10
+        }
+      ],
+      "picks": [
+        {
+          "phase": "P",
+          "time": 4,
+          "polarity": "up",
+          "weight": 1
+        }
+      ],
+      "arrivals": [],
+      "grid": null,
+      "xy": {
+        "kind": "spectra",
+        "xMin": 1,
+        "xMax": 100,
+        "yMin": -40,
+        "yMax": 0,
+        "xLog": true,
+        "xTicks": [
+          {
+            "v": 10,
+            "label": "10"
+          }
+        ],
+        "yTicks": [
+          {
+            "v": 0,
+            "label": "0"
+          }
+        ],
+        "xLabel": "axis.frequency_hz",
+        "yLabel": "axis.power_db",
+        "missing": [
+          "TW.NACB..BHE"
+        ]
+      },
+      "samples": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  ],
+  "ticks": [],
+  "helicorder": null
+}

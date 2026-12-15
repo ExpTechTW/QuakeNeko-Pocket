@@ -1,0 +1,44 @@
+{
+  "viewport": "spectro-reuse",
+  "now": 1000,
+  "t0": 900,
+  "t1": 1000,
+  "dt": 1,
+  "k0": 900,
+  "rows": [
+    {
+      "label": "TW.SSLB..BHZ",
+      "rate": 40,
+      "yMin": -80,
+      "yMax": -10,
+      "latencyS": null,
+      "mode": "spectrogram",
+      "count": 0,
+      "coverage": [],
+      "picks": [],
+      "arrivals": [],
+      "grid": {
+        "k0": 8,
+        "dt": 0.25,
+        "cols": 4,
+        "bins": 3,
+        "fMin": 2,
+        "fMax": 24,
+        "fNyq": 48,
+        "dbMin": -80,
+        "dbMax": -10,
+        "hasPayload": false,
+        "freqTicks": [
+          {
+            "f": 12,
+            "label": "12"
+          }
+        ]
+      },
+      "xy": null,
+      "samples": []
+    }
+  ],
+  "ticks": [],
+  "helicorder": null
+}

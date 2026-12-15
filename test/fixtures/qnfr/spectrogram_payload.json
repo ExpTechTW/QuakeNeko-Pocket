@@ -1,0 +1,65 @@
+{
+  "viewport": "spectro",
+  "now": 20,
+  "t0": 10,
+  "t1": 20,
+  "dt": 1,
+  "k0": 100,
+  "rows": [
+    {
+      "label": "TW.SSLB..BHZ",
+      "rate": 40,
+      "yMin": -80,
+      "yMax": -10,
+      "latencyS": 1.5,
+      "mode": "spectrogram",
+      "count": 6,
+      "coverage": [],
+      "picks": [],
+      "arrivals": [],
+      "grid": {
+        "k0": 8,
+        "dt": 0.25,
+        "cols": 4,
+        "bins": 3,
+        "fMin": 0,
+        "fMax": 24,
+        "fNyq": 24,
+        "dbMin": -80,
+        "dbMax": -10,
+        "hasPayload": true,
+        "freqTicks": [
+          {
+            "f": 6,
+            "label": "6"
+          },
+          {
+            "f": 12,
+            "label": "12"
+          },
+          {
+            "f": 24,
+            "label": "24"
+          }
+        ]
+      },
+      "xy": null,
+      "samples": [
+        -30,
+        -20,
+        -10,
+        -28,
+        -18,
+        -8,
+        -26,
+        -16,
+        -6,
+        -24,
+        -14,
+        -4
+      ]
+    }
+  ],
+  "ticks": [],
+  "helicorder": null
+}

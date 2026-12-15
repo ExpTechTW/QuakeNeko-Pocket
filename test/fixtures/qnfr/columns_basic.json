@@ -1,0 +1,74 @@
+{
+  "viewport": "columns",
+  "now": 1000,
+  "t0": 900,
+  "t1": 1000,
+  "dt": 1,
+  "k0": 900,
+  "rows": [
+    {
+      "label": "TW.NACB..BHZ",
+      "rate": 20,
+      "yMin": -2,
+      "yMax": 2,
+      "latencyS": 1.5,
+      "mode": "columns",
+      "count": 2,
+      "coverage": [
+        {
+          "state": "held",
+          "t0": 900,
+          "t1": 1000
+        }
+      ],
+      "picks": [
+        {
+          "phase": "P",
+          "time": 950,
+          "polarity": "up",
+          "weight": 1
+        }
+      ],
+      "arrivals": [],
+      "grid": null,
+      "xy": null,
+      "samples": [
+        1,
+        2.5,
+        -3,
+        4
+      ]
+    },
+    {
+      "label": "TW.NACB..BHN",
+      "rate": 100,
+      "yMin": -4,
+      "yMax": 4,
+      "latencyS": null,
+      "mode": "columns",
+      "count": 1,
+      "coverage": [],
+      "picks": [],
+      "arrivals": [],
+      "grid": null,
+      "xy": null,
+      "samples": [
+        0.5,
+        -0.5
+      ]
+    }
+  ],
+  "ticks": [
+    {
+      "t": 960,
+      "major": true,
+      "label": "00:16:00"
+    },
+    {
+      "t": 930,
+      "major": false,
+      "label": null
+    }
+  ],
+  "helicorder": null
+}

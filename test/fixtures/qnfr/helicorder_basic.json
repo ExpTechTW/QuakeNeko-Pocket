@@ -1,0 +1,79 @@
+{
+  "viewport": "helicorder",
+  "now": 1072.5,
+  "t0": 0,
+  "t1": 60,
+  "dt": 0.5,
+  "k0": 0,
+  "rows": [
+    {
+      "label": "08:00",
+      "rate": 20,
+      "yMin": -2.5,
+      "yMax": 2.5,
+      "latencyS": null,
+      "mode": "columns",
+      "count": 2,
+      "coverage": [
+        {
+          "state": "held",
+          "t0": 1000,
+          "t1": 1060
+        }
+      ],
+      "picks": [],
+      "arrivals": [],
+      "grid": null,
+      "xy": null,
+      "samples": [
+        0.5,
+        1,
+        -0.5,
+        0.25
+      ]
+    },
+    {
+      "label": "08:01",
+      "rate": 20,
+      "yMin": -2.5,
+      "yMax": 2.5,
+      "latencyS": null,
+      "mode": "columns",
+      "count": 2,
+      "coverage": [
+        {
+          "state": "awaiting",
+          "t0": 1060,
+          "t1": 1072.5
+        }
+      ],
+      "picks": [],
+      "arrivals": [],
+      "grid": null,
+      "xy": null,
+      "samples": [
+        1.5,
+        2,
+        -1,
+        0.5
+      ]
+    }
+  ],
+  "ticks": [
+    {
+      "t": 0,
+      "major": true,
+      "label": "0"
+    }
+  ],
+  "helicorder": {
+    "lineS": 60,
+    "lines": [
+      1000,
+      1060
+    ],
+    "nowLine": 1,
+    "nowOffsetS": 12.5,
+    "half": 2.5
+  }
+}

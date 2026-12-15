@@ -1,0 +1,11 @@
+{
+  "viewport": "empty",
+  "now": 500,
+  "t0": 400,
+  "t1": 500,
+  "dt": 1,
+  "k0": 0,
+  "rows": [],
+  "ticks": [],
+  "helicorder": null
+}

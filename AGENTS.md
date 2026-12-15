@@ -90,6 +90,7 @@ tool/dev/analyze.sh
 | Regenerate after `@freezed` / `@JsonSerializable` edits | `tool/dev/codegen.sh` |
 | Regenerate the Rust bridge bindings | `tool/dev/frb_codegen.sh` |
 | Format, clippy and test the bridge crate | `tool/dev/rust_check.sh` |
+| Regenerate the QNFR frame fixtures | `tool/gen/qnfr_fixtures.sh` |
 | Regenerate l10n by hand (a build does it anyway) | `tool/dev/l10n.sh` |
 | Throw away the build output | `tool/dev/clean.sh` |
 | Release build | `tool/dev/build.sh {android\|android-debug\|android-profile\|bundle\|ios\|ios-sim}` |
@@ -101,14 +102,15 @@ tool/dev/analyze.sh
 | Refresh `lib/core/build_info.g.dart` | `tool/release/build_info.sh` (the git hooks do this) |
 
 `tool/` is organised by what a script is for: `dev/` daily workflows, `check/`
-the CI gates, `release/` versioning and notes, `internal/` pieces other
-scripts call and nobody runs by hand.
+the CI gates, `release/` versioning and notes, `gen/` fixture and code
+generators, `internal/` pieces other scripts call and nobody runs by hand.
 
 | Script | What it is |
 |---|---|
 | `tool/dev/_lib.sh` | sourced, not launched: `repo_root`, `require_mise`, `pinned`, the content-hash cache (`QNP_NO_CACHE=1` bypasses it; stamps live in `$GIT_DIR/qnp-checks`) |
 | `tool/dev/frb_codegen.sh` | regenerates the flutter_rust_bridge bindings |
 | `tool/dev/rust_check.sh` | format, clippy and tests for `rust/` |
+| `tool/gen/qnfr_fixtures.sh` | rewrites `test/fixtures/qnfr/` with `qn-engine`'s own `encode_frame` (the ignored test in `rust/tests/qnfr_fixtures.rs`); `tool/dev/rust_check.sh` only checks that the committed fixtures still `decode_frame`, so run this after bumping the QuakeNeko rev |
 | `tool/check/commits.sh` | commit-message gate |
 | `tool/check/workflows.sh` | actionlint, via `tool/internal/pinned_tool.sh` |
 | `tool/check/workflow_security.sh` | zizmor `--offline`, via `tool/internal/pinned_tool.sh` |
