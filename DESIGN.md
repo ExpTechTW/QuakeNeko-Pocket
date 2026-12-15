@@ -20,13 +20,19 @@ Android 16 ignores that lock on a large screen (smallest width ≥ 600 dp). A
 window that is taller than it is wide must still layout. `HomePage` is the
 example (`lib/features/home/presentation/home_page.dart`):
 
-- A status row (name, connection, settings) stays on top in both shapes.
+- A status row stays on top in both shapes: name, engine version, the
+  connection chip, and the settings button at the far end.
 - When `maxWidth >= maxHeight`, a row: the channel list at 280 px (or the
   window, if that is narrower) and the waveform filling the rest.
 - When `maxWidth < maxHeight`, a column: the channel list, then the waveform
   at twice that flex.
 
-Both panes are placeholders. The split is the layout later views reuse.
+`HomePage` only lays out its three slots; the router fills them (see
+[ARCHITECTURE.md § Waveform](ARCHITECTURE.md#waveform)). Channel rows are
+one line, short enough that the eight defaults fit a phone held sideways.
+Controls drawn over the plot sit in one rounded, mostly opaque pill at the
+top right, and row labels have a backing, so neither reads as part of a
+trace.
 
 ## Theme
 

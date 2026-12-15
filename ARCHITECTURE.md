@@ -23,15 +23,16 @@ lib/
 │   └── settings/          # SettingKey registry + SettingsStore
 ├── features/
 │   ├── home/presentation/home_page.dart
-│   └── settings/presentation/settings_page.dart
+│   ├── settings/presentation/settings_page.dart
+│   └── wave/{data,domain,presentation}
 ├── l10n/                  # ARB sources; gen/ is generated
 └── shared/
     └── navigation/app_routes.dart
 ```
 
 A feature's folder is `lib/features/<name>/{data,domain,presentation}`. Home
-and settings have only `presentation` today. `data/` and `domain/` appear when
-the feature has a model and a repository. `shared/` is for code used by more
+and settings have only `presentation`; wave has all three. `data/` and
+`domain/` appear when the feature has a model and a repository. `shared/` is for code used by more
 than one feature. `core/` must stay feature-agnostic.
 
 ## Layer rules
@@ -106,14 +107,15 @@ and on the console.
 `bootstrap()` opens the settings database, initializes the Rust bridge, starts
 one engine session, and builds a `SharedDeps` (`lib/core/di/shared_deps.dart`).
 That object holds the `SettingsStore`, an `EngineInfo` — the bridge crate's
-version and `qn-engine`'s version, both read once at startup — and an
-`EngineClient`. The status bar shows the engine version. `coreProviders`
-(`lib/core/di/core_providers.dart`) turns it into `List<SingleChildWidget>` —
-a `ChangeNotifierProvider<SettingsStore>`, a `Provider<EngineInfo>`, and a
-`Provider<EngineClient>`.
+version and `qn-engine`'s version, both read once at startup — an
+`EngineClient`, and the `EngineTimeSource`. The status bar shows the engine
+version. `coreProviders` (`lib/core/di/core_providers.dart`) turns it into
+`List<SingleChildWidget>` — a `ChangeNotifierProvider<SettingsStore>`, a
+`Provider<EngineInfo>`, a `Provider<EngineClient>`, and a
+`Provider<EngineTimeSource>`.
 `QnpApp` puts that list in a `MultiProvider`. Feature state, when a feature
 has any, lives in that feature's `presentation` and is added to the same list,
-not as a field on `QnpApp`.
+not as a field on `QnpApp`: `waveProviders` follows `coreProviders` there.
 
 ## Routing
 
@@ -135,11 +137,15 @@ the corrected UTC instant. `AppTime.utc8` / `AppTime.taipei` shift that
 instant by Taiwan's fixed +8 offset so the calendar fields read as Taipei
 wall time. The `DateTime` stays flagged UTC.
 
-The reading comes from a `TimeSource`. `bootstrap` installs
-`ZeroOffsetTimeSource`: device UTC, offset zero, `isSynced == false`. That is
-the stand-in. The Rust engine's `NetClock` will be another `TimeSource`,
-installed in the same place — see [ROADMAP.md](ROADMAP.md) Phase 2. Until
-then, do not pretend the clock is synced.
+The reading comes from a `TimeSource`. `bootstrap` installs an
+`EngineTimeSource` (`lib/core/realtime/engine_time_source.dart`). It starts at
+offset zero with `isSynced == false`, and stays that way when the engine did
+not start. Each engine `stats` notice carries the engine `NetClock`'s
+`ntp.offset_s` and `ntp.synced`; `WaveController` passes them to
+`EngineTimeSource.update`. `offset_s` is what `NetClock` adds to the local
+clock, so it has the same sign as `TimeSource.offset` — the derivation and the
+QuakeNeko source lines are in that file's header. `ZeroOffsetTimeSource`
+is still `AppTime`'s default before `install`, and what the tests use.
 
 Read server or packet time through `AppTime`, never `DateTime.now()`. A device
 clock and a server clock subtracted give the offset between the clocks, not
@@ -205,3 +211,40 @@ methods take the same JSON the desktop Tauri handlers take.
 
 `engine_self_test` spawns an offline engine and drops it. Nothing in the app
 calls it. The compiler the build actually runs is [AGENTS.md](AGENTS.md).
+
+## Waveform
+
+`lib/features/wave/` is the live waveform. Presentation depends on the domain
+interface `WaveFeed`; the data layer's `WaveRepository` implements it over the
+`EngineClient`, decodes QNFR frames (a payload that does not decode is logged
+and dropped), and splits `status` and `stats` notices into
+`ConnectionState` and `EngineStats`. `QnpApp` hands `WaveRepository.new` to
+`waveProviders`, because presentation may not import data.
+
+`connectDefault` sends `connect_sources` with one EarthScope SeedLink source
+and eight explicit vertical channels (`defaultDataSource`,
+`defaultChannels`), then subscribes them. It does not call the engine's
+`connect`: that one waits on `INFO STREAMS` before any data arrives.
+`test/fixtures/viewport/` holds the viewport and source JSON this side
+sends, and `rust/tests/viewport_json.rs` deserializes the same files into
+`qn_engine`'s `ViewportSpec` and `DataSourceConfig`, so a wire-format drift
+fails `tool/dev/rust_check.sh`.
+
+`WaveController` (a `ChangeNotifier`) owns the feed. It keeps the visible
+channels, live or fixed window, span, filter and plot width, and sends one
+`set_viewport` at most every 100 ms, the last change always included. It is
+stale when the link is not `connected` or no frame arrived within 3 s,
+measured on a `Stopwatch`. While stale, `displayLive` is false and
+`displayFixedT1` is the last frame's `now`, so the plot stops instead of
+extrapolating into data that is not there.
+
+`WaveStackView` draws the `columns` rows. Geometry — one `Float32List` of
+line segments per row, the row labels, coverage marks — is built in
+`WaveStackLayers` only when the frame, size, span, style or window mode
+changes. Between frames a `Ticker` advances a `ValueNotifier` and the painter
+translates by that many device pixels; nothing is rebuilt on a vsync.
+
+The router composes the screen: `HomePage` is a layout shell with
+`statusTrailing`, `sidePanel` and `mainPanel` slots, filled with
+`WaveStatusChip`, `WaveChannelPanel` and `WavePlotPanel`. Home cannot import
+another feature's presentation; the app layer can.

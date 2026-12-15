@@ -32,10 +32,12 @@ a gate or the analyzer will tell you.
   gate only requires a reason comment; a wrong reason still passes.
   → [ARCHITECTURE.md § Calibrated time](ARCHITECTURE.md#calibrated-time)
 - **A live waveform that is `stale` or `offline` must never be presented as
-  current.** The SeedLink feed is not in the app yet. The first view that draws
-  it still has to say so — a trace that stopped updating, drawn as if it were
-  live, is the failure this rule exists for.
-  → [ROADMAP.md](ROADMAP.md) Phase 2
+  current.** `WaveController.isStale` is true when the link is not `connected`
+  or no frame arrived within 3 s; `displayLive` / `displayFixedT1` then freeze
+  the plot at the last frame's `now` and the plot shows the outage banner. A
+  new view that draws live data reads the same flags — a trace that stopped
+  updating, drawn as if it were live, is the failure this rule exists for.
+  → [ARCHITECTURE.md § Waveform](ARCHITECTURE.md#waveform)
 - **Landscape is the only supported orientation, and a portrait window must
   still layout.** Android 16 ignores an app's orientation lock on a large
   screen (smallest width ≥ 600 dp). Phones honour the lock; a tablet turned

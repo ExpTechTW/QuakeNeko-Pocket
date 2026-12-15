@@ -84,6 +84,10 @@ rust/  (crate qnp_bridge)
 - 連線狀態;`stale` / `offline` 的資料不能顯示成即時
 - 引擎校時(`NetClock`)接到 `AppTime`
 
+驗收(2026-12-16):iOS 模擬器上 8 條預設頻道顯示即時波形,`tool/check.sh` 全綠。
+沒做、往後排:背景探索測站與測站搜尋 UI;第二個資料來源(`exptech-studio`);
+coverage 短空隙合併與 loading 斜線動畫。
+
 ### Phase 3 — 視圖
 
 - Helicorder、頻譜圖(7 種配色、dB 範圍)、頻譜、質點軌跡
