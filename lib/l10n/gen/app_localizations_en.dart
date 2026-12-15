@@ -15,9 +15,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'QuakeNeko Pocket';
 
   @override
-  String get connectionOffline => 'Not connected';
-
-  @override
   String engineVersion(String version) {
     return 'Engine $version';
   }
@@ -26,10 +23,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLabel => 'Settings';
 
   @override
-  String get channelListPlaceholder => 'Channels';
+  String get wavePhaseConnecting => 'Connecting…';
 
   @override
-  String get waveformPlaceholder => 'Waveform';
+  String get wavePhaseConnected => 'Connected';
+
+  @override
+  String get wavePhaseReconnecting => 'Reconnecting…';
+
+  @override
+  String get wavePhaseError => 'Connection error';
+
+  @override
+  String get wavePhaseDisconnected => 'Disconnected';
+
+  @override
+  String get wavePhaseUnknown => 'Unknown';
+
+  @override
+  String waveLinkLatency(String seconds) {
+    return 'Latency $seconds s';
+  }
+
+  @override
+  String get waveClockNotSet => 'Clock not set';
+
+  @override
+  String get waveFilterNone => 'No filter';
+
+  @override
+  String waveFilterHighpass(int hz) {
+    return 'High-pass $hz Hz';
+  }
+
+  @override
+  String waveFilterBandpass(int low, int high) {
+    return 'Band-pass $low–$high Hz';
+  }
+
+  @override
+  String get waveFilterTooltip => 'Filter';
+
+  @override
+  String waveSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String waveMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get waveLive => 'Live';
+
+  @override
+  String get waveGoLive => 'Back to live';
+
+  @override
+  String get waveLatencyUnknown => '—';
+
+  @override
+  String waveStaleBanner(String age) {
+    return 'Data interrupted: showing data from $age ago';
+  }
 
   @override
   String get languageSection => 'Language';

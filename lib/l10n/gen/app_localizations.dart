@@ -103,12 +103,6 @@ abstract class AppLocalizations {
   /// **'QuakeNeko Pocket'**
   String get appName;
 
-  /// Placeholder connection status before the engine is wired
-  ///
-  /// In en, this message translates to:
-  /// **'Not connected'**
-  String get connectionOffline;
-
   /// qn-engine version shown in the home status bar
   ///
   /// In en, this message translates to:
@@ -121,17 +115,113 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsLabel;
 
-  /// Placeholder for the channel list pane
+  /// Connection phase while the socket is opening, also the empty-plot message
   ///
   /// In en, this message translates to:
-  /// **'Channels'**
-  String get channelListPlaceholder;
+  /// **'Connecting…'**
+  String get wavePhaseConnecting;
 
-  /// Placeholder for the waveform pane
+  /// Connection phase when samples can arrive
   ///
   /// In en, this message translates to:
-  /// **'Waveform'**
-  String get waveformPlaceholder;
+  /// **'Connected'**
+  String get wavePhaseConnected;
+
+  /// Connection phase while the link is trying again
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get wavePhaseReconnecting;
+
+  /// Connection phase and the empty-plot title when the engine reported an error
+  ///
+  /// In en, this message translates to:
+  /// **'Connection error'**
+  String get wavePhaseError;
+
+  /// Connection phase when no source is connected
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get wavePhaseDisconnected;
+
+  /// Connection phase when the status is not one of the named phases
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get wavePhaseUnknown;
+
+  /// Median link delay shown next to a connected status
+  ///
+  /// In en, this message translates to:
+  /// **'Latency {seconds} s'**
+  String waveLinkLatency(String seconds);
+
+  /// Shown when the engine reports that NTP is not synced
+  ///
+  /// In en, this message translates to:
+  /// **'Clock not set'**
+  String get waveClockNotSet;
+
+  /// Filter menu item for raw samples
+  ///
+  /// In en, this message translates to:
+  /// **'No filter'**
+  String get waveFilterNone;
+
+  /// Filter menu item for a high-pass corner
+  ///
+  /// In en, this message translates to:
+  /// **'High-pass {hz} Hz'**
+  String waveFilterHighpass(int hz);
+
+  /// Filter menu item for a band-pass range
+  ///
+  /// In en, this message translates to:
+  /// **'Band-pass {low}–{high} Hz'**
+  String waveFilterBandpass(int low, int high);
+
+  /// Tooltip for the filter menu button
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get waveFilterTooltip;
+
+  /// A duration in seconds, used for span, channel delay, and stale age
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String waveSeconds(String seconds);
+
+  /// A duration in minutes, used when a span or a stale age is at least a minute
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String waveMinutes(String minutes);
+
+  /// Badge shown while the plot is following now with fresh data
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get waveLive;
+
+  /// Button that returns a panned plot to now
+  ///
+  /// In en, this message translates to:
+  /// **'Back to live'**
+  String get waveGoLive;
+
+  /// Channel delay when the engine has no number for that stream
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get waveLatencyUnknown;
+
+  /// Banner when a frame is on screen but the feed is no longer live
+  ///
+  /// In en, this message translates to:
+  /// **'Data interrupted: showing data from {age} ago'**
+  String waveStaleBanner(String age);
 
   /// Settings section heading for the UI language
   ///

@@ -4,10 +4,6 @@
   "@appName": {
     "description": "Application name in the status bar and the task switcher"
   },
-  "connectionOffline": "Not connected",
-  "@connectionOffline": {
-    "description": "Placeholder connection status before the engine is wired"
-  },
   "engineVersion": "Engine {version}",
   "@engineVersion": {
     "description": "qn-engine version shown in the home status bar",
@@ -22,13 +18,117 @@
   "@settingsLabel": {
     "description": "Settings button tooltip and the settings page title"
   },
-  "channelListPlaceholder": "Channels",
-  "@channelListPlaceholder": {
-    "description": "Placeholder for the channel list pane"
+  "wavePhaseConnecting": "Connecting…",
+  "@wavePhaseConnecting": {
+    "description": "Connection phase while the socket is opening, also the empty-plot message"
   },
-  "waveformPlaceholder": "Waveform",
-  "@waveformPlaceholder": {
-    "description": "Placeholder for the waveform pane"
+  "wavePhaseConnected": "Connected",
+  "@wavePhaseConnected": {
+    "description": "Connection phase when samples can arrive"
+  },
+  "wavePhaseReconnecting": "Reconnecting…",
+  "@wavePhaseReconnecting": {
+    "description": "Connection phase while the link is trying again"
+  },
+  "wavePhaseError": "Connection error",
+  "@wavePhaseError": {
+    "description": "Connection phase and the empty-plot title when the engine reported an error"
+  },
+  "wavePhaseDisconnected": "Disconnected",
+  "@wavePhaseDisconnected": {
+    "description": "Connection phase when no source is connected"
+  },
+  "wavePhaseUnknown": "Unknown",
+  "@wavePhaseUnknown": {
+    "description": "Connection phase when the status is not one of the named phases"
+  },
+  "waveLinkLatency": "Latency {seconds} s",
+  "@waveLinkLatency": {
+    "description": "Median link delay shown next to a connected status",
+    "placeholders": {
+      "seconds": {
+        "type": "String",
+        "example": "1.5"
+      }
+    }
+  },
+  "waveClockNotSet": "Clock not set",
+  "@waveClockNotSet": {
+    "description": "Shown when the engine reports that NTP is not synced"
+  },
+  "waveFilterNone": "No filter",
+  "@waveFilterNone": {
+    "description": "Filter menu item for raw samples"
+  },
+  "waveFilterHighpass": "High-pass {hz} Hz",
+  "@waveFilterHighpass": {
+    "description": "Filter menu item for a high-pass corner",
+    "placeholders": {
+      "hz": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "waveFilterBandpass": "Band-pass {low}–{high} Hz",
+  "@waveFilterBandpass": {
+    "description": "Filter menu item for a band-pass range",
+    "placeholders": {
+      "low": {
+        "type": "int",
+        "example": "1"
+      },
+      "high": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "waveFilterTooltip": "Filter",
+  "@waveFilterTooltip": {
+    "description": "Tooltip for the filter menu button"
+  },
+  "waveSeconds": "{seconds} s",
+  "@waveSeconds": {
+    "description": "A duration in seconds, used for span, channel delay, and stale age",
+    "placeholders": {
+      "seconds": {
+        "type": "String",
+        "example": "4"
+      }
+    }
+  },
+  "waveMinutes": "{minutes} min",
+  "@waveMinutes": {
+    "description": "A duration in minutes, used when a span or a stale age is at least a minute",
+    "placeholders": {
+      "minutes": {
+        "type": "String",
+        "example": "5"
+      }
+    }
+  },
+  "waveLive": "Live",
+  "@waveLive": {
+    "description": "Badge shown while the plot is following now with fresh data"
+  },
+  "waveGoLive": "Back to live",
+  "@waveGoLive": {
+    "description": "Button that returns a panned plot to now"
+  },
+  "waveLatencyUnknown": "—",
+  "@waveLatencyUnknown": {
+    "description": "Channel delay when the engine has no number for that stream"
+  },
+  "waveStaleBanner": "Data interrupted: showing data from {age} ago",
+  "@waveStaleBanner": {
+    "description": "Banner when a frame is on screen but the feed is no longer live",
+    "placeholders": {
+      "age": {
+        "type": "String",
+        "example": "4 s"
+      }
+    }
   },
   "languageSection": "Language",
   "@languageSection": {

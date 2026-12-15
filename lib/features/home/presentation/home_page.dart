@@ -1,7 +1,9 @@
 /// Landscape shell: a thin status bar, a channel list, and a waveform pane.
 ///
-/// When the window is taller than it is wide (Android 16 can ignore the
-/// landscape lock on large screens), the two panes stack so nothing overflows.
+/// The three panes are slots. Home does not import the waveform feature;
+/// the router is what fills them. When the window is taller than it is wide
+/// (Android 16 can ignore the landscape lock on large screens), the two
+/// panes stack so nothing overflows.
 library;
 
 import 'dart:math' show min;
@@ -18,13 +20,27 @@ const double _channelPanelWidth = 280;
 
 /// Home: status, channels, waveform.
 class HomePage extends StatelessWidget {
-  /// Creates the home shell.
-  const HomePage({super.key});
+  /// [statusTrailing] sits at the end of the status row, before settings.
+  /// [sidePanel] is the channel list. [mainPanel] is the waveform.
+  const HomePage({
+    super.key,
+    required this.statusTrailing,
+    required this.sidePanel,
+    required this.mainPanel,
+  });
+
+  /// Connection summary, supplied by the router.
+  final Widget statusTrailing;
+
+  /// Channel list, supplied by the router.
+  final Widget sidePanel;
+
+  /// Waveform, supplied by the router.
+  final Widget mainPanel;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
@@ -32,21 +48,14 @@ class HomePage extends StatelessWidget {
             final status = _StatusBar(
               label: l10n,
               engineVersion: context.watch<EngineInfo>().engineVersion,
-            );
-            final channels = _Placeholder(
-              label: l10n.channelListPlaceholder,
-              color: scheme.surfaceContainerHigh,
-            );
-            final waveform = _Placeholder(
-              label: l10n.waveformPlaceholder,
-              color: scheme.surface,
+              trailing: statusTrailing,
             );
             if (constraints.maxWidth < constraints.maxHeight) {
               return Column(
                 children: [
                   status,
-                  Expanded(child: channels),
-                  Expanded(flex: 2, child: waveform),
+                  Expanded(child: sidePanel),
+                  Expanded(flex: 2, child: mainPanel),
                 ],
               );
             }
@@ -57,8 +66,8 @@ class HomePage extends StatelessWidget {
                 Expanded(
                   child: Row(
                     children: [
-                      SizedBox(width: panelWidth, child: channels),
-                      Expanded(child: waveform),
+                      SizedBox(width: panelWidth, child: sidePanel),
+                      Expanded(child: mainPanel),
                     ],
                   ),
                 ),
@@ -72,10 +81,15 @@ class HomePage extends StatelessWidget {
 }
 
 class _StatusBar extends StatelessWidget {
-  const _StatusBar({required this.label, required this.engineVersion});
+  const _StatusBar({
+    required this.label,
+    required this.engineVersion,
+    required this.trailing,
+  });
 
   final AppLocalizations label;
   final String engineVersion;
+  final Widget trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -101,46 +115,13 @@ class _StatusBar extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Flexible(
-          child: Text(
-            label.connectionOffline,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.end,
-            style: style,
-          ),
-        ),
+        Expanded(child: trailing),
         IconButton(
           tooltip: label.settingsLabel,
           onPressed: () => context.pushNamed(AppRoutes.settings),
           icon: const Icon(Icons.settings_outlined),
         ),
       ],
-    );
-  }
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: color,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ),
     );
   }
 }

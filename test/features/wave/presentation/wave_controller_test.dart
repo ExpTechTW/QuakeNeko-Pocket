@@ -4,21 +4,18 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quakeneko_pocket/core/engine/engine_notice.dart';
-import 'package:quakeneko_pocket/core/engine/frame/qnfr.dart';
 import 'package:quakeneko_pocket/core/realtime/engine_time_source.dart';
 import 'package:quakeneko_pocket/features/wave/data/wave_repository.dart';
 import 'package:quakeneko_pocket/features/wave/domain/connection_state.dart';
 import 'package:quakeneko_pocket/features/wave/domain/default_channels.dart';
-import 'package:quakeneko_pocket/features/wave/domain/engine_stats.dart';
-import 'package:quakeneko_pocket/features/wave/domain/nslc.dart';
 import 'package:quakeneko_pocket/features/wave/domain/time_window.dart';
 import 'package:quakeneko_pocket/features/wave/domain/viewport_request.dart';
-import 'package:quakeneko_pocket/features/wave/domain/wave_feed.dart';
 import 'package:quakeneko_pocket/features/wave/domain/wave_filter.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/wave_controller.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/widgets/wave_stack_view.dart';
 
 import '../fake_engine_client.dart';
+import '../fake_wave_feed.dart';
 
 void main() {
   testWidgets('a frame goes stale only after it is older than 3 s', (
@@ -159,7 +156,7 @@ void main() {
     final engine = FakeEngineClient()
       ..connectFailure = StateError('socket down');
     final repo = WaveRepository(engine);
-    final controller = WaveController(_Feed(repo), EngineTimeSource());
+    final controller = WaveController(FakeWaveFeed(repo), EngineTimeSource());
     addTearDown(controller.dispose);
     await tester.pump();
 
@@ -193,7 +190,10 @@ void main() {
     final closed = Completer<void>();
     final engine = FakeEngineClient();
     final repo = WaveRepository(engine);
-    final controller = WaveController(_Feed(repo, closed), EngineTimeSource());
+    final controller = WaveController(
+      FakeWaveFeed(repo, closed),
+      EngineTimeSource(),
+    );
     var notifies = 0;
     controller.addListener(() => notifies++);
 
@@ -221,7 +221,11 @@ final class _Harness {
       time = EngineTimeSource(),
       clock = _ManualClock() {
     repo = WaveRepository(engine);
-    controller = WaveController(_Feed(repo), time, stopwatch: () => clock);
+    controller = WaveController(
+      FakeWaveFeed(repo),
+      time,
+      stopwatch: () => clock,
+    );
   }
 
   final FakeEngineClient engine;
@@ -256,46 +260,6 @@ final class _ManualClock extends Stopwatch {
   void start() {
     _elapsed = Duration.zero;
     super.start();
-  }
-}
-
-final class _Feed implements WaveFeed {
-  _Feed(this._repository, [this._closed]);
-
-  final WaveRepository _repository;
-  final Completer<void>? _closed;
-
-  @override
-  Stream<QnfrFrame> get frames => _repository.frames;
-
-  @override
-  Stream<ConnectionState> get connection => _repository.connection;
-
-  @override
-  Stream<EngineStats> get stats => _repository.stats;
-
-  @override
-  Future<void> connectDefault() => _repository.connectDefault();
-
-  @override
-  Future<void> subscribe(List<Nslc> channels) =>
-      _repository.subscribe(channels);
-
-  @override
-  Future<void> unsubscribe(List<Nslc> channels) =>
-      _repository.unsubscribe(channels);
-
-  @override
-  Future<void> setViewport(ViewportRequest request) =>
-      _repository.setViewport(request);
-
-  @override
-  Future<void> dispose() {
-    final result = _repository.dispose();
-    if (_closed != null) {
-      unawaited(result.whenComplete(_closed.complete));
-    }
-    return result;
   }
 }
 

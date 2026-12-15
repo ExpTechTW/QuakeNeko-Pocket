@@ -15,9 +15,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appName => 'QuakeNeko Pocket';
 
   @override
-  String get connectionOffline => '未連線';
-
-  @override
   String engineVersion(String version) {
     return '引擎 $version';
   }
@@ -26,10 +23,70 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsLabel => '設定';
 
   @override
-  String get channelListPlaceholder => '頻道列表';
+  String get wavePhaseConnecting => '連線中…';
 
   @override
-  String get waveformPlaceholder => '波形';
+  String get wavePhaseConnected => '已連線';
+
+  @override
+  String get wavePhaseReconnecting => '重新連線…';
+
+  @override
+  String get wavePhaseError => '連線錯誤';
+
+  @override
+  String get wavePhaseDisconnected => '未連線';
+
+  @override
+  String get wavePhaseUnknown => '未知';
+
+  @override
+  String waveLinkLatency(String seconds) {
+    return '延遲 $seconds s';
+  }
+
+  @override
+  String get waveClockNotSet => '未校時';
+
+  @override
+  String get waveFilterNone => '無濾波';
+
+  @override
+  String waveFilterHighpass(int hz) {
+    return '高通 $hz Hz';
+  }
+
+  @override
+  String waveFilterBandpass(int low, int high) {
+    return '帶通 $low–$high Hz';
+  }
+
+  @override
+  String get waveFilterTooltip => '濾波';
+
+  @override
+  String waveSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String waveMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get waveLive => '即時';
+
+  @override
+  String get waveGoLive => '回到即時';
+
+  @override
+  String get waveLatencyUnknown => '—';
+
+  @override
+  String waveStaleBanner(String age) {
+    return '資料中斷：顯示的是 $age 前的資料';
+  }
 
   @override
   String get languageSection => '語言';
@@ -64,9 +121,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get appName => 'QuakeNeko Pocket';
 
   @override
-  String get connectionOffline => '未連線';
-
-  @override
   String engineVersion(String version) {
     return '引擎 $version';
   }
@@ -75,10 +129,70 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get settingsLabel => '設定';
 
   @override
-  String get channelListPlaceholder => '頻道列表';
+  String get wavePhaseConnecting => '連線中…';
 
   @override
-  String get waveformPlaceholder => '波形';
+  String get wavePhaseConnected => '已連線';
+
+  @override
+  String get wavePhaseReconnecting => '重新連線…';
+
+  @override
+  String get wavePhaseError => '連線錯誤';
+
+  @override
+  String get wavePhaseDisconnected => '未連線';
+
+  @override
+  String get wavePhaseUnknown => '未知';
+
+  @override
+  String waveLinkLatency(String seconds) {
+    return '延遲 $seconds s';
+  }
+
+  @override
+  String get waveClockNotSet => '未校時';
+
+  @override
+  String get waveFilterNone => '無濾波';
+
+  @override
+  String waveFilterHighpass(int hz) {
+    return '高通 $hz Hz';
+  }
+
+  @override
+  String waveFilterBandpass(int low, int high) {
+    return '帶通 $low–$high Hz';
+  }
+
+  @override
+  String get waveFilterTooltip => '濾波';
+
+  @override
+  String waveSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String waveMinutes(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get waveLive => '即時';
+
+  @override
+  String get waveGoLive => '回到即時';
+
+  @override
+  String get waveLatencyUnknown => '—';
+
+  @override
+  String waveStaleBanner(String age) {
+    return '資料中斷：顯示的是 $age 前的資料';
+  }
 
   @override
   String get languageSection => '語言';

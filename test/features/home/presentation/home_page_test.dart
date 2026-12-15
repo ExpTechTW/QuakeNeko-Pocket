@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:quakeneko_pocket/core/engine/engine_client.dart';
 import 'package:quakeneko_pocket/core/engine/engine_info.dart';
 import 'package:quakeneko_pocket/features/home/presentation/home_page.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
@@ -23,26 +22,23 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      // A stand-in. The test must not load the bridge library.
       const engine = EngineInfo(
         bridgeVersion: '0.0.1-bridge',
         engineVersion: '9.9.9-test',
       );
       await tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            Provider<EngineInfo>.value(value: engine),
-            // A stand-in. The test must not load the bridge library.
-            Provider<EngineClient>.value(
-              value: const UnavailableEngineClient(),
-            ),
-          ],
+        Provider<EngineInfo>.value(
+          value: engine,
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
             locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const HomePage(),
+            home: const HomePage(
+              statusTrailing: SizedBox(width: 8, height: 8),
+              sidePanel: Placeholder(),
+              mainPanel: Placeholder(),
+            ),
           ),
         ),
       );
@@ -54,9 +50,6 @@ void main() {
         find.text(l10n.engineVersion(engine.engineVersion)),
         findsOneWidget,
       );
-      expect(find.text(l10n.connectionOffline), findsOneWidget);
-      expect(find.text(l10n.channelListPlaceholder), findsOneWidget);
-      expect(find.text(l10n.waveformPlaceholder), findsOneWidget);
     });
   }
 }
