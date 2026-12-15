@@ -128,32 +128,25 @@ class _WavePlotPanelState extends State<WavePlotPanel> {
                         ),
                 ),
               ),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (showBanner)
-                    _StaleBanner(
-                      message: l10n.waveStaleBanner(
-                        _ageLabel(l10n, age ?? Duration.zero),
-                      ),
-                    ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: _Controls(
-                        spanLabel: _spanLabel(l10n, spanS),
-                        filter: filter,
-                        displayLive: displayLive,
-                        live: live,
-                      ),
-                    ),
+            if (showBanner)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: _StaleBanner(
+                  message: l10n.waveStaleBanner(
+                    _ageLabel(l10n, age ?? Duration.zero),
                   ),
-                ],
+                ),
+              ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: _Controls(
+                spanLabel: _spanLabel(l10n, spanS),
+                filter: filter,
+                displayLive: displayLive,
+                live: live,
               ),
             ),
           ],
@@ -180,62 +173,70 @@ class _Controls extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(spanLabel),
-        const SizedBox(width: 4),
-        PopupMenuButton<WaveFilter>(
-          tooltip: l10n.waveFilterTooltip,
-          icon: const Icon(Icons.tune),
-          initialValue: filter,
-          onSelected: context.read<WaveController>().setFilter,
-          itemBuilder: (context) => [
-            PopupMenuItem(
-              value: const NoFilter(),
-              child: _FilterItem(
-                label: l10n.waveFilterNone,
-                selected: filter is NoFilter,
-              ),
+    return Material(
+      color: scheme.surfaceContainerHigh.withValues(alpha: 0.9),
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(spanLabel),
+            const SizedBox(width: 4),
+            PopupMenuButton<WaveFilter>(
+              tooltip: l10n.waveFilterTooltip,
+              icon: const Icon(Icons.tune),
+              initialValue: filter,
+              onSelected: context.read<WaveController>().setFilter,
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: const NoFilter(),
+                  child: _FilterItem(
+                    label: l10n.waveFilterNone,
+                    selected: filter is NoFilter,
+                  ),
+                ),
+                PopupMenuItem(
+                  value: _highpass,
+                  child: _FilterItem(
+                    label: l10n.waveFilterHighpass(1),
+                    selected: filter == _highpass,
+                  ),
+                ),
+                PopupMenuItem(
+                  value: _bandpass,
+                  child: _FilterItem(
+                    label: l10n.waveFilterBandpass(1, 10),
+                    selected: filter == _bandpass,
+                  ),
+                ),
+              ],
             ),
-            PopupMenuItem(
-              value: _highpass,
-              child: _FilterItem(
-                label: l10n.waveFilterHighpass(1),
-                selected: filter == _highpass,
+            if (displayLive) ...[
+              const SizedBox(width: 4),
+              SizedBox(
+                width: 8,
+                height: 8,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: scheme.error,
+                    shape: BoxShape.circle,
+                  ),
+                ),
               ),
-            ),
-            PopupMenuItem(
-              value: _bandpass,
-              child: _FilterItem(
-                label: l10n.waveFilterBandpass(1, 10),
-                selected: filter == _bandpass,
+              const SizedBox(width: 4),
+              Text(l10n.waveLive),
+            ],
+            if (!live)
+              TextButton.icon(
+                onPressed: context.read<WaveController>().goLive,
+                icon: const Icon(Icons.skip_next),
+                label: Text(l10n.waveGoLive),
               ),
-            ),
           ],
         ),
-        if (displayLive) ...[
-          const SizedBox(width: 4),
-          SizedBox(
-            width: 8,
-            height: 8,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: scheme.error,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          const SizedBox(width: 4),
-          Text(l10n.waveLive),
-        ],
-        if (!live)
-          TextButton.icon(
-            onPressed: context.read<WaveController>().goLive,
-            icon: const Icon(Icons.skip_next),
-            label: Text(l10n.waveGoLive),
-          ),
-      ],
+      ),
     );
   }
 }

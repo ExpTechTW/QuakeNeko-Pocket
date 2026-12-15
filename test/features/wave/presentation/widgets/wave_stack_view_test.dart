@@ -30,6 +30,8 @@ void main() {
     expect(light.background, lightTheme.colorScheme.surface);
     expect(dark.coverageFailed, const Color.fromRGBO(191, 56, 46, 0.22));
     expect(light.coverageEmpty, const Color.fromRGBO(115, 115, 122, 0.16));
+    expect(light.labelBackground, const Color.fromRGBO(255, 255, 255, 0.75));
+    expect(dark.labelBackground, const Color.fromRGBO(0, 0, 0, 0.6));
     expect(dark, WaveStackStyle.fromTheme(darkTheme));
     expect(dark, isNot(light));
   });

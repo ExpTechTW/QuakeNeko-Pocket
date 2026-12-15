@@ -5,6 +5,8 @@ import 'package:quakeneko_pocket/app/router/app_router.dart';
 import 'package:quakeneko_pocket/core/engine/engine_info.dart';
 import 'package:quakeneko_pocket/core/realtime/engine_time_source.dart';
 import 'package:quakeneko_pocket/features/wave/data/wave_repository.dart';
+import 'package:quakeneko_pocket/features/wave/domain/default_channels.dart';
+import 'package:quakeneko_pocket/features/wave/presentation/wave_channel_panel.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/wave_controller.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 
@@ -59,4 +61,53 @@ void main() {
       );
     });
   }
+
+  testWidgets('eight channels fit on a 874x402 home', (tester) async {
+    tester.view.physicalSize = const Size(874, 402);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(left: 62, right: 62);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPadding);
+
+    const engine = EngineInfo(
+      bridgeVersion: '0.0.1-bridge',
+      engineVersion: '9.9.9-test',
+    );
+    final controller = WaveController(
+      FakeWaveFeed(WaveRepository(FakeEngineClient())),
+      EngineTimeSource(),
+    );
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<EngineInfo>.value(value: engine),
+          ChangeNotifierProvider<WaveController>.value(value: controller),
+        ],
+        child: MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: appRouter,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    final panel = tester.getRect(find.byType(WaveChannelPanel));
+    expect(defaultChannels, hasLength(8));
+    for (final nslc in defaultChannels) {
+      final row = tester.getRect(find.widgetWithText(InkWell, nslc.sta));
+      expect(row.height, lessThanOrEqualTo(40));
+      expect(row.bottom, lessThanOrEqualTo(panel.bottom));
+    }
+    final gear = tester.getRect(
+      find.widgetWithIcon(IconButton, Icons.settings_outlined),
+    );
+    expect(gear.right, closeTo(874 - 62, 1));
+  });
 }

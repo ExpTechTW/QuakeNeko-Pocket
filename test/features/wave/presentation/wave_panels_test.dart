@@ -135,10 +135,7 @@ void main() {
       80,
       scrollable: find.byType(Scrollable),
     );
-    final tile = find.ancestor(
-      of: find.text(kept.sta),
-      matching: find.byType(ListTile),
-    );
+    final tile = find.widgetWithText(InkWell, kept.sta);
     final box = tester.widget<Checkbox>(
       find.descendant(of: tile, matching: find.byType(Checkbox)),
     );

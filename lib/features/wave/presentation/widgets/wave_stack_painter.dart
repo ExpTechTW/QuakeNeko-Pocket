@@ -88,6 +88,10 @@ final class WaveStackPainter extends CustomPainter {
         canvas
           ..save()
           ..clipRect(row.clip);
+        final plate = row.labelPlate;
+        if (plate != null) {
+          canvas.drawRRect(plate, layers.labelBackgroundPaint);
+        }
         label.paint(canvas, row.labelOffset);
         canvas.restore();
       }

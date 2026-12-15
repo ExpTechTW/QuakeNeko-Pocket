@@ -135,6 +135,7 @@ final class WaveRowLayer {
     required this.coverage,
     required this.label,
     required this.labelOffset,
+    required this.labelPlate,
     required this.separatorStart,
     required this.separatorEnd,
   });
@@ -153,6 +154,9 @@ final class WaveRowLayer {
 
   /// Where [label] is drawn. Not translated with the trace.
   final Offset labelOffset;
+
+  /// Rounded plate behind [label]. Built with the label, not on each vsync.
+  final RRect? labelPlate;
 
   /// Hairline under the row, in screen space.
   final Offset separatorStart;
@@ -216,6 +220,7 @@ final class WaveStackLayers {
     required this.failedPaint,
     required this.loadingFillPaint,
     required this.loadingHatchPaint,
+    required this.labelBackgroundPaint,
     required this.axisStart,
     required this.axisEnd,
   });
@@ -321,6 +326,7 @@ final class WaveStackLayers {
         ..color = style.coverageLoadingHatch
         ..strokeWidth = 4
         ..style = PaintingStyle.stroke,
+      labelBackgroundPaint: Paint()..color = style.labelBackground,
       axisStart: Offset(0, plotBottom),
       axisEnd: Offset(width, plotBottom),
     );
@@ -404,6 +410,9 @@ final class WaveStackLayers {
   /// Diagonal stroke of a loading hatch.
   final Paint loadingHatchPaint;
 
+  /// Shared plate behind every row label.
+  final Paint labelBackgroundPaint;
+
   /// Left end of the axis line.
   final Offset axisStart;
 
@@ -485,6 +494,12 @@ WaveRowLayer _buildRow({
       coverage.add(mark);
     }
   }
+  final label = _rowLabel(
+    rowShortLabel(row.label),
+    style.labelStyle,
+    textScaler,
+  );
+  final labelOffset = Offset(4 + _labelPad, rowTop + _labelPad);
   return WaveRowLayer(
     clip: Rect.fromLTRB(0, rowTop, width, rowBottom),
     points: row.mode == 'columns'
@@ -500,8 +515,9 @@ WaveRowLayer _buildRow({
           )
         : null,
     coverage: coverage,
-    label: _rowLabel(rowShortLabel(row.label), style.labelStyle, textScaler),
-    labelOffset: Offset(4, rowTop + 2),
+    label: label,
+    labelOffset: labelOffset,
+    labelPlate: _labelPlate(label, labelOffset),
     separatorStart: Offset(0, rowBottom),
     separatorEnd: Offset(width, rowBottom),
   );
@@ -634,6 +650,24 @@ Float32List? _columnPoints({
     return coords;
   }
   return Float32List.sublistView(coords, 0, written);
+}
+
+const double _labelPad = 3;
+const double _labelRadius = 3;
+
+RRect? _labelPlate(TextPainter? label, Offset offset) {
+  if (label == null) {
+    return null;
+  }
+  return RRect.fromRectAndRadius(
+    Rect.fromLTWH(
+      offset.dx - _labelPad,
+      offset.dy - _labelPad,
+      label.width + _labelPad * 2,
+      label.height + _labelPad * 2,
+    ),
+    const Radius.circular(_labelRadius),
+  );
 }
 
 TextPainter? _rowLabel(String text, TextStyle style, TextScaler textScaler) {

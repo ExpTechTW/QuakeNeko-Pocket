@@ -20,8 +20,8 @@ const double _channelPanelWidth = 280;
 
 /// Home: status, channels, waveform.
 class HomePage extends StatelessWidget {
-  /// [statusTrailing] sits at the end of the status row, before settings.
-  /// [sidePanel] is the channel list. [mainPanel] is the waveform.
+  /// [statusTrailing] follows the engine version. Settings stays at the
+  /// trailing edge. [sidePanel] is the channel list. [mainPanel] is the waveform.
   const HomePage({
     super.key,
     required this.statusTrailing,
@@ -97,25 +97,22 @@ class _StatusBar extends StatelessWidget {
     return Row(
       children: [
         const SizedBox(width: 12),
-        Flexible(
-          child: Text(
-            label.appName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: style,
-          ),
+        Text(
+          label.appName,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
         ),
         const SizedBox(width: 12),
-        Flexible(
-          child: Text(
-            label.engineVersion(engineVersion),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: style,
-          ),
+        Text(
+          label.engineVersion(engineVersion),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
         ),
         const SizedBox(width: 12),
-        Expanded(child: trailing),
+        trailing,
+        const Spacer(),
         IconButton(
           tooltip: label.settingsLabel,
           onPressed: () => context.pushNamed(AppRoutes.settings),

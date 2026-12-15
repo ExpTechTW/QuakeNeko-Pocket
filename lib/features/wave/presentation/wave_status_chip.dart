@@ -33,26 +33,24 @@ class WaveStatusChip extends StatelessWidget {
         phase == ConnectionPhase.connected && median != null && median.isFinite;
     final showClock = ntpSynced == false;
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         _PhaseDot(color: _phaseColor(scheme, phase)),
         const SizedBox(width: 6),
-        Expanded(
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(text: _phaseLabel(l10n, phase)),
-                if (showLatency)
-                  TextSpan(
-                    text:
-                        '  ${l10n.waveLinkLatency(median.toStringAsFixed(1))}',
-                  ),
-                if (showClock) TextSpan(text: '  ${l10n.waveClockNotSet}'),
-              ],
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: style,
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: _phaseLabel(l10n, phase)),
+              if (showLatency)
+                TextSpan(
+                  text: '  ${l10n.waveLinkLatency(median.toStringAsFixed(1))}',
+                ),
+              if (showClock) TextSpan(text: '  ${l10n.waveClockNotSet}'),
+            ],
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
         ),
       ],
     );

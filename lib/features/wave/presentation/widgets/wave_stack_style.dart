@@ -12,6 +12,7 @@ final class WaveStackStyle {
     required this.trace,
     required this.separator,
     required this.labelStyle,
+    required this.labelBackground,
     required this.tick,
     required this.tickLabelStyle,
     required this.coverageEmpty,
@@ -34,6 +35,9 @@ final class WaveStackStyle {
         fontSize: 11,
         height: 1.1,
       ),
+      labelBackground: dark
+          ? const Color.fromRGBO(0, 0, 0, 0.6)
+          : const Color.fromRGBO(255, 255, 255, 0.75),
       tick: scheme.onSurfaceVariant,
       tickLabelStyle: base.copyWith(
         color: scheme.onSurfaceVariant,
@@ -60,6 +64,9 @@ final class WaveStackStyle {
   /// Station and component, top-left of each row.
   final TextStyle labelStyle;
 
+  /// Plate behind [labelStyle]. Light is white at 0.75, dark is black at 0.6.
+  final Color labelBackground;
+
   /// Tick-line colour.
   final Color tick;
 
@@ -85,6 +92,7 @@ final class WaveStackStyle {
         other.trace == trace &&
         other.separator == separator &&
         other.labelStyle == labelStyle &&
+        other.labelBackground == labelBackground &&
         other.tick == tick &&
         other.tickLabelStyle == tickLabelStyle &&
         other.coverageEmpty == coverageEmpty &&
@@ -99,6 +107,7 @@ final class WaveStackStyle {
     trace,
     separator,
     labelStyle,
+    labelBackground,
     tick,
     tickLabelStyle,
     coverageEmpty,
