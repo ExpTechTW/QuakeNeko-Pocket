@@ -57,5 +57,11 @@ pubspec_overrides.yaml
 # Widget Preview related
 .widget_preview/
 
-# Rust build output.
+# Rust build output. The crate sources, Cargo.lock and the generated
+# bindings (lib/core/engine/bridge/, rust/src/frb_generated.rs) stay.
 /rust/target/
+/rust_builder/**/target/
+/rust_builder/**/.dart_tool/
+/rust_builder/**/.cxx/
+/rust_builder/**/build/
+**/.cargokit/

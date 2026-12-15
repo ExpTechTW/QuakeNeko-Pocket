@@ -1,0 +1,9 @@
+rust_input: crate::api
+rust_root: rust/
+dart_output: lib/core/engine/bridge/
+# Mobile only. The web stub imports dart:js_interop, and the coverage harness
+# loads every library in lib/ on the VM.
+web: false
+# First line of every generated Dart file, so coverage does not measure it.
+dart_preamble: |
+  // coverage:ignore-file

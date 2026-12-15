@@ -8,6 +8,8 @@ import 'dart:math' show min;
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:quakeneko_pocket/core/engine/engine_info.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/navigation/app_routes.dart';
 
@@ -27,7 +29,10 @@ class HomePage extends StatelessWidget {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final status = _StatusBar(label: l10n);
+            final status = _StatusBar(
+              label: l10n,
+              bridgeVersion: context.watch<EngineInfo>().bridgeVersion,
+            );
             final channels = _Placeholder(
               label: l10n.channelListPlaceholder,
               color: scheme.surfaceContainerHigh,
@@ -67,9 +72,10 @@ class HomePage extends StatelessWidget {
 }
 
 class _StatusBar extends StatelessWidget {
-  const _StatusBar({required this.label});
+  const _StatusBar({required this.label, required this.bridgeVersion});
 
   final AppLocalizations label;
+  final String bridgeVersion;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +86,15 @@ class _StatusBar extends StatelessWidget {
         Flexible(
           child: Text(
             label.appName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            label.engineBridgeVersion(bridgeVersion),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: style,

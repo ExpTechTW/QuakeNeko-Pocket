@@ -8,6 +8,16 @@
   "@connectionOffline": {
     "description": "Placeholder connection status before the engine is wired"
   },
+  "engineBridgeVersion": "Bridge {version}",
+  "@engineBridgeVersion": {
+    "description": "Bridge crate version shown in the home status bar",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "0.1.0"
+      }
+    }
+  },
   "settingsLabel": "Settings",
   "@settingsLabel": {
     "description": "Settings button tooltip and the settings page title"

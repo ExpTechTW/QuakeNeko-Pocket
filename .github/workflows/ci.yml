@@ -135,6 +135,11 @@ jobs:
       - name: Tooling
         run: bash tool/check/tooling.sh
 
+      # mise.toml's rust version, rust/cargokit.yaml, and the vendored cargokit
+      # patch. Files only — no SDK. The same step as tool/check.sh.
+      - name: Rust toolchain gate
+        run: bash tool/check/rust_toolchain.sh
+
       # Flutter/Dart come from mise.toml, so CI uses the exact pinned version
       # developers run locally. Only a push to main saves the SDK cache: a pull
       # request that saved its own copy would be the only reader, and would
@@ -213,6 +218,23 @@ jobs:
             git --no-pager diff -- . ':!lib/core/build_info.g.dart'
             exit 1
           }
+
+      # Same question as the Dart codegen step, for flutter_rust_bridge.
+      # tool/check.sh hashes these files instead of diffing, because a local
+      # tree is dirty. This checkout is clean.
+      - name: Bridge bindings are up to date
+        run: |
+          bash tool/dev/frb_codegen.sh
+          git diff --exit-code -- lib/core/engine/bridge rust/src/frb_generated.rs || {
+            echo "::error::Working tree dirty after tool/dev/frb_codegen.sh. Run it and commit the bindings."
+            git --no-pager diff --stat
+            git --no-pager diff -- lib/core/engine/bridge rust/src/frb_generated.rs
+            exit 1
+          }
+
+      # Host only: fmt, clippy, tests. Android and iOS are not built here.
+      - name: Rust fmt, clippy and tests
+        run: bash tool/dev/rust_check.sh
 
   test:
     runs-on: ubuntu-latest

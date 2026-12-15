@@ -18,6 +18,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectionOffline => 'Not connected';
 
   @override
+  String engineBridgeVersion(String version) {
+    return 'Bridge $version';
+  }
+
+  @override
   String get settingsLabel => 'Settings';
 
   @override

@@ -3,3 +3,23 @@
 # `-stable`. A bare `"3.44.8-stable"` makes mise request
 # `…_3.44.8-stable-stable.{tar.xz,zip}` and 404s on install (breaks CI).
 flutter = { version = "3.50.3", platforms = { linux-x64 = { url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_{{ version }}-stable.tar.xz" }, macos-arm64 = { url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_{{ version }}-stable.zip" }, macos-x64 = { url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_{{ version }}-stable.zip" }, windows-x64 = { url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_{{ version }}-stable.zip" } }, version_expr = 'fromJSON(body).releases | filter({ #.channel == "stable" }) | map({ replace(#.version, "-stable", "") }) | sortVersions()', version_list_url = "https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json" }
+# Same compiler QuakeNeko pins. cargokit is told this version by name
+# (`rustup run 1.100.1`); it does not follow rustup's `stable` channel.
+# See AGENTS.md → Cargokit toolchain pin.
+rust = { version = "1.100.1", profile = "minimal", components = "rustfmt,clippy", targets = "aarch64-apple-ios,aarch64-apple-ios-sim,aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android" }
+# `flutter_rust_bridge_codegen generate` shells out to `cargo expand`. Pinning
+# it here keeps that binary inside mise, instead of `cargo install` writing
+# ~/.cargo/bin.
+"cargo:cargo-expand" = "1.0.130"
+
+# Prebuilt codegen. `asset_pattern` matches the whole filename, so a pattern
+# that ends in `.tgz` or `.zip` cannot select the sibling `.sha256`. Ubuntu CI
+# is glibc: linux-x64 is the gnu archive, not the musl one. There is no
+# aarch64 gnu archive in the 2.13.0 release, so linux-arm64 stays musl.
+[tools."github:fzyzcjy/flutter_rust_bridge"]
+version = "2.13.0"
+platforms.linux-x64.asset_pattern = "flutter_rust_bridge_codegen-x86_64-unknown-linux-gnu-*.tgz"
+platforms.linux-arm64.asset_pattern = "flutter_rust_bridge_codegen-aarch64-unknown-linux-musl-*.tgz"
+platforms.macos-arm64.asset_pattern = "flutter_rust_bridge_codegen-aarch64-apple-darwin-*.tgz"
+platforms.macos-x64.asset_pattern = "flutter_rust_bridge_codegen-x86_64-apple-darwin-*.tgz"
+platforms.windows-x64.asset_pattern = "flutter_rust_bridge_codegen-x86_64-pc-windows-msvc-*.zip"

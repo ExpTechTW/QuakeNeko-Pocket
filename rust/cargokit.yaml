@@ -1,0 +1,9 @@
+# The compiler mise.toml pins. Both profiles, and the profile build: a missing
+# profile entry falls back to the `stable` channel, which this pin replaces.
+cargo:
+  debug:
+    toolchain: "1.100.1"
+  release:
+    toolchain: "1.100.1"
+  profile:
+    toolchain: "1.100.1"

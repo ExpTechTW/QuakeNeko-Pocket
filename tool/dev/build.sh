@@ -5,7 +5,8 @@
 #     tool/dev/build.sh android-debug   # debug-signed APK, installable over run.sh
 #     tool/dev/build.sh android-profile # profile APK — what tool/dev/bench_map.sh measures
 #     tool/dev/build.sh bundle       # AAB  → what Play actually takes
-#     tool/dev/build.sh ios          # unsigned, for a local check
+#     tool/dev/build.sh ios          # unsigned device build, for a local check
+#     tool/dev/build.sh ios-sim      # unsigned iOS simulator build
 #
 # Any further arguments go to `flutter build` untouched, which is how the
 # release workflow passes its `--dart-define`s. The release build and a local
@@ -41,8 +42,11 @@ case "$target" in
   # No --release: `flutter build ios` is release by default, and hardcoding it
   # would fight the `--debug` the iOS smoke-test build passes.
   ios)     pinned flutter build ios --no-codesign "$@" ;;
+  # Simulator binaries are not signed either. `--debug` matches the acceptance
+  # build; `--no-codesign` is the same rule as the device build above.
+  ios-sim) pinned flutter build ios --simulator --debug --no-codesign "$@" ;;
   *)
-    printf 'usage: tool/dev/build.sh {android|android-debug|android-profile|bundle|ios} [flutter build args]\n' >&2
+    printf 'usage: tool/dev/build.sh {android|android-debug|android-profile|bundle|ios|ios-sim} [flutter build args]\n' >&2
     exit 2
     ;;
 esac

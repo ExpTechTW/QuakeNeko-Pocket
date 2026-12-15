@@ -18,6 +18,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connectionOffline => '未連線';
 
   @override
+  String engineBridgeVersion(String version) {
+    return '橋接 $version';
+  }
+
+  @override
   String get settingsLabel => '設定';
 
   @override
@@ -60,6 +65,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get connectionOffline => '未連線';
+
+  @override
+  String engineBridgeVersion(String version) {
+    return '橋接 $version';
+  }
 
   @override
   String get settingsLabel => '設定';

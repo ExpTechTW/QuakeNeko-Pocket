@@ -14,8 +14,9 @@
 # toolchain; the tests are last because they are the only part measured in
 # minutes.
 #
-# Three steps are content-hash cached (see `cached` in dev/_lib.sh): the
-# analyzer, codegen, and the test suite. Together they are almost all of the
+# Five steps are content-hash cached (see `cached` in dev/_lib.sh): the
+# analyzer, Dart codegen, the bridge bindings, the Rust crate check, and the
+# test suite. Together they are almost all of the
 # wall-clock, and all three depend only on files — so a second run over an
 # unchanged tree is free, and a one-byte edit anywhere in their inputs re-runs
 # them. The cheap gates are never cached: they finish in about a second each,
@@ -36,7 +37,8 @@
 # checkout is clean, so it runs `tool/dev/codegen.sh` and `git diff --exit-code`
 # (excluding lib/core/build_info.g.dart). A developer running this has
 # uncommitted work, so the local step hashes the generated files before and
-# after instead of diffing against HEAD.
+# after instead of diffing against HEAD. The bridge bindings
+# (`tool/dev/frb_codegen.sh`) are checked the same way, on their own files.
 source "$(dirname "${BASH_SOURCE[0]}")/dev/_lib.sh"
 cd "$(repo_root)"
 
@@ -59,7 +61,7 @@ fi
 # saves nothing is a cache that can only be wrong. The two workflow gates
 # download their linter on the first run in a clone, and take a few hundredths
 # of a second on every run after that.
-for gate in workflows workflow_security tooling l10n pubspec_lock build_info; do
+for gate in workflows workflow_security tooling l10n pubspec_lock build_info rust_toolchain; do
   step "check/$gate"
   "tool/check/$gate.sh"
 done
@@ -104,6 +106,35 @@ codegen_check() {
   return 1
 }
 cached codegen "$(cache_key "${CODE_INPUTS[@]}")" codegen_check
+
+step 'bridge bindings are up to date'
+# Same question as the Dart codegen step, for a different generator. CI diffs
+# a clean checkout; here the tree is dirty, so the generated files are hashed
+# before and after. The cache key includes those files, so a hand edit of the
+# bindings still re-runs the generator.
+frb_hashes() {
+  require_sha256 || return
+  git ls-files -co --exclude-standard -- \
+    lib/core/engine/bridge rust/src/frb_generated.rs |
+    LC_ALL=C sort | tr '\n' '\0' | xargs -0 "${SHA256[@]}"
+}
+
+frb_check() {
+  local before after
+  before="$(frb_hashes)"
+  tool/dev/frb_codegen.sh
+  after="$(frb_hashes)"
+  [[ $before == "$after" ]] && return 0
+
+  printf 'Bridge bindings changed — the committed codegen is stale:\n' >&2
+  diff <(printf '%s\n' "$before") <(printf '%s\n' "$after") |
+    sed -n 's/^[<>] *[0-9a-f]*  */  /p' | LC_ALL=C sort -u >&2
+  return 1
+}
+cached frb "$(cache_key rust lib/core/engine/bridge flutter_rust_bridge.yaml mise.toml tool/dev/frb_codegen.sh)" frb_check
+
+step 'rust fmt, clippy, test'
+cached rust_check "$(cache_key rust mise.toml tool/dev/rust_check.sh)" tool/dev/rust_check.sh
 
 step 'test (with coverage)'
 # The suite as CI runs it: one `tool/dev/coverage.sh`, not a different command.

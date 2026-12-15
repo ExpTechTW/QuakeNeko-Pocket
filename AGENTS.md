@@ -48,6 +48,31 @@ applies `tool/patches/*.patch` when the directory exists. **It does not.**
 There is no patch in this repo, and a missing directory is a no-op. The hook
 stays so a future SDK fix has one place to live.
 
+## Cargokit toolchain pin
+
+`rust_builder/cargokit` is a copy, not a package. Integrate recopies it from
+the flutter_rust_bridge release, and that copy
+only accepts the toolchain names `stable`, `beta` and `nightly`. The build
+then runs `rustup run` with `stable`. That is a different compiler from the
+`1.100.1` `mise.toml` pins, and a machine with no toolchain of that name
+cannot build.
+
+The copy is patched. Every change is marked `// QNP patch:`:
+
+- `rust_builder/cargokit/build_tool/lib/src/options.dart` — `toolchain:` in
+  `rust/cargokit.yaml` may be a version such as `1.100.1`
+- `rust_builder/cargokit/build_tool/lib/src/rustup.dart` — an installed
+  toolchain named `1.100.1-<host>` counts as that version, and `rustup run`
+  is given the bare version. A toolchain whose manifest is missing is skipped
+- `rust_builder/cargokit/build_tool/lib/src/builder.dart` — the build log
+  prints that `rustup run` line. The stock copy only records it at a level
+  Flutter does not show
+
+`rust/cargokit.yaml` sets that version for debug, release and profile.
+`tool/check/rust_toolchain.sh` refuses a mismatch with `mise.toml`, and
+refuses a tree whose `// QNP patch:` markers are gone. Re-running integrate
+overwrites the copy; the gate is what says so.
+
 ```sh
 tool/dev/analyze.sh
 ```
@@ -62,9 +87,11 @@ tool/dev/analyze.sh
 | Reformat in place | `tool/dev/format.sh` |
 | Resolve dependencies | `tool/dev/deps.sh` (`--offline` when pub.dev stalls) |
 | Regenerate after `@freezed` / `@JsonSerializable` edits | `tool/dev/codegen.sh` |
+| Regenerate the Rust bridge bindings | `tool/dev/frb_codegen.sh` |
+| Format, clippy and test the bridge crate | `tool/dev/rust_check.sh` |
 | Regenerate l10n by hand (a build does it anyway) | `tool/dev/l10n.sh` |
 | Throw away the build output | `tool/dev/clean.sh` |
-| Release build | `tool/dev/build.sh {android\|android-debug\|android-profile\|bundle\|ios}` |
+| Release build | `tool/dev/build.sh {android\|android-debug\|android-profile\|bundle\|ios\|ios-sim}` |
 | Everything CI runs, plus the local commit-message range | `tool/check.sh` |
 | Before writing any commit | `tool/commit.sh` — and `.githooks/pre-commit` runs it whether you do or not (see [commit.md](commit.md)) |
 | One-time git-hook setup | `tool/dev/setup.sh` (`tool/run.sh` does it for you) |
@@ -79,6 +106,8 @@ scripts call and nobody runs by hand.
 | Script | What it is |
 |---|---|
 | `tool/dev/_lib.sh` | sourced, not launched: `repo_root`, `require_mise`, `pinned`, the content-hash cache (`QNP_NO_CACHE=1` bypasses it; stamps live in `$GIT_DIR/qnp-checks`) |
+| `tool/dev/frb_codegen.sh` | regenerates the flutter_rust_bridge bindings |
+| `tool/dev/rust_check.sh` | format, clippy and tests for `rust/` |
 | `tool/check/commits.sh` | commit-message gate |
 | `tool/check/workflows.sh` | actionlint, via `tool/internal/pinned_tool.sh` |
 | `tool/check/workflow_security.sh` | zizmor `--offline`, via `tool/internal/pinned_tool.sh` |
@@ -89,6 +118,7 @@ scripts call and nobody runs by hand.
 | `tool/check/pubspec_lock.sh` | no absolute path in `pubspec.lock` |
 | `tool/check/tooling.sh` | no bare toolchain command |
 | `tool/check/build_info.sh` | the committed stub and `tool/release/build_info.sh` declare the same names |
+| `tool/check/rust_toolchain.sh` | `mise.toml`'s rust version equals every cargokit toolchain, and the `// QNP patch:` markers are still in the vendored copy |
 | `tool/internal/colorize_logs.sh` | colours log tags; `tool/run.sh` pipes into it |
 | `tool/internal/merge_lcov.sh` | merges lcov reports. CI does not shard, so nothing there calls it |
 | `tool/internal/pinned_tool.sh` | downloads a checksummed actionlint or zizmor into the git directory |
@@ -197,7 +227,10 @@ are on purpose. CI passes the push or pull-request range to
 `tool/check/commits.sh`; locally the range is commits since `origin/main`
 (or `main`). CI's codegen step diffs a clean checkout and excludes
 `lib/core/build_info.g.dart`; locally the generated files are hashed before
-and after `tool/dev/codegen.sh`. And the "rebased, no merge commit" check
+and after `tool/dev/codegen.sh`. The bridge bindings are the same split:
+CI diffs `lib/core/engine/bridge` and `rust/src/frb_generated.rs` after
+`tool/dev/frb_codegen.sh`, and locally those files are hashed. And the
+"rebased, no merge commit" check
 runs in CI on pull requests only — `tool/check.sh` does not run it.
 
 Individually, if you want to fail faster:
@@ -213,8 +246,11 @@ tool/check/wall_clock.sh
 tool/check/pubspec_lock.sh
 tool/check/tooling.sh
 tool/check/build_info.sh
+tool/check/rust_toolchain.sh
 tool/dev/analyze.sh
 tool/dev/codegen.sh
+tool/dev/frb_codegen.sh
+tool/dev/rust_check.sh
 tool/dev/test.sh
 ```
 

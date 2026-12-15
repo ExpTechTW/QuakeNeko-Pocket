@@ -9,6 +9,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:quakeneko_pocket/app/app.dart';
 import 'package:quakeneko_pocket/core/di/shared_deps.dart';
+import 'package:quakeneko_pocket/core/engine/bridge/api/engine.dart';
+import 'package:quakeneko_pocket/core/engine/bridge/frb_generated.dart';
+import 'package:quakeneko_pocket/core/engine/engine_info.dart';
 import 'package:quakeneko_pocket/core/logging/log.dart';
 import 'package:quakeneko_pocket/core/realtime/app_time.dart';
 import 'package:quakeneko_pocket/core/settings/settings_store.dart';
@@ -77,5 +80,13 @@ Future<void> bootstrap() async {
   // Zero offset until the Rust engine's NTP clock replaces this source.
   AppTime.install(const ZeroOffsetTimeSource());
   final settings = await _openSettings();
-  runApp(QnpApp(deps: SharedDeps(settings: settings)));
+  // The library is loaded here, and only here. Widget tests inject an
+  // EngineInfo and never reach this call.
+  await RustLib.init();
+  final engine = EngineInfo(bridgeVersion: bridgeVersion());
+  runApp(
+    QnpApp(
+      deps: SharedDeps(settings: settings, engine: engine),
+    ),
+  );
 }

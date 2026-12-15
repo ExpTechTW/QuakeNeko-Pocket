@@ -1,0 +1,4 @@
+# flutter_rust_bridge rewrites `frb_generated.rs` in its own import order.
+# Rustfmt 1.100 reorders those imports, so the two tools never agree.
+# Leave the generated order alone; everything else is still formatted.
+reorder_imports = false

@@ -109,6 +109,12 @@ abstract class AppLocalizations {
   /// **'Not connected'**
   String get connectionOffline;
 
+  /// Bridge crate version shown in the home status bar
+  ///
+  /// In en, this message translates to:
+  /// **'Bridge {version}'**
+  String engineBridgeVersion(String version);
+
   /// Settings button tooltip and the settings page title
   ///
   /// In en, this message translates to:

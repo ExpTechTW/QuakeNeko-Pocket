@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Nobody is ever told to type `mise exec`, or a bare `flutter`.
+# Nobody is ever told to type `mise exec`, or a bare toolchain command.
 #
 #     tool/check/tooling.sh
 #
@@ -45,6 +45,15 @@ for doc in ./*.md .github/*.md; do
       }
       $0 ~ "(^|[^[:alnum:]_/.-])dart[[:space:]]+(format|run|test)" {
         print NR ": tells the reader to type a bare `dart` command — point at a tool/ script instead"
+      }
+      $0 ~ "(^|[^[:alnum:]_/.-])cargo[[:space:]]+(build|test|fmt|clippy|run|check|install|expand|update|fetch|clean|doc|bench|metadata|add)" {
+        print NR ": tells the reader to type a bare `cargo` command — point at a tool/ script instead"
+      }
+      $0 ~ "(^|[^[:alnum:]_/.-])rustup[[:space:]]+(run|target|toolchain|default|component|show|which|update|override)" {
+        print NR ": tells the reader to type a bare `rustup` command — point at a tool/ script instead"
+      }
+      $0 ~ "(^|[^[:alnum:]_/.-])flutter_rust_bridge_codegen[[:space:]]+" {
+        print NR ": tells the reader to type `flutter_rust_bridge_codegen` — point at a tool/ script instead"
       }
     ' "$doc"
   )
@@ -93,13 +102,14 @@ while IFS= read -r script; do
       report "$script: calls \`mise exec\` directly — use \`pinned\` from tool/dev/_lib.sh"
   fi
 
-  # A bare `flutter` / `dart` as a command. This is the forbidden one: it runs
-  # whatever SDK the shell cached, it works, and nothing in its output ever says
-  # which SDK produced it. Matched only at the start of a command — after a
-  # newline, a pipe, `&&`, `;` or `$(` — so prose in a comment is untouched.
-  if grep -nE '(^|[|;&]|\$\()[[:space:]]*(flutter|dart)[[:space:]]+[a-z]' "$script" |
+  # A bare toolchain command. This is the forbidden one: it runs whatever SDK
+  # the shell cached, it works, and nothing in its output ever says which SDK
+  # produced it. Matched only at the start of a command — after a newline, a
+  # pipe, `&&`, `;` or `$(` — so prose in a comment, and `pinned cargo`, are
+  # untouched.
+  if grep -nE '(^|[|;&]|\$\()[[:space:]]*(flutter|dart|cargo|rustup|flutter_rust_bridge_codegen)[[:space:]]+[a-z]' "$script" |
      grep -v '^[0-9]*:[[:space:]]*#' | grep -q .; then
-    report "$script: runs a bare flutter/dart — every toolchain call goes through \`pinned\`"
+    report "$script: runs a bare flutter/dart/cargo/rustup/flutter_rust_bridge_codegen — every toolchain call goes through \`pinned\`"
   fi
 done < <(find tool -name '*.sh' -type f | sort)
 
