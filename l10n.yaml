@@ -1,0 +1,20 @@
+# Configuration for Flutter's gen-l10n localization generator.
+#
+# ARB sources live in lib/l10n; generated Dart is written to lib/l10n/gen and
+# imported as `package:quakeneko_pocket/l10n/gen/app_localizations.dart`.
+# English is the template and ultimate fallback; `zh` is the gen-l10n base
+# Chinese file (same Taiwan Traditional wording as `zh_TW`) required when
+# script/region variants exist. The UI home locale for Traditional Chinese is
+# `zh_TW` so Material widgets stay Traditional — bare `zh` would pull
+# Simplified Material strings. Add a locale by dropping app_<locale>.arb into
+# lib/l10n.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/l10n/gen
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+# Keeps the generated localizations out of test coverage: thousands of getters
+# that a string test either reaches or does not would move the total whenever a
+# translation is added. `flutter test` honours the comment (see build.yaml).
+header: "// coverage:ignore-file"

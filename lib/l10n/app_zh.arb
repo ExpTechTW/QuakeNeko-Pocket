@@ -1,0 +1,16 @@
+{
+  "@@locale": "zh",
+  "appName": "QuakeNeko Pocket",
+  "connectionOffline": "未連線",
+  "settingsLabel": "設定",
+  "channelListPlaceholder": "頻道列表",
+  "waveformPlaceholder": "波形",
+  "languageSection": "語言",
+  "followSystem": "跟系統",
+  "languageEnglish": "English",
+  "languageTraditionalChinese": "繁體中文",
+  "themeSection": "主題",
+  "themeLight": "淺色",
+  "themeDark": "深色",
+  "languageName": "繁體中文"
+}

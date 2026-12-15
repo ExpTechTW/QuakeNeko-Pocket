@@ -1,0 +1,55 @@
+{
+  "@@locale": "en",
+  "appName": "QuakeNeko Pocket",
+  "@appName": {
+    "description": "Application name in the status bar and the task switcher"
+  },
+  "connectionOffline": "Not connected",
+  "@connectionOffline": {
+    "description": "Placeholder connection status before the engine is wired"
+  },
+  "settingsLabel": "Settings",
+  "@settingsLabel": {
+    "description": "Settings button tooltip and the settings page title"
+  },
+  "channelListPlaceholder": "Channels",
+  "@channelListPlaceholder": {
+    "description": "Placeholder for the channel list pane"
+  },
+  "waveformPlaceholder": "Waveform",
+  "@waveformPlaceholder": {
+    "description": "Placeholder for the waveform pane"
+  },
+  "languageSection": "Language",
+  "@languageSection": {
+    "description": "Settings section heading for the UI language"
+  },
+  "followSystem": "Follow system",
+  "@followSystem": {
+    "description": "Option that clears a locale or theme override"
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Language option for English"
+  },
+  "languageTraditionalChinese": "Traditional Chinese",
+  "@languageTraditionalChinese": {
+    "description": "Language option for Traditional Chinese"
+  },
+  "themeSection": "Theme",
+  "@themeSection": {
+    "description": "Settings section heading for the theme"
+  },
+  "themeLight": "Light",
+  "@themeLight": {
+    "description": "Light theme option"
+  },
+  "themeDark": "Dark",
+  "@themeDark": {
+    "description": "Dark theme option"
+  },
+  "languageName": "English",
+  "@languageName": {
+    "description": "This locale's own name"
+  }
+}
