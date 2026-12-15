@@ -3,17 +3,25 @@
 /// Assembled once in `bootstrap` and handed to [coreProviders].
 library;
 
+import 'package:quakeneko_pocket/core/engine/engine_client.dart';
 import 'package:quakeneko_pocket/core/engine/engine_info.dart';
 import 'package:quakeneko_pocket/core/settings/settings_store.dart';
 
-/// Process-wide dependencies: [SettingsStore] and [EngineInfo].
+/// Process-wide dependencies: settings, the engine versions, and the session.
 class SharedDeps {
   /// Assembles the shared dependencies.
-  const SharedDeps({required this.settings, required this.engine});
+  const SharedDeps({
+    required this.settings,
+    required this.engine,
+    required this.client,
+  });
 
   /// Persistence for locale and theme.
   final SettingsStore settings;
 
   /// Bridge and engine versions, read once during startup.
   final EngineInfo engine;
+
+  /// The running session, or [UnavailableEngineClient] when it did not start.
+  final EngineClient client;
 }

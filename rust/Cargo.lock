@@ -1641,8 +1641,13 @@ dependencies = [
 name = "qnp_bridge"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "flutter_rust_bridge",
+ "log",
+ "qn-core",
  "qn-engine",
+ "qn-net",
+ "serde_json",
 ]
 
 [[package]]

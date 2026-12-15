@@ -6,6 +6,7 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api/engine.dart';
+import 'api/session.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -71,7 +72,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 2075405889;
+  int get rustContentHash => 454517835;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -83,6 +84,69 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
+  Future<void> crateApiSessionEngineSessionConnectDefault({
+    required EngineSession that,
+  });
+
+  Future<void> crateApiSessionEngineSessionConnectSources({
+    required EngineSession that,
+    required String sourcesJson,
+    required bool refresh,
+  });
+
+  Future<void> crateApiSessionEngineSessionDisconnect({
+    required EngineSession that,
+  });
+
+  Future<String> crateApiSessionEngineSessionListAvailableStations({
+    required EngineSession that,
+  });
+
+  Stream<EngineMessage> crateApiSessionEngineSessionMessages({
+    required EngineSession that,
+  });
+
+  Future<void> crateApiSessionEngineSessionRemoveViewport({
+    required EngineSession that,
+    required String id,
+  });
+
+  Future<List<String>> crateApiSessionEngineSessionSearchAvailableStreams({
+    required EngineSession that,
+    required String query,
+    required int limit,
+  });
+
+  Future<void> crateApiSessionEngineSessionSetHelicorder({
+    required EngineSession that,
+    required String specJson,
+  });
+
+  Future<void> crateApiSessionEngineSessionSetViewport({
+    required EngineSession that,
+    required String specJson,
+  });
+
+  Future<void> crateApiSessionEngineSessionShutdown({
+    required EngineSession that,
+  });
+
+  Future<EngineSession> crateApiSessionEngineSessionStart({
+    required String dataDir,
+    required String eventsDir,
+    required bool offline,
+  });
+
+  Future<void> crateApiSessionEngineSessionSubscribeChannels({
+    required EngineSession that,
+    required List<String> nslcs,
+  });
+
+  Future<void> crateApiSessionEngineSessionUnsubscribeChannels({
+    required EngineSession that,
+    required List<String> nslcs,
+  });
+
   String crateApiEngineBridgeVersion();
 
   Future<String> crateApiEngineEngineSelfTest({required String dataDir});
@@ -90,6 +154,15 @@ abstract class RustLibApi extends BaseApi {
   String crateApiEngineEngineVersion();
 
   Future<void> crateApiEngineInitApp();
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_EngineSession;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_EngineSession;
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_EngineSessionPtr;
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -101,12 +174,507 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
+  Future<void> crateApiSessionEngineSessionConnectDefault({
+    required EngineSession that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 1,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiSessionEngineSessionConnectDefaultConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSessionEngineSessionConnectDefaultConstMeta =>
+      const TaskConstMeta(
+        debugName: "EngineSession_connect_default",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<void> crateApiSessionEngineSessionConnectSources({
+    required EngineSession that,
+    required String sourcesJson,
+    required bool refresh,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+            that,
+            serializer,
+          );
+          sse_encode_String(sourcesJson, serializer);
+          sse_encode_bool(refresh, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 2,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiSessionEngineSessionConnectSourcesConstMeta,
+        argValues: [that, sourcesJson, refresh],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSessionEngineSessionConnectSourcesConstMeta =>
+      const TaskConstMeta(
+        debugName: "EngineSession_connect_sources",
+        argNames: ["that", "sourcesJson", "refresh"],
+      );
+
+  @override
+  Future<void> crateApiSessionEngineSessionDisconnect({
+    required EngineSession that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiSessionEngineSessionDisconnectConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSessionEngineSessionDisconnectConstMeta =>
+      const TaskConstMeta(
+        debugName: "EngineSession_disconnect",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<String> crateApiSessionEngineSessionListAvailableStations({
+    required EngineSession that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 4,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiSessionEngineSessionListAvailableStationsConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiSessionEngineSessionListAvailableStationsConstMeta =>
+      const TaskConstMeta(
+        debugName: "EngineSession_list_available_stations",
+        argNames: ["that"],
+      );
+
+  @override
+  Stream<EngineMessage> crateApiSessionEngineSessionMessages({
+    required EngineSession that,
+  }) {
+    final sink = RustStreamSink<EngineMessage>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+              that,
+              serializer,
+            );
+            sse_encode_StreamSink_engine_message_Sse(sink, serializer);
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 5,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: sse_decode_AnyhowException,
+          ),
+          constMeta: kCrateApiSessionEngineSessionMessagesConstMeta,
+          argValues: [that, sink],
+          apiImpl: this,
+        ),
+      ),
+    );
+    return sink.stream;
+  }
+
+  TaskConstMeta get kCrateApiSessionEngineSessionMessagesConstMeta =>
+      const TaskConstMeta(
+        debugName: "EngineSession_messages",
+        argNames: ["that", "sink"],
+      );
+
+  @override
+  Future<void> crateApiSessionEngineSessionRemoveViewport({
+    required EngineSession that,
+    required String id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiSessionEngineSessionRemoveViewportConstMeta,
+        argValues: [that, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSessionEngineSessionRemoveViewportConstMeta =>
+      const TaskConstMeta(
+        debugName: "EngineSession_remove_viewport",
+        argNames: ["that", "id"],
+      );
+
+  @override
+  Future<List<String>> crateApiSessionEngineSessionSearchAvailableStreams({
+    required EngineSession that,
+    required String query,
+    required int limit,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+            that,
+            serializer,
+          );
+          sse_encode_String(query, serializer);
+          sse_encode_u_32(limit, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_String,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiSessionEngineSessionSearchAvailableStreamsConstMeta,
+        argValues: [that, query, limit],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiSessionEngineSessionSearchAvailableStreamsConstMeta =>
+      const TaskConstMeta(
+        debugName: "EngineSession_search_available_streams",
+        argNames: ["that", "query", "limit"],
+      );
+
+  @override
+  Future<void> crateApiSessionEngineSessionSetHelicorder({
+    required EngineSession that,
+    required String specJson,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+            that,
+            serializer,
+          );
+          sse_encode_String(specJson, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 8,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiSessionEngineSessionSetHelicorderConstMeta,
+        argValues: [that, specJson],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSessionEngineSessionSetHelicorderConstMeta =>
+      const TaskConstMeta(
+        debugName: "EngineSession_set_helicorder",
+        argNames: ["that", "specJson"],
+      );
+
+  @override
+  Future<void> crateApiSessionEngineSessionSetViewport({
+    required EngineSession that,
+    required String specJson,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+            that,
+            serializer,
+          );
+          sse_encode_String(specJson, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiSessionEngineSessionSetViewportConstMeta,
+        argValues: [that, specJson],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSessionEngineSessionSetViewportConstMeta =>
+      const TaskConstMeta(
+        debugName: "EngineSession_set_viewport",
+        argNames: ["that", "specJson"],
+      );
+
+  @override
+  Future<void> crateApiSessionEngineSessionShutdown({
+    required EngineSession that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 10,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiSessionEngineSessionShutdownConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSessionEngineSessionShutdownConstMeta =>
+      const TaskConstMeta(
+        debugName: "EngineSession_shutdown",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<EngineSession> crateApiSessionEngineSessionStart({
+    required String dataDir,
+    required String eventsDir,
+    required bool offline,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(dataDir, serializer);
+          sse_encode_String(eventsDir, serializer);
+          sse_encode_bool(offline, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 11,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiSessionEngineSessionStartConstMeta,
+        argValues: [dataDir, eventsDir, offline],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSessionEngineSessionStartConstMeta =>
+      const TaskConstMeta(
+        debugName: "EngineSession_start",
+        argNames: ["dataDir", "eventsDir", "offline"],
+      );
+
+  @override
+  Future<void> crateApiSessionEngineSessionSubscribeChannels({
+    required EngineSession that,
+    required List<String> nslcs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+            that,
+            serializer,
+          );
+          sse_encode_list_String(nslcs, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 12,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiSessionEngineSessionSubscribeChannelsConstMeta,
+        argValues: [that, nslcs],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSessionEngineSessionSubscribeChannelsConstMeta =>
+      const TaskConstMeta(
+        debugName: "EngineSession_subscribe_channels",
+        argNames: ["that", "nslcs"],
+      );
+
+  @override
+  Future<void> crateApiSessionEngineSessionUnsubscribeChannels({
+    required EngineSession that,
+    required List<String> nslcs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+            that,
+            serializer,
+          );
+          sse_encode_list_String(nslcs, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 13,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiSessionEngineSessionUnsubscribeChannelsConstMeta,
+        argValues: [that, nslcs],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSessionEngineSessionUnsubscribeChannelsConstMeta =>
+      const TaskConstMeta(
+        debugName: "EngineSession_unsubscribe_channels",
+        argNames: ["that", "nslcs"],
+      );
+
+  @override
   String crateApiEngineBridgeVersion() {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -132,7 +700,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 2,
+            funcId: 15,
             port: port_,
           );
         },
@@ -156,7 +724,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -181,7 +749,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 17,
             port: port_,
           );
         },
@@ -199,6 +767,55 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiEngineInitAppConstMeta =>
       const TaskConstMeta(debugName: "init_app", argNames: []);
 
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_EngineSession => wire
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_EngineSession => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession;
+
+  @protected
+  AnyhowException dco_decode_AnyhowException(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return AnyhowException(raw as String);
+  }
+
+  @protected
+  EngineSession
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return EngineSessionImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  EngineSession
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return EngineSessionImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  EngineSession
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return EngineSessionImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  RustStreamSink<EngineMessage> dco_decode_StreamSink_engine_message_Sse(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
+  }
+
   @protected
   String dco_decode_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -206,9 +823,40 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  bool dco_decode_bool(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as bool;
+  }
+
+  @protected
+  EngineMessage dco_decode_engine_message(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    switch (raw[0]) {
+      case 0:
+        return EngineMessage_Frame(dco_decode_list_prim_u_8_strict(raw[1]));
+      case 1:
+        return EngineMessage_Notice(dco_decode_String(raw[1]));
+      default:
+        throw Exception("unreachable");
+    }
+  }
+
+  @protected
+  List<String> dco_decode_list_String(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_String).toList();
+  }
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
+  }
+
+  @protected
+  int dco_decode_u_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
   }
 
   @protected
@@ -224,6 +872,63 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  BigInt dco_decode_usize(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeU64(raw);
+  }
+
+  @protected
+  AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_String(deserializer);
+    return AnyhowException(inner);
+  }
+
+  @protected
+  EngineSession
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return EngineSessionImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  EngineSession
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return EngineSessionImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  EngineSession
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return EngineSessionImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  RustStreamSink<EngineMessage> sse_decode_StreamSink_engine_message_Sse(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
+  }
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_list_prim_u_8_strict(deserializer);
@@ -231,10 +936,51 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  bool sse_decode_bool(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint8() != 0;
+  }
+
+  @protected
+  EngineMessage sse_decode_engine_message(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_field0 = sse_decode_list_prim_u_8_strict(deserializer);
+        return EngineMessage_Frame(var_field0);
+      case 1:
+        var var_field0 = sse_decode_String(deserializer);
+        return EngineMessage_Notice(var_field0);
+      default:
+        throw UnimplementedError('');
+    }
+  }
+
+  @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <String>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_String(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint8List(len_);
+  }
+
+  @protected
+  int sse_decode_u_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint32();
   }
 
   @protected
@@ -249,21 +995,114 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  BigInt sse_decode_usize(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getBigUint64();
+  }
+
+  @protected
   int sse_decode_i_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getInt32();
   }
 
   @protected
-  bool sse_decode_bool(SseDeserializer deserializer) {
+  void sse_encode_AnyhowException(
+    AnyhowException self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getUint8() != 0;
+    sse_encode_String(self.message, serializer);
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+    EngineSession self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as EngineSessionImpl).frbInternalSseEncode(move: true),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+    EngineSession self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as EngineSessionImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerEngineSession(
+    EngineSession self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as EngineSessionImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
+  }
+
+  @protected
+  void sse_encode_StreamSink_engine_message_Sse(
+    RustStreamSink<EngineMessage> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_engine_message,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
+      serializer,
+    );
   }
 
   @protected
   void sse_encode_String(String self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_prim_u_8_strict(utf8.encoder.convert(self), serializer);
+  }
+
+  @protected
+  void sse_encode_bool(bool self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint8(self ? 1 : 0);
+  }
+
+  @protected
+  void sse_encode_engine_message(EngineMessage self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case EngineMessage_Frame(field0: final field0):
+        sse_encode_i_32(0, serializer);
+        sse_encode_list_prim_u_8_strict(field0, serializer);
+      case EngineMessage_Notice(field0: final field0):
+        sse_encode_i_32(1, serializer);
+        sse_encode_String(field0, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_String(item, serializer);
+    }
   }
 
   @protected
@@ -274,6 +1113,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
+  }
+
+  @protected
+  void sse_encode_u_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint32(self);
   }
 
   @protected
@@ -288,14 +1133,110 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_usize(BigInt self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putBigUint64(self);
+  }
+
+  @protected
   void sse_encode_i_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putInt32(self);
   }
+}
 
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putUint8(self ? 1 : 0);
-  }
+@sealed
+class EngineSessionImpl extends RustOpaque implements EngineSession {
+  // Not to be used by end users
+  EngineSessionImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  EngineSessionImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
+    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount:
+        RustLib.instance.api.rust_arc_increment_strong_count_EngineSession,
+    rustArcDecrementStrongCount:
+        RustLib.instance.api.rust_arc_decrement_strong_count_EngineSession,
+    rustArcDecrementStrongCountPtr:
+        RustLib.instance.api.rust_arc_decrement_strong_count_EngineSessionPtr,
+  );
+
+  /// `EngineCommand::Connect(SourceConfig::taiwan())`, the desktop `connect`.
+  Future<void> connectDefault() => RustLib.instance.api
+      .crateApiSessionEngineSessionConnectDefault(that: this);
+
+  /// JSON array of desktop `DataSourceConfig` objects.
+  /// `refresh` selects `ReconnectSources` instead of `ConnectSources`.
+  Future<void> connectSources({
+    required String sourcesJson,
+    required bool refresh,
+  }) => RustLib.instance.api.crateApiSessionEngineSessionConnectSources(
+    that: this,
+    sourcesJson: sourcesJson,
+    refresh: refresh,
+  );
+
+  /// Drops every source.
+  Future<void> disconnect() =>
+      RustLib.instance.api.crateApiSessionEngineSessionDisconnect(that: this);
+
+  /// JSON array of `AvailableServerStation`, the desktop list serialized.
+  Future<String> listAvailableStations() => RustLib.instance.api
+      .crateApiSessionEngineSessionListAvailableStations(that: this);
+
+  /// Reads `EngineHandle::events` on one thread and pushes frames and
+  /// notices into `sink`.
+  ///
+  /// A second call stops the pump that is already running and starts one
+  /// for this sink. The two calls do not read the channel at the same time:
+  /// a cloned `Receiver` would compete for events.
+  Stream<EngineMessage> messages() =>
+      RustLib.instance.api.crateApiSessionEngineSessionMessages(that: this);
+
+  /// Drops the viewport or helicorder with this id.
+  Future<void> removeViewport({required String id}) => RustLib.instance.api
+      .crateApiSessionEngineSessionRemoveViewport(that: this, id: id);
+
+  /// Substring search of streams the connected servers have advertised.
+  Future<List<String>> searchAvailableStreams({
+    required String query,
+    required int limit,
+  }) => RustLib.instance.api.crateApiSessionEngineSessionSearchAvailableStreams(
+    that: this,
+    query: query,
+    limit: limit,
+  );
+
+  /// JSON object in the desktop `HelicorderSpec` shape.
+  Future<void> setHelicorder({required String specJson}) =>
+      RustLib.instance.api.crateApiSessionEngineSessionSetHelicorder(
+        that: this,
+        specJson: specJson,
+      );
+
+  /// JSON object in the desktop `ViewportSpec` shape.
+  Future<void> setViewport({required String specJson}) => RustLib.instance.api
+      .crateApiSessionEngineSessionSetViewport(that: this, specJson: specJson);
+
+  /// Stops the pump, tells the engine to shut down, and stops SNTP.
+  /// A second call does nothing further.
+  Future<void> shutdown() =>
+      RustLib.instance.api.crateApiSessionEngineSessionShutdown(that: this);
+
+  /// `NET.STA.LOC.CHA` strings. An empty list is a no-op, as on the desktop.
+  /// An unparsable code is an error and nothing is sent.
+  Future<void> subscribeChannels({required List<String> nslcs}) => RustLib
+      .instance
+      .api
+      .crateApiSessionEngineSessionSubscribeChannels(that: this, nslcs: nslcs);
+
+  /// Same coding as [`Self::subscribe_channels`].
+  Future<void> unsubscribeChannels({required List<String> nslcs}) =>
+      RustLib.instance.api.crateApiSessionEngineSessionUnsubscribeChannels(
+        that: this,
+        nslcs: nslcs,
+      );
 }

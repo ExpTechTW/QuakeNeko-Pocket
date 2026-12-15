@@ -11,7 +11,10 @@ import 'package:quakeneko_pocket/app/app.dart';
 import 'package:quakeneko_pocket/core/di/shared_deps.dart';
 import 'package:quakeneko_pocket/core/engine/bridge/api/engine.dart';
 import 'package:quakeneko_pocket/core/engine/bridge/frb_generated.dart';
+import 'package:quakeneko_pocket/core/engine/bridge/api/session.dart';
+import 'package:quakeneko_pocket/core/engine/engine_client.dart';
 import 'package:quakeneko_pocket/core/engine/engine_info.dart';
+import 'package:quakeneko_pocket/core/engine/rust_engine_client.dart';
 import 'package:quakeneko_pocket/core/logging/log.dart';
 import 'package:quakeneko_pocket/core/realtime/app_time.dart';
 import 'package:quakeneko_pocket/core/settings/settings_store.dart';
@@ -63,6 +66,25 @@ Future<SettingsStore> _openSettings() async {
   }
 }
 
+/// Spawns one session. Does not connect a source.
+///
+/// The data directory is under application support and the events directory
+/// is under documents, matching the desktop's split of cache and saved files.
+Future<EngineClient> _startSession() async {
+  final support = await getApplicationSupportDirectory();
+  final documents = await getApplicationDocumentsDirectory();
+  final data = Directory('${support.path}/engine');
+  final events = Directory('${documents.path}/events');
+  await data.create(recursive: true);
+  await events.create(recursive: true);
+  final session = await EngineSession.start(
+    dataDir: data.path,
+    eventsDir: events.path,
+    offline: false,
+  );
+  return RustEngineClient(session);
+}
+
 /// Wires process-wide services and runs [QnpApp].
 Future<void> bootstrap() async {
   // First statement, and it has to stay first — see [Log.startClock].
@@ -81,15 +103,46 @@ Future<void> bootstrap() async {
   AppTime.install(const ZeroOffsetTimeSource());
   final settings = await _openSettings();
   // The library is loaded here, and only here. Widget tests inject an
-  // EngineInfo and never reach this call.
-  await RustLib.init();
-  final engine = EngineInfo(
-    bridgeVersion: bridgeVersion(),
-    engineVersion: engineVersion(),
-  );
+  // EngineInfo and an EngineClient and never reach this call.
+  EngineInfo engine;
+  try {
+    await RustLib.init();
+    engine = EngineInfo(
+      bridgeVersion: bridgeVersion(),
+      engineVersion: engineVersion(),
+    );
+  } catch (error, stackTrace) {
+    Log.handle(error, stackTrace, 'engine library unavailable');
+    engine = const EngineInfo(bridgeVersion: '', engineVersion: '');
+    runApp(
+      QnpApp(
+        deps: SharedDeps(
+          settings: settings,
+          engine: engine,
+          client: const UnavailableEngineClient(),
+        ),
+      ),
+    );
+    return;
+  }
+  final EngineClient client;
+  try {
+    client = await _startSession();
+  } catch (error, stackTrace) {
+    Log.handle(error, stackTrace, 'engine unavailable');
+    return runApp(
+      QnpApp(
+        deps: SharedDeps(
+          settings: settings,
+          engine: engine,
+          client: const UnavailableEngineClient(),
+        ),
+      ),
+    );
+  }
   runApp(
     QnpApp(
-      deps: SharedDeps(settings: settings, engine: engine),
+      deps: SharedDeps(settings: settings, engine: engine, client: client),
     ),
   );
 }

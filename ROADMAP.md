@@ -77,6 +77,9 @@ rust/  (crate qnp_bridge)
 ### Phase 2 — 即時波形 MVP
 
 - 資料來源設定(預設 EarthScope 台灣)、頻道列表與訂閱
+  - 1.2 實測:桌面的 `connect`(`SourceConfig::taiwan()`,自動探索)會把資料 socket 擋到 `INFO STREAMS` 回來,
+    30 秒內常拿不到樣本;`connect_sources` 指定單一 explicit stream(`TW.KMNB..BHZ`)約 11 秒就有波形。
+    Phase 2 先用 explicit stream 讓畫面出得來,探索改成背景進行
 - 波形堆疊(`columns` 繪製)、手勢平移 / 縮放、回到即時、濾波器開關
 - 連線狀態;`stale` / `offline` 的資料不能顯示成即時
 - 引擎校時(`NetClock`)接到 `AppTime`

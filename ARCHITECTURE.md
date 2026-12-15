@@ -103,13 +103,14 @@ and on the console.
 
 `provider`, and a `ChangeNotifier` where something changes.
 
-`bootstrap()` opens the settings database, initializes the Rust bridge, and
-builds a `SharedDeps` (`lib/core/di/shared_deps.dart`). That object holds the
-`SettingsStore` and an `EngineInfo` — the bridge crate's version and
-`qn-engine`'s version, both read once at startup. The status bar shows the
-engine version. `coreProviders` (`lib/core/di/core_providers.dart`) turns it into
-`List<SingleChildWidget>` — a `ChangeNotifierProvider<SettingsStore>` and a
-`Provider<EngineInfo>`.
+`bootstrap()` opens the settings database, initializes the Rust bridge, starts
+one engine session, and builds a `SharedDeps` (`lib/core/di/shared_deps.dart`).
+That object holds the `SettingsStore`, an `EngineInfo` — the bridge crate's
+version and `qn-engine`'s version, both read once at startup — and an
+`EngineClient`. The status bar shows the engine version. `coreProviders`
+(`lib/core/di/core_providers.dart`) turns it into `List<SingleChildWidget>` —
+a `ChangeNotifierProvider<SettingsStore>`, a `Provider<EngineInfo>`, and a
+`Provider<EngineClient>`.
 `QnpApp` puts that list in a `MultiProvider`. Feature state, when a feature
 has any, lives in that feature's `presentation` and is added to the same list,
 not as a field on `QnpApp`.
@@ -182,7 +183,25 @@ in `lib/core/engine/bridge/`. `bootstrap` calls `RustLib.init()` and reads
 `bridge_version` and `engine_version` into an `EngineInfo`. The home status
 bar shows the engine version.
 
+It then starts one `EngineSession` (`rust/src/api/session.rs`). The data
+directory is `getApplicationSupportDirectory()/engine` and the events
+directory is `getApplicationDocumentsDirectory()/events`. Startup does not
+connect a source. `offline` is false, so the session starts
+`qn_net::NetClock` with the desktop's default servers. If the library fails
+to load, or `EngineSession.start` fails, the failure is logged and the app
+still opens: `SharedDeps` holds an `UnavailableEngineClient`. Its `notices`
+stream yields one `problem` and its commands do nothing. The version strings
+are empty only when the library itself did not load.
+
+`coreProviders` exposes that object as `EngineClient`. `RustEngineClient`
+owns the session. `messages` is a single pump thread on
+`EngineHandle::events`; a second call replaces the sink, because a cloned
+receiver would compete for the same events. Frames whose viewport id is
+`analyze` are dropped on that thread. The rest of the stream is a QNFR
+`Frame` or a `Notice` whose JSON keeps the desktop `notice_json` type names
+and fields. The client splits it into `frames` and `notices`. A notice that
+is not a JSON object with a `type` string is logged and omitted. Command
+methods take the same JSON the desktop Tauri handlers take.
+
 `engine_self_test` spawns an offline engine and drops it. Nothing in the app
-calls it. There is no command JSON, no `notice_json`, and no `QNFR` frame
-yet. That wiring is [ROADMAP.md](ROADMAP.md) Phase 1. The compiler the build
-actually runs is [AGENTS.md](AGENTS.md).
+calls it. The compiler the build actually runs is [AGENTS.md](AGENTS.md).
