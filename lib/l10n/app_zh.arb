@@ -2,7 +2,7 @@
   "@@locale": "zh",
   "appName": "QuakeNeko Pocket",
   "connectionOffline": "未連線",
-  "engineBridgeVersion": "橋接 {version}",
+  "engineVersion": "引擎 {version}",
   "settingsLabel": "設定",
   "channelListPlaceholder": "頻道列表",
   "waveformPlaceholder": "波形",

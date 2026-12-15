@@ -23,7 +23,10 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       // A stand-in. The test must not load the bridge library.
-      const engine = EngineInfo(bridgeVersion: '9.9.9-test');
+      const engine = EngineInfo(
+        bridgeVersion: '0.0.1-bridge',
+        engineVersion: '9.9.9-test',
+      );
       await tester.pumpWidget(
         Provider<EngineInfo>.value(
           value: engine,
@@ -41,7 +44,7 @@ void main() {
       expect(tester.takeException(), isNull);
       final l10n = await AppLocalizations.delegate.load(locale);
       expect(
-        find.text(l10n.engineBridgeVersion(engine.bridgeVersion)),
+        find.text(l10n.engineVersion(engine.engineVersion)),
         findsOneWidget,
       );
       expect(find.text(l10n.connectionOffline), findsOneWidget);

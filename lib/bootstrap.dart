@@ -83,7 +83,10 @@ Future<void> bootstrap() async {
   // The library is loaded here, and only here. Widget tests inject an
   // EngineInfo and never reach this call.
   await RustLib.init();
-  final engine = EngineInfo(bridgeVersion: bridgeVersion());
+  final engine = EngineInfo(
+    bridgeVersion: bridgeVersion(),
+    engineVersion: engineVersion(),
+  );
   runApp(
     QnpApp(
       deps: SharedDeps(settings: settings, engine: engine),

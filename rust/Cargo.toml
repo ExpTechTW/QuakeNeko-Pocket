@@ -5,13 +5,14 @@ edition = "2024"
 rust-version = "1.95"
 publish = false
 license = "AGPL-3.0-only"
-description = "Flutter bindings for the QuakeNeko engine. The engine itself is not linked yet."
+description = "Flutter bindings for the QuakeNeko engine."
 
 [lib]
 crate-type = ["cdylib", "staticlib"]
 
 [dependencies]
 flutter_rust_bridge = "=2.13.0"
+qn-engine = { git = "https://github.com/ExpTechTW/QuakeNeko", rev = "7e9d882e38c0cabe619cb5b1c902574c8935e8f2" }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

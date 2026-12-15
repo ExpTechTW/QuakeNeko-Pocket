@@ -14,6 +14,6 @@ class SharedDeps {
   /// Persistence for locale and theme.
   final SettingsStore settings;
 
-  /// Bridge crate version, read once during startup.
+  /// Bridge and engine versions, read once during startup.
   final EngineInfo engine;
 }

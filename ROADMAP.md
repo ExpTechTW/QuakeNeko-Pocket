@@ -100,6 +100,11 @@ rust/  (crate qnp_bridge)
 - STA/LTA 自動挑波;PhaseNet、3-D 速度表、GFS1 改為首次使用時下載
 - 背景策略:Android 前景服務、iOS 背景限制
 - `release.yml`:snapshot → Play internal track / TestFlight
+- 第一次上架前:Rust 升到 1.101(2026-12-24,Cargo `trim-paths` 在這版穩定),`rust/Cargo.toml` 加
+  `[profile.release] trim-paths`,release 二進位裡才不會留下本機絕對路徑(1.100.1 的 panic 路徑含 `/Users/...`)
+
+> 1.1b 實測(rev `7e9d882`,三個大檔仍嵌入):arm64 `libqnp_bridge.so` 34.5 MB、universal release APK 154.6 MB、
+> iOS release `Runner.app` 71 MB。拿掉 `include_bytes!` 是體積的主要手段。
 
 ## 需要改 QuakeNeko(上游)的地方
 

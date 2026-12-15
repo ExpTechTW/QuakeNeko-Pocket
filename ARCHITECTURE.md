@@ -105,8 +105,9 @@ and on the console.
 
 `bootstrap()` opens the settings database, initializes the Rust bridge, and
 builds a `SharedDeps` (`lib/core/di/shared_deps.dart`). That object holds the
-`SettingsStore` and an `EngineInfo` — the bridge crate's version, read once
-at startup. `coreProviders` (`lib/core/di/core_providers.dart`) turns it into
+`SettingsStore` and an `EngineInfo` — the bridge crate's version and
+`qn-engine`'s version, both read once at startup. The status bar shows the
+engine version. `coreProviders` (`lib/core/di/core_providers.dart`) turns it into
 `List<SingleChildWidget>` — a `ChangeNotifierProvider<SettingsStore>` and a
 `Provider<EngineInfo>`.
 `QnpApp` puts that list in a `MultiProvider`. Feature state, when a feature
@@ -174,13 +175,14 @@ that imports the database package fails the gate.
 ## Engine bridge
 
 Flutter draws. The Rust engine (`qn-engine`, shared with the QuakeNeko desktop
-app) will filter, transform, and timestamp. The pipeline for that is in the
-tree: `rust/` is the `qnp_bridge` crate, built for iOS and Android by the
+app) filters, transforms, and timestamps. `rust/` (`qnp_bridge`) depends on
+that crate at a locked git revision, is built for iOS and Android by the
 vendored cargokit copy under `rust_builder/`, and the generated bindings live
 in `lib/core/engine/bridge/`. `bootstrap` calls `RustLib.init()` and reads
-`bridge_version` into an `EngineInfo`, which the home status bar shows.
+`bridge_version` and `engine_version` into an `EngineInfo`. The home status
+bar shows the engine version.
 
-`qn-engine` is not a dependency yet. There is no `EngineHandle`, no command
-JSON, no `notice_json`, and no `QNFR` frame. That wiring is
-[ROADMAP.md](ROADMAP.md) Phase 1. The compiler the build actually runs is
-[AGENTS.md](AGENTS.md).
+`engine_self_test` spawns an offline engine and drops it. Nothing in the app
+calls it. There is no command JSON, no `notice_json`, and no `QNFR` frame
+yet. That wiring is [ROADMAP.md](ROADMAP.md) Phase 1. The compiler the build
+actually runs is [AGENTS.md](AGENTS.md).

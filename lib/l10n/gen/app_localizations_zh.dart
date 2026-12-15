@@ -18,8 +18,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connectionOffline => '未連線';
 
   @override
-  String engineBridgeVersion(String version) {
-    return '橋接 $version';
+  String engineVersion(String version) {
+    return '引擎 $version';
   }
 
   @override
@@ -67,8 +67,8 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get connectionOffline => '未連線';
 
   @override
-  String engineBridgeVersion(String version) {
-    return '橋接 $version';
+  String engineVersion(String version) {
+    return '引擎 $version';
   }
 
   @override

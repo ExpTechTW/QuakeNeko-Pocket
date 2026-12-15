@@ -31,7 +31,7 @@ class HomePage extends StatelessWidget {
           builder: (context, constraints) {
             final status = _StatusBar(
               label: l10n,
-              bridgeVersion: context.watch<EngineInfo>().bridgeVersion,
+              engineVersion: context.watch<EngineInfo>().engineVersion,
             );
             final channels = _Placeholder(
               label: l10n.channelListPlaceholder,
@@ -72,10 +72,10 @@ class HomePage extends StatelessWidget {
 }
 
 class _StatusBar extends StatelessWidget {
-  const _StatusBar({required this.label, required this.bridgeVersion});
+  const _StatusBar({required this.label, required this.engineVersion});
 
   final AppLocalizations label;
-  final String bridgeVersion;
+  final String engineVersion;
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +94,7 @@ class _StatusBar extends StatelessWidget {
         const SizedBox(width: 12),
         Flexible(
           child: Text(
-            label.engineBridgeVersion(bridgeVersion),
+            label.engineVersion(engineVersion),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: style,

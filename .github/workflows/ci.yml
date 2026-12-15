@@ -232,6 +232,20 @@ jobs:
             exit 1
           }
 
+      # `qn-engine` and its tree are large. The key is the lockfile, so a
+      # dependency change misses. `restore-keys` reuses a previous tree for
+      # the crates that did not move. Same action pin as the pub cache.
+      - name: Restore Cargo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('rust/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
       # Host only: fmt, clippy, tests. Android and iOS are not built here.
       - name: Rust fmt, clippy and tests
         run: bash tool/dev/rust_check.sh

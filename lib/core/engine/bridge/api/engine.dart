@@ -12,3 +12,21 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 /// Crate version baked in at compile time. `#[frb(sync)]` so Dart receives a
 /// `String` rather than a `Future`: the value does not wait on anything.
 String bridgeVersion() => RustLib.instance.api.crateApiEngineBridgeVersion();
+
+/// `qn-engine`'s package version. Read once at startup, same as
+/// [`bridge_version`].
+String engineVersion() => RustLib.instance.api.crateApiEngineEngineVersion();
+
+/// Starts an offline engine, reads one `inspect()`, and drops the handle so
+/// the threads shut down.
+///
+/// Not `sync`: flutter_rust_bridge runs it on a worker thread. The app does
+/// not call this at startup; it exists so the linker keeps the engine and so
+/// a host test can see that `spawn` actually runs.
+///
+/// Offline skips catalogue polling and the auto-monitor. SeedLink starts only
+/// after `Connect`, which this function never sends. The clock is
+/// [`qn_engine::ManualClock`], so `qn_net`'s SNTP client is never constructed.
+/// `EngineConfig` has no switch for that clock.
+Future<String> engineSelfTest({required String dataDir}) =>
+    RustLib.instance.api.crateApiEngineEngineSelfTest(dataDir: dataDir);
