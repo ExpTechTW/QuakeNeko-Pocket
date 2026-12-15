@@ -1,0 +1,269 @@
+name: CI
+
+# The same list as tool/check.sh. CI calls those scripts; it does not name the
+# toolchain itself. Two jobs, side by side:
+#
+#   checks   every gate that is not the test suite
+#   test     tool/dev/coverage.sh, and the lcov report kept as an artifact
+#
+# A third job that only existed to merge shards and upload them elsewhere is
+# not here: one test job, and the report stays an artifact.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Naming any permission sets every one not listed to none.
+permissions:
+  contents: read
+
+# One in-flight run per ref; a new push cancels the previous run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # Full history: the commit gate walks the range this push or PR adds, and
+      # version.sh counts commits. Nothing here pushes, and every step after
+      # checkout runs code the branch under test controls, so the job token is
+      # not left in .git/config. fetch-depth: 0 already maps every branch onto
+      # refs/remotes/origin. A later fetch would be anonymous, and this
+      # repository is private, so the steps below read those refs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The commit gate first, because it is the only failure that cannot be
+      # fixed by another commit. A message is immutable once pushed, so the
+      # repair is a rebase and a force-push — and the later that is discovered,
+      # the more there is to rebase.
+      - name: Commit message gate
+        env:
+          # Through the environment, like every other value here: a base ref is
+          # a branch name, and on a fork's pull request whoever opened it chose
+          # that name.
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            # The branch's own tip, not the checked-out merge commit: a pull
+            # request builds a synthetic merge of the branch into the base, and
+            # every commit this gate judges has to be one somebody wrote.
+            range="$(git rev-parse "origin/$BASE_REF")..$HEAD_SHA"
+          else
+            # A push event names what it replaced. On the first push to a new
+            # branch the before-sha is all zeroes, so fall back to the last
+            # commit alone.
+            case "$BEFORE" in
+            ''|0000000000000000000000000000000000000000) range="HEAD~1..HEAD" ;;
+            *) range="$BEFORE..HEAD" ;;
+            esac
+          fi
+          echo "checking $range"
+          bash tool/check/commits.sh "$range"
+
+      # Rebased, not merged, and not behind.
+      #
+      # Two reasons, and neither is taste. A merge commit is invisible to the
+      # gate above — it walks with `--no-merges`, because a merge message is
+      # generated rather than written — so anything that arrives through one is
+      # never judged. And a branch that is behind was tested against a main
+      # that no longer exists; the gates that passed describe a tree nobody
+      # will ever have.
+      - name: Branch is rebased on the base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          base="$(git rev-parse "origin/$BASE_REF")"
+
+          if merges="$(git rev-list --merges "$base..$HEAD_SHA")" &&
+            [ -n "$merges" ]; then
+            echo "::error::this branch merges $BASE_REF instead of rebasing onto it"
+            git --no-pager log --format='  %h %s' --merges "$base..$HEAD_SHA"
+            printf '\n  git rebase origin/%s\n  git push --force-with-lease\n' "$BASE_REF"
+            exit 1
+          fi
+
+          if ! git merge-base --is-ancestor "$base" "$HEAD_SHA"; then
+            echo "::error::this branch is behind $BASE_REF; rebase before merging"
+            printf '  %s is %s commit(s) ahead of this branch\n' \
+              "$BASE_REF" "$(git rev-list --count "$HEAD_SHA..$base")"
+            printf '\n  git fetch origin\n  git rebase origin/%s\n  git push --force-with-lease\n' "$BASE_REF"
+            exit 1
+          fi
+
+          echo "branch gate: rebased on $BASE_REF, no merge commits"
+
+      # The workflows themselves, because a broken one does not fail — it is
+      # refused: an expression error kills the run before a job exists.
+      - name: Workflow gate
+        run: bash tool/check/workflows.sh
+
+      # What they let somebody else do: a moved tag, a token left on disk, a
+      # job with more permission than it uses, a value pasted into a script.
+      - name: Workflow security gate
+        run: bash tool/check/workflow_security.sh
+
+      - name: Layering gate
+        run: bash tool/check/layering.sh
+
+      - name: Localization gate
+        run: bash tool/check/l10n.sh
+
+      - name: Storage gate
+        run: bash tool/check/storage.sh
+
+      - name: Wall-clock gate
+        run: bash tool/check/wall_clock.sh
+
+      # Lockfile must not embed a machine-local path (pubspec_overrides leak).
+      - name: pubspec.lock path gate
+        run: bash tool/check/pubspec_lock.sh
+
+      # Every workflow has a script under tool/; the docs and this file may not
+      # tell anyone to type the toolchain directly.
+      - name: Tooling
+        run: bash tool/check/tooling.sh
+
+      # Flutter/Dart come from mise.toml, so CI uses the exact pinned version
+      # developers run locally. Only a push to main saves the SDK cache: a pull
+      # request that saved its own copy would be the only reader, and would
+      # push main's entry out of the repository cache. The tool is built on
+      # first use, so the save is deferred to the end of the job.
+      - name: Install toolchain (mise)
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          cache_save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          cache_save_post: true
+
+      # Restore only. Nothing in this workflow saves the entry, so a pull
+      # request cannot write what a later release build restores. A miss costs
+      # the download it always cost.
+      - name: Restore pub packages
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+
+      - name: Install dependencies
+        run: bash tool/dev/deps.sh
+
+      # SQLite's prebuilt libraries. package:sqlite3's build hook downloads
+      # them itself, once, with no retry, in the middle of whatever builds
+      # first, and a bad download fails the build. The script puts them where
+      # the hook looks before it downloads, each one checked against the
+      # SHA-256 the package pins, and retries a download that fails or does
+      # not match. tool/internal/sqlite3_binaries.sh has the rest.
+      #
+      # The cache holds those files, so most runs download nothing. One entry
+      # per OS, keyed on the lockfile, which pins sqlite3 and with it the
+      # hashes. A restored file is checked like a downloaded one, so a wrong
+      # one is replaced, never built. The path is the same line in both jobs,
+      # which is what lets them read one entry.
+      #
+      # This job saves the host library, on `main` only and right after the
+      # fetch, because it runs on every push to `main`. `test` restores the
+      # same entry and does not save it. Only the host library is fetched:
+      # this workflow does not build Android.
+      - name: Restore the SQLite libraries
+        id: sqlite3
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner/shared/sqlite3/build/download-*
+          key: ${{ runner.os }}-sqlite3-${{ hashFiles('pubspec.lock') }}
+
+      - name: Fetch the SQLite libraries
+        run: bash tool/internal/sqlite3_binaries.sh host
+
+      - name: Save the SQLite libraries
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.sqlite3.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner/shared/sqlite3/build/download-*
+          key: ${{ steps.sqlite3.outputs.cache-primary-key }}
+
+      - name: Format and analyze
+        run: bash tool/dev/analyze.sh
+
+      # Committed build_info.g.dart is a stub. The gate rewrites it and checks
+      # that the stub and the generator declare the same names.
+      - name: Build info
+        run: bash tool/check/build_info.sh
+
+      # Committed *.freezed.dart / *.g.dart must match a fresh build. The diff
+      # is what tool/check.sh's codegen step is locally, where a dirty tree
+      # makes diffing against HEAD the wrong question. build_info.g.dart is
+      # excluded because it holds the hash of the commit it is committed in.
+      - name: Codegen is up to date
+        run: |
+          bash tool/dev/codegen.sh
+          git diff --exit-code -- . ':!lib/core/build_info.g.dart' || {
+            echo "::error::Working tree dirty after codegen (stale generated files, or pubspec.lock rewritten — e.g. a path override leaked into the lockfile). Run tool/dev/codegen.sh and tool/dev/deps.sh without pubspec_overrides.yaml, then commit."
+            git --no-pager diff --stat
+            git --no-pager diff -- . ':!lib/core/build_info.g.dart'
+            exit 1
+          }
+
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # Full history: tool/release/build_info.sh counts commits and reads tags.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Restore only: `checks` is the job that may save the toolchain entry.
+      - name: Install toolchain (mise)
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          cache_save: false
+
+      - name: Restore pub packages
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+
+      - name: Install dependencies
+        run: bash tool/dev/deps.sh
+
+      # `flutter test` loads the host's own SQLite library. Restore only:
+      # `checks` saves this entry (see there).
+      - name: Restore the SQLite libraries
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner/shared/sqlite3/build/download-*
+          key: ${{ runner.os }}-sqlite3-${{ hashFiles('pubspec.lock') }}
+
+      - name: Fetch the SQLite libraries
+        run: bash tool/internal/sqlite3_binaries.sh host
+
+      # The real build_info.g.dart, not the committed stub. `checks` is where
+      # the stub and the generator are compared.
+      - name: Build info
+        run: bash tool/release/build_info.sh
+
+      - name: Test (with coverage)
+        run: bash tool/dev/coverage.sh
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lcov
+          path: coverage/lcov.info
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
