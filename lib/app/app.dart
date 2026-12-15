@@ -8,6 +8,8 @@ import 'package:quakeneko_pocket/core/di/core_providers.dart';
 import 'package:quakeneko_pocket/core/di/shared_deps.dart';
 import 'package:quakeneko_pocket/core/settings/setting_keys.dart';
 import 'package:quakeneko_pocket/core/settings/settings_store.dart';
+import 'package:quakeneko_pocket/features/wave/data/wave_repository.dart';
+import 'package:quakeneko_pocket/features/wave/presentation/wave_providers.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 
 /// Seed for the Material 3 colour schemes.
@@ -24,7 +26,10 @@ class QnpApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers: coreProviders(deps),
+      providers: [
+        ...coreProviders(deps),
+        ...waveProviders(openRepository: WaveRepository.new),
+      ],
       child: Consumer<SettingsStore>(
         builder: (context, settings, _) {
           return MaterialApp.router(

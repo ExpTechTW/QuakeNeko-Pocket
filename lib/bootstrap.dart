@@ -17,6 +17,7 @@ import 'package:quakeneko_pocket/core/engine/engine_info.dart';
 import 'package:quakeneko_pocket/core/engine/rust_engine_client.dart';
 import 'package:quakeneko_pocket/core/logging/log.dart';
 import 'package:quakeneko_pocket/core/realtime/app_time.dart';
+import 'package:quakeneko_pocket/core/realtime/engine_time_source.dart';
 import 'package:quakeneko_pocket/core/settings/settings_store.dart';
 import 'package:sqlite_async/sqlite_async.dart';
 
@@ -99,8 +100,10 @@ Future<void> bootstrap() async {
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ]);
-  // Zero offset until the Rust engine's NTP clock replaces this source.
-  AppTime.install(const ZeroOffsetTimeSource());
+  // Offset zero and unsynced until a stats notice updates it. An engine that
+  // never starts keeps this same source; nothing here pretends it synced.
+  final time = EngineTimeSource();
+  AppTime.install(time);
   final settings = await _openSettings();
   // The library is loaded here, and only here. Widget tests inject an
   // EngineInfo and an EngineClient and never reach this call.
@@ -120,6 +123,7 @@ Future<void> bootstrap() async {
           settings: settings,
           engine: engine,
           client: const UnavailableEngineClient(),
+          time: time,
         ),
       ),
     );
@@ -136,13 +140,19 @@ Future<void> bootstrap() async {
           settings: settings,
           engine: engine,
           client: const UnavailableEngineClient(),
+          time: time,
         ),
       ),
     );
   }
   runApp(
     QnpApp(
-      deps: SharedDeps(settings: settings, engine: engine, client: client),
+      deps: SharedDeps(
+        settings: settings,
+        engine: engine,
+        client: client,
+        time: time,
+      ),
     ),
   );
 }

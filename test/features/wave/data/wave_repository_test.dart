@@ -1,13 +1,14 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quakeneko_pocket/core/engine/engine_client.dart';
 import 'package:quakeneko_pocket/core/engine/engine_notice.dart';
 import 'package:quakeneko_pocket/core/logging/log.dart';
 import 'package:quakeneko_pocket/features/wave/data/wave_repository.dart';
+
+import '../fake_engine_client.dart';
+
 import 'package:quakeneko_pocket/features/wave/domain/connection_state.dart';
 import 'package:quakeneko_pocket/features/wave/domain/default_channels.dart';
 import 'package:quakeneko_pocket/features/wave/domain/engine_stats.dart';
@@ -20,7 +21,7 @@ void main() {
   test(
     'connectDefault sends the explicit source then the eight codes',
     () async {
-      final engine = _RecordingEngine();
+      final engine = FakeEngineClient();
       final repo = WaveRepository(engine);
 
       await repo.connectDefault();
@@ -35,7 +36,7 @@ void main() {
   );
 
   test('subscribe, viewport, and disconnect forward the wire values', () async {
-    final engine = _RecordingEngine();
+    final engine = FakeEngineClient();
     final repo = WaveRepository(engine);
     const channels = [Nslc(net: 'IU', sta: 'TATO', loc: '00', cha: 'BHZ')];
     final request = ViewportRequest(
@@ -74,7 +75,7 @@ void main() {
   });
 
   test('search keeps codes that parse and honours the limit', () async {
-    final engine = _RecordingEngine()
+    final engine = FakeEngineClient()
       ..searchResult = [
         'TW.KMNB..BHZ',
         'not-a-code',
@@ -91,7 +92,7 @@ void main() {
   });
 
   test('a bad frame is logged and the next good frame still arrives', () async {
-    final engine = _RecordingEngine();
+    final engine = FakeEngineClient();
     final repo = WaveRepository(engine);
     final frames = <String>[];
     final errors = <Object>[];
@@ -118,7 +119,7 @@ void main() {
   });
 
   test('status and stats notices go to different streams', () async {
-    final engine = _RecordingEngine();
+    final engine = FakeEngineClient();
     final repo = WaveRepository(engine);
     final states = <ConnectionState>[];
     final stats = <EngineStats>[];
@@ -175,7 +176,7 @@ void main() {
   });
 
   test('dispose closes the three streams and can run twice', () async {
-    final engine = _RecordingEngine();
+    final engine = FakeEngineClient();
     final repo = WaveRepository(engine);
     expect(engine.framesHasListener, isTrue);
     expect(engine.noticesHasListener, isTrue);
@@ -203,100 +204,4 @@ Future<void> _settle() => Future<void>.delayed(Duration.zero);
 
 Object? _fixture(String name) {
   return jsonDecode(File('test/fixtures/viewport/$name').readAsStringSync());
-}
-
-final class _RecordingEngine implements EngineClient {
-  final StreamController<Uint8List> _frames =
-      StreamController<Uint8List>.broadcast();
-  final StreamController<EngineNotice> _notices =
-      StreamController<EngineNotice>.broadcast();
-
-  final List<String> calls = [];
-  List<Map<String, Object?>>? sources;
-  bool? refresh;
-  List<String>? subscribed;
-  List<String>? unsubscribed;
-  Map<String, Object?>? viewport;
-  String? removedId;
-  String? searchQuery;
-  int? searchLimit;
-  List<String> searchResult = const [];
-
-  bool get framesHasListener => _frames.hasListener;
-
-  bool get noticesHasListener => _notices.hasListener;
-
-  void addFrame(Uint8List bytes) => _frames.add(bytes);
-
-  void addNotice(EngineNotice notice) => _notices.add(notice);
-
-  @override
-  Stream<Uint8List> get frames => _frames.stream;
-
-  @override
-  Stream<EngineNotice> get notices => _notices.stream;
-
-  @override
-  Future<void> setViewport(Map<String, Object?> spec) async {
-    calls.add('setViewport');
-    viewport = spec;
-  }
-
-  @override
-  Future<void> setHelicorder(Map<String, Object?> spec) async {}
-
-  @override
-  Future<void> removeViewport(String id) async {
-    calls.add('removeViewport');
-    removedId = id;
-  }
-
-  @override
-  Future<void> connectDefault() async {
-    calls.add('connectDefault');
-  }
-
-  @override
-  Future<void> connectSources(
-    List<Map<String, Object?>> sources, {
-    required bool refresh,
-  }) async {
-    calls.add('connectSources');
-    this.sources = sources;
-    this.refresh = refresh;
-  }
-
-  @override
-  Future<void> subscribeChannels(List<String> nslcs) async {
-    calls.add('subscribeChannels');
-    subscribed = nslcs;
-  }
-
-  @override
-  Future<void> unsubscribeChannels(List<String> nslcs) async {
-    calls.add('unsubscribeChannels');
-    unsubscribed = nslcs;
-  }
-
-  @override
-  Future<List<String>> searchAvailableStreams(
-    String query, {
-    required int limit,
-  }) async {
-    calls.add('searchAvailableStreams');
-    searchQuery = query;
-    searchLimit = limit;
-    return searchResult;
-  }
-
-  @override
-  Future<String> listAvailableStations() async => '[]';
-
-  @override
-  Future<void> disconnect() async {
-    calls.add('disconnect');
-  }
-
-  @override
-  Future<void> dispose() async {}
 }

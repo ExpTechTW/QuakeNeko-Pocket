@@ -18,12 +18,13 @@ import 'package:quakeneko_pocket/features/wave/domain/default_channels.dart';
 import 'package:quakeneko_pocket/features/wave/domain/engine_stats.dart';
 import 'package:quakeneko_pocket/features/wave/domain/nslc.dart';
 import 'package:quakeneko_pocket/features/wave/domain/viewport_request.dart';
+import 'package:quakeneko_pocket/features/wave/domain/wave_feed.dart';
 
 /// The waveform feature's view of one [EngineClient].
 ///
 /// The owner — the provider that will hold this — calls [dispose] from
 /// `onDispose`.
-final class WaveRepository {
+final class WaveRepository implements WaveFeed {
   /// Listens to [client] until [dispose].
   WaveRepository(this._client) {
     _frameSubscription = _client.frames.listen(
@@ -48,12 +49,15 @@ final class WaveRepository {
   bool _disposed = false;
 
   /// Decoded frames. A bad payload never arrives here.
+  @override
   Stream<QnfrFrame> get frames => _frames.stream;
 
   /// `status` notices, one [ConnectionState] each.
+  @override
   Stream<ConnectionState> get connection => _connection.stream;
 
   /// `stats` notices.
+  @override
   Stream<EngineStats> get stats => _stats.stream;
 
   /// Connects [defaultDataSource] and subscribes [defaultChannels].
@@ -65,17 +69,20 @@ final class WaveRepository {
   /// streams. `set_viewport` is [setViewport]: `px_width` is the device
   /// width, which this layer does not know, so a placeholder viewport is not
   /// sent.
+  @override
   Future<void> connectDefault() async {
     await _client.connectSources([defaultDataSource.toJson()], refresh: false);
     await subscribe(defaultChannels);
   }
 
   /// `subscribe_channels`. Codes are `NET.STA.LOC.CHA`.
+  @override
   Future<void> subscribe(List<Nslc> channels) {
     return _client.subscribeChannels([for (final nslc in channels) nslc.code]);
   }
 
   /// `unsubscribe_channels`.
+  @override
   Future<void> unsubscribe(List<Nslc> channels) {
     return _client.unsubscribeChannels([
       for (final nslc in channels) nslc.code,
@@ -83,6 +90,7 @@ final class WaveRepository {
   }
 
   /// `set_viewport`.
+  @override
   Future<void> setViewport(ViewportRequest request) {
     return _client.setViewport(request.toJson());
   }
@@ -106,6 +114,7 @@ final class WaveRepository {
 
   /// Cancels the engine listeners and closes [frames], [connection], and
   /// [stats]. A second call does nothing.
+  @override
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
