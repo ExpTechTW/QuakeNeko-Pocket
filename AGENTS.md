@@ -259,8 +259,11 @@ tool/dev/test.sh
 
 The bash gates need only bash and python3, so they fail fast without the
 toolchain. The two workflow gates download their linters, each at a pinned
-release with a pinned checksum, the first time they run in a clone. The only
-workflow is `.github/workflows/ci.yml`. It has two jobs, `checks` and `test`.
+release with a pinned checksum, the first time they run in a clone.
+`.github/workflows/ci.yml` is the workflow that has to be green. It has two
+jobs, `checks` and `test`. `android.yml` and `ios.yml` only build; they do
+not run tests. `ios.yml` is limited to the paths that change the device
+build, because macOS minutes on a private repository are the expensive ones.
 
 ## Versions
 

@@ -1,0 +1,104 @@
+name: Build iOS
+
+# A device build, unsigned. This workflow does not test, and it does not
+# upload an IPA: without a signature nobody can install it. ci.yml is the
+# gate that has to be green.
+#
+# Private-repository macOS minutes are the expensive ones, so a pull request
+# or a push to main runs this only when an input of the device build changed.
+# `workflow_dispatch` is not filtered. `lib/` is deliberately not an input:
+# a Dart error fails ci.yml's analyze and tests first, and what can break the
+# native build arrives through ios/, rust/ or a pubspec change.
+on:
+  pull_request:
+    paths:
+      - "ios/**"
+      - "rust/**"
+      - "rust_builder/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "mise.toml"
+      - ".github/workflows/ios.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "rust/**"
+      - "rust_builder/**"
+      - "pubspec.yaml"
+      - "pubspec.lock"
+      - "mise.toml"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: iOS
+    # The image `macos-latest` named when this was written, by its own name.
+    # `macos-latest` moves when GitHub decides. Moving is a change made here.
+    # The image's selected Xcode is the one the build uses; nothing here calls
+    # xcode-select.
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Flutter and Rust from mise.toml, including the iOS rust targets. The
+      # image's own rustup may already have `stable`. cargokit still runs
+      # `rustup run 1.100.1`, and the next-to-last step checks that it did.
+      - name: Install toolchain (mise)
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          cache_save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          cache_save_post: true
+
+      - name: Restore pub packages
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+
+      - name: Install dependencies
+        run: bash tool/dev/deps.sh
+
+      # The device library. This job does not save the entry: ci.yml does not
+      # run on macOS, so a save here would be the only writer, and a pull
+      # request's copy is visible only to itself.
+      - name: Restore the SQLite libraries
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner/shared/sqlite3/build/download-*
+          key: ${{ runner.os }}-sqlite3-${{ hashFiles('pubspec.lock') }}
+
+      - name: Fetch the SQLite libraries
+        run: bash tool/internal/sqlite3_binaries.sh ios
+
+      - name: Restore Cargo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: ${{ runner.os }}-cargo-${{ hashFiles('rust/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      # Unsigned device build. `tool/dev/build.sh ios` passes `--no-codesign`.
+      - name: Build the iOS app
+        run: |
+          set -o pipefail
+          bash tool/dev/build.sh ios 2>&1 | tee native-build.log
+
+      - name: The bridge was compiled with Rust 1.100.1
+        run: bash tool/internal/verify_rustc.sh ios native-build.log build/ios/iphoneos/Runner.app

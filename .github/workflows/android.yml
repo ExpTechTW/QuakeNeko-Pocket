@@ -1,0 +1,113 @@
+name: Build Android
+
+# A debug APK, arm64 only. This workflow does not test. ci.yml is the gate
+# that has to be green; this one only answers whether the Android build still
+# compiles, including the Rust bridge.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Naming any permission sets every one not listed to none.
+permissions:
+  contents: read
+
+# One in-flight run per ref; a new push cancels the previous run.
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      # Nothing here pushes. The job token is not left in .git/config.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Temurin 25, Gradle dependencies cached, the same action ci does not
+      # need and the Android build does. The app module compiles Java 17
+      # sources; the JDK is the one that runs Gradle.
+      - name: Setup Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+
+      # Flutter and Rust come from mise.toml, including the Android rust
+      # targets. Not a floating Flutter channel. Saved on main only, after the
+      # job, so a pull request does not write an entry only it can read.
+      - name: Install toolchain (mise)
+        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          cache_save: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          cache_save_post: true
+
+      # Flutter's default NDK. The runner image's stable rustup, if it has
+      # one, is irrelevant: cargokit runs `rustup run 1.100.1`. The NDK is
+      # the piece that is not installed with the toolchain.
+      - name: Install the NDK
+        run: bash tool/internal/android_ndk.sh
+
+      - name: Restore pub packages
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+
+      - name: Install dependencies
+        run: bash tool/dev/deps.sh
+
+      # Same entry ci.yml's `checks` job saves (the host library only). This
+      # job does not save it back: a save would replace that entry with one
+      # that also holds the Android libraries, under a path list the host job
+      # would then miss. The script downloads the Android libraries the
+      # restored entry does not have, and checks each hash.
+      - name: Restore the SQLite libraries
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .dart_tool/hooks_runner/shared/sqlite3/build/download-*
+          key: ${{ runner.os }}-sqlite3-${{ hashFiles('pubspec.lock') }}
+
+      - name: Fetch the SQLite libraries
+        run: bash tool/internal/sqlite3_binaries.sh android
+
+      # The crates. Not `rust/target`: ci.yml's entry is a host build, and an
+      # Android target directory is large enough to crowd the registry out of
+      # the repository cache. A miss still reuses crates whose checksums match
+      # via restore-keys.
+      - name: Restore Cargo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: ${{ runner.os }}-cargo-${{ hashFiles('rust/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      # One ABI. `tool/dev/build.sh` already forwards arguments to
+      # `flutter build`, so the arm64 limit does not need a new mode.
+      - name: Build the arm64 debug APK
+        run: |
+          set -o pipefail
+          bash tool/dev/build.sh android-debug --target-platform android-arm64 2>&1 | tee native-build.log
+
+      - name: The bridge was compiled with Rust 1.100.1
+        run: bash tool/internal/verify_rustc.sh android native-build.log build/app/outputs/flutter-apk/app-debug.apk
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-arm64-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 6
