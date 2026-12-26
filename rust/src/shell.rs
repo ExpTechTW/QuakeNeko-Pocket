@@ -123,7 +123,12 @@ impl Shell {
             data_dir,
             events_dir,
             offline: mode == Mode::Manual,
-            auto_build_tables3d: true,
+            // On for the desktop. One station's table takes 0.3 to 0.5 GB while
+            // it is built and over 40 s on a Mac: a phone would run hot, and
+            // the system ends an app of that size. A location uses the 1-D
+            // model for every station without a table, and
+            // `build_tables3d` still builds them when the user asks.
+            auto_build_tables3d: false,
             shared: Some(Arc::clone(&shared)),
             startup_steps: startup_steps(mode),
             ..EngineConfig::default()
@@ -132,7 +137,6 @@ impl Shell {
         if mode == Mode::Smoke {
             // Offline: a closed port stands in for the USGS catalogue and
             // for Discord.
-            config.auto_build_tables3d = false;
             config.catalog_url = Some("http://127.0.0.1:1".into());
             config.discord_api_base = Some("http://127.0.0.1:1".into());
         }
