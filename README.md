@@ -13,15 +13,15 @@
 
 ## 狀態
 
-開發中，**Phase 3（對齊桌面）**，還沒上架。操作邏輯跟桌面版一樣，分成兩個畫面：
+開發中，還沒上架。操作邏輯跟[桌面版](https://github.com/ExpTechTW/QuakeNeko)一樣，分成兩個畫面：
 
 - **監看牆**：即時波形、測站、地圖與震度圖、自動與目錄事件、警報
-- **審閱台**：撈歷史波形或匯入檔案、挑選、自動挑選、定位、規模、儲存與匯出，最多同時開四個
+- **審閱台**：撈歷史波形或匯入檔案、挑選、自動挑選、定位、規模、機制解、儲存與匯出，最多同時開四個
 
-另有連續記錄圖、地動與震度分析、分享圖、設定與執行紀錄。訊號處理全在桌面版共用的
-Rust 引擎 `qn-engine`。還沒做的與後面的階段見 [ROADMAP.md](ROADMAP.md)。
+另有連續記錄圖、地動與震度分析、分享圖、設定與執行紀錄。介面有繁體中文、簡體中文、英文、日文與韓文。
+Android 可以在背景繼續監測。
 
-桌面版是 [QuakeNeko](https://github.com/ExpTechTW/QuakeNeko)。
+訊號處理全在桌面版共用的 Rust 引擎 `qn-engine`。跟桌面版的差異與還沒做的見 [ROADMAP.md](ROADMAP.md)。
 
 ## 開發環境
 
@@ -45,10 +45,10 @@ tool/check.sh                     # CI 在本機會跑的全部
 
 | 檔案 | 內容 |
 |---|---|
-| [ROADMAP.md](ROADMAP.md) | 階段、預設決定、還沒做的 |
+| [ROADMAP.md](ROADMAP.md) | 進度、預設決定、跟桌面版的差異、還沒做的 |
 | [AGENTS.md](AGENTS.md) | 工具鏈、怎麼跑、提交前要過什麼、版本號 |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | 分層與目前已有的契約 |
-| [DESIGN.md](DESIGN.md) | 橫向版面、主題、圖示、語系 |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | 資料夾、分層、引擎橋接與各部分的契約 |
+| [DESIGN.md](DESIGN.md) | 橫向版面、色彩與密度、手勢、元件、圖示、語系 |
 | [commit.md](commit.md) | Commit 格式 |
 | [pr.md](pr.md) | Pull request 格式 |
 
