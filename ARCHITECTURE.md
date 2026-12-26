@@ -231,8 +231,8 @@ that imports the database package fails the gate.
 Flutter draws. The Rust engine (`qn-engine`, shared with the QuakeNeko desktop
 app) fetches, filters, picks, locates and timestamps, and owns the settings it
 uses. `rust/` (`qnp_bridge`) depends on it at a locked git revision, is built
-for iOS and Android by the vendored cargokit copy under `rust_builder/`, and
-the generated bindings live in `lib/core/engine/bridge/`.
+from `rust_builder/`, for Android by the vendored cargokit copy and for iOS by a
+Dart build hook, and the generated bindings live in `lib/core/engine/bridge/`.
 
 ### A port of the desktop shell
 

@@ -48,9 +48,20 @@ applies `tool/patches/*.patch` when the directory exists. **It does not.**
 There is no patch in this repo, and a missing directory is a no-op. The hook
 stays so a future SDK fix has one place to live.
 
+## iOS dependencies
+
+The iOS app gets its plugins as Swift packages. There is no Podfile, and
+CocoaPods need not be installed. A plugin without a Swift package makes Flutter
+write a Podfile back into `ios/` and go on; `tool/check/swift_packages.sh`
+refuses it. Take a version or a fork that ships one.
+
+The Rust library is not a plugin there. `rust_builder/hook/build.dart` compiles
+it with the version it reads from `mise.toml`, and Flutter bundles it as
+`qnp_bridge.framework`. Android's comes from cargokit, below.
+
 ## Cargokit toolchain pin
 
-`rust_builder/cargokit` is a copy, not a package. Integrate recopies it from
+`rust_builder/cargokit` builds the library for Android. It is a copy, not a package. Integrate recopies it from
 the flutter_rust_bridge release, and that copy
 only accepts the toolchain names `stable`, `beta` and `nightly`. The build
 then runs `rustup run` with `stable`. That is a different compiler from the
@@ -74,7 +85,7 @@ The copy is patched. Every change is marked `// QNP patch:`:
 Git dependencies are fetched with the git CLI (`net.git-fetch-with-cli`), because a global `insteadOf` that rewrites `https://github.com/` to SSH makes Cargo's libgit2 fail authentication. `tool/dev/rust_check.sh` runs from the repo root, so `.cargo/config.toml` applies; Cargokit builds from a temp directory and passes the same setting as `extra_flags` on each profile.
 `tool/check/rust_toolchain.sh` refuses a mismatch with `mise.toml`, and
 refuses a tree whose `// QNP patch:` markers are gone. Re-running integrate
-overwrites the copy; the gate is what says so.
+overwrites the copy, and adds a podspec for iOS; the gates are what says so.
 
 ```sh
 tool/dev/analyze.sh
@@ -126,6 +137,7 @@ generators, `internal/` pieces other scripts call and nobody runs by hand.
 | `tool/check/storage.sh` | no `shared_preferences`; SQLite only from the allowlist |
 | `tool/check/wall_clock.sh` | every `DateTime.now()` in `lib/` needs a `// wall-clock:` reason |
 | `tool/check/pubspec_lock.sh` | no absolute path in `pubspec.lock` |
+| `tool/check/swift_packages.sh` | every iOS plugin ships a Swift package, and nothing of CocoaPods is in `ios/` |
 | `tool/check/tooling.sh` | no bare toolchain command |
 | `tool/check/build_info.sh` | the committed stub and `tool/release/build_info.sh` declare the same names |
 | `tool/check/rust_toolchain.sh` | `mise.toml`'s rust version equals every cargokit toolchain, and the `// QNP patch:` markers are still in the vendored copy |
