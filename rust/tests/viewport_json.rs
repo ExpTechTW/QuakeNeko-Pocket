@@ -1,6 +1,6 @@
 //! Dart viewport fixtures must deserialize as the engine's wire types.
 //!
-//! `test/fixtures/viewport/` is the JSON `ViewportRequest` emits. A fixture
+//! `test/fixtures/viewport/` is the JSON `ViewportSpec` emits. A fixture
 //! `qn-engine` cannot read fails here.
 
 use qn_engine::{RowKind, TimeWindow, ViewportSpec, WaveFilter};

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quakeneko_pocket/core/engine/model/backup.dart';
@@ -162,6 +163,50 @@ void main() {
     final display = json['display'] as Map;
     expect(display['utc_offset_secs'], 28800);
     expect(display['filter'], {'kind': 'bandpass', 'low_hz': 1, 'high_hz': 10});
+  });
+
+  test('a viewport spec is what the test on the Rust side reads', () {
+    const nacb = RowSpec(nslc: _nacb);
+    const kmnb = RowSpec(
+      nslc: Nslc(net: 'TW', sta: 'KMNB', loc: '', cha: 'BHZ'),
+    );
+    const tato = RowSpec(
+      nslc: Nslc(net: 'IU', sta: 'TATO', loc: '00', cha: 'BHZ'),
+    );
+    for (final (file, rows, window, filter) in const [
+      ('live_single', [kmnb], TimeWindow.live(60), WaveFilter.none()),
+      (
+        'live_multi_bandpass',
+        [kmnb, tato],
+        TimeWindow.live(60),
+        WaveFilter.bandpass(lowHz: 1, highHz: 10),
+      ),
+      (
+        'fixed_highpass_zero_phase',
+        [nacb],
+        TimeWindow.fixed(1765000000, 1765000060),
+        WaveFilter.highpass(lowHz: 1, zeroPhase: true),
+      ),
+    ]) {
+      final spec = ViewportSpec(
+        id: 'main',
+        rows: rows,
+        window: window,
+        pxWidth: 900,
+        display: DisplayOptions(
+          utcOffsetSecs: 28800,
+          filter: filter,
+          axisPxWidth: 450,
+        ),
+      );
+      expect(
+        jsonDecode(jsonEncode(spec.toJson())),
+        jsonDecode(
+          File('test/fixtures/viewport/$file.json').readAsStringSync(),
+        ),
+        reason: file,
+      );
+    }
   });
 
   test('rows are added once and removed by channel', () {
