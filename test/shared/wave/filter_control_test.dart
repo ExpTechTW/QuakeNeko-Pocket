@@ -78,6 +78,33 @@ void main() {
       expect(find.text(l10n.waveFilterCustom), findsNothing);
     });
 
+    for (final more in [false, true]) {
+      testWidgets('a phone shows the form it unfolds, '
+          '${more ? 'in a submenu' : 'in its own menu'}', (tester) async {
+        final l10n = await pumpInWindow(
+          tester,
+          FakeWindow(),
+          control(const NoFilter(), more: more),
+          size: const Size(874, 402),
+        );
+        if (more) {
+          await tester.tap(find.text('More'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(l10n.waveToolbarFilter));
+        } else {
+          await tester.tap(find.text(l10n.filterNone));
+        }
+        await tester.pumpAndSettle();
+        final custom = find.text(l10n.waveFilterCustom);
+        await tester.ensureVisible(custom);
+        await tester.pumpAndSettle();
+        await tester.tap(custom);
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.waveFilterTypeBandpass).hitTestable(), findsOne);
+        expect(find.byType(TextField).hitTestable(), findsAtLeast(2));
+      });
+    }
+
     testWidgets('the form refuses in words, then applies', (tester) async {
       final l10n = await pumpInWindow(
         tester,

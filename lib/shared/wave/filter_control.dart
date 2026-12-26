@@ -2,8 +2,11 @@
 /// Butterworth filter.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quakeneko_pocket/app/theme/qn_motion.dart';
 import 'package:quakeneko_pocket/core/workspace/wave_filter.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
@@ -139,7 +142,20 @@ class _CustomFilterState extends State<_CustomFilter> {
     _low = TextEditingController(text: form.low);
     _high = TextEditingController(text: form.high);
     _order = TextEditingController(text: form.order);
+    if (_open) _reveal();
   }
+
+  /// Scrolls the menu to the form. A phone's menu is as low as its screen, so
+  /// the form unfolds below its edge, where nobody sees that it did.
+  void _reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    unawaited(
+      Scrollable.ensureVisible(
+        context,
+        duration: QnMotion.of(context, QnMotion.quick),
+      ),
+    );
+  });
 
   @override
   void dispose() {
@@ -177,7 +193,10 @@ class _CustomFilterState extends State<_CustomFilter> {
           checked: !widget.filter.isPreset,
           keepOpen: true,
           // Unfolds the form; only its button changes the filter.
-          onPressed: () => setState(() => _open = !_open),
+          onPressed: () {
+            setState(() => _open = !_open);
+            if (_open) _reveal();
+          },
         ),
         if (_open) QnMenuCustom(_form(context, l10n)),
       ],
