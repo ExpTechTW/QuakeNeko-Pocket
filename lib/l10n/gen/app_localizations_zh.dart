@@ -3953,7 +3953,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reviewDeskFailedTitle => '审阅台无法使用';
 
   @override
+  String get reviewDeskMapHint => '点一下台站即可选取，再点一下取消';
+
+  @override
   String get reviewDeskOpening => '正在打开审阅台…';
+
+  @override
+  String get reviewDeskProbeFailed => '没有任何数据源响应，请检查网络后重试。';
 
   @override
   String get reviewDeskUnsavedClose => '关闭审阅台会丢失这些更改。';
@@ -9278,7 +9284,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get reviewDeskFailedTitle => '審閱台無法使用';
 
   @override
+  String get reviewDeskMapHint => '點一下測站即可選取，再點一下取消';
+
+  @override
   String get reviewDeskOpening => '正在開啟審閱台…';
+
+  @override
+  String get reviewDeskProbeFailed => '沒有任何資料來源回應，請檢查網路後重試。';
 
   @override
   String get reviewDeskUnsavedClose => '關閉審閱台會失去這些變更。';

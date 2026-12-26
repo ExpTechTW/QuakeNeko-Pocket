@@ -3971,7 +3971,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reviewDeskFailedTitle => 'レビューデスクを使用できません';
 
   @override
+  String get reviewDeskMapHint => '観測点をタップして選択、もう一度タップで解除';
+
+  @override
   String get reviewDeskOpening => 'レビューデスクを開いています…';
+
+  @override
+  String get reviewDeskProbeFailed => 'どのデータソースからも応答がありません。接続を確認して再試行してください。';
 
   @override
   String get reviewDeskUnsavedClose => 'レビューデスクを閉じると、これらの変更は失われます。';

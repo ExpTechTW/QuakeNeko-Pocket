@@ -6737,11 +6737,23 @@ abstract class AppLocalizations {
   /// **'Review desk not available'**
   String get reviewDeskFailedTitle;
 
+  /// review_desk.map_hint (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a station to select it, tap again to take it back'**
+  String get reviewDeskMapHint;
+
   /// review_desk.opening (Pocket only)
   ///
   /// In en, this message translates to:
   /// **'Opening the review desk…'**
   String get reviewDeskOpening;
+
+  /// review_desk.probe_failed (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'No archive answered. Check the connection and try again.'**
+  String get reviewDeskProbeFailed;
 
   /// review_desk.unsaved_close (Pocket only)
   ///

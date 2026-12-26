@@ -4075,7 +4075,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewDeskFailedTitle => 'Review desk not available';
 
   @override
+  String get reviewDeskMapHint =>
+      'Tap a station to select it, tap again to take it back';
+
+  @override
   String get reviewDeskOpening => 'Opening the review desk…';
+
+  @override
+  String get reviewDeskProbeFailed =>
+      'No archive answered. Check the connection and try again.';
 
   @override
   String get reviewDeskUnsavedClose =>

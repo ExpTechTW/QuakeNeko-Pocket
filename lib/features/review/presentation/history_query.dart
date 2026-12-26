@@ -101,6 +101,7 @@ final class HistoryQuery extends ChangeNotifier {
   Object? _probeKey;
   int _probeTurn = 0;
   bool _listProbing = false;
+  bool _listFailed = false;
   String? _refusal;
   bool _stepping = false;
   bool _again = false;
@@ -289,6 +290,9 @@ final class HistoryQuery extends ChangeNotifier {
   /// Whether the archives are being asked for the list's stations.
   bool get listProbing => _listProbing;
 
+  /// Whether no archive answered for the list's stations.
+  bool get listFailed => _listFailed;
+
   /// Grows with every [refresh]: a map that asked for a region asks again.
   int get refreshCount => _refresh;
 
@@ -299,15 +303,15 @@ final class HistoryQuery extends ChangeNotifier {
     _onChange();
   }
 
-  /// Stations the archives have in [region] over [range], added to [catalogs].
-  /// Answers how many there are; 0 without a window or an archive.
-  Future<int> probe(HistoryRegion region) async {
+  /// Asks the archives for the stations in [region] over [range] and adds them
+  /// to [catalogs]. False when no archive answered, or the window has changed
+  /// meanwhile: another window's stations may have no data in this one.
+  Future<bool> probe(HistoryRegion region) async {
     final window = _window;
     final found = await _ask(region);
-    // Another window's stations may have no data in this one.
-    if (_disposed || window != _window) return 0;
+    if (found == null || _disposed || window != _window) return false;
     _merge(found);
-    return found.fold<int>(0, (n, catalog) => n + catalog.stations.length);
+    return true;
   }
 
   // --------------------------------------------------------------- the fetch
@@ -513,17 +517,20 @@ final class HistoryQuery extends ChangeNotifier {
     _probeKey = key;
     final turn = _probeTurn += 1;
     _listProbing = key != null;
+    _listFailed = false;
     if (key == null) return;
     unawaited(() async {
       final found = await _ask(defaultHistoryRegion);
       if (_disposed || turn != _probeTurn) return;
       _listProbing = false;
-      _catalogs = mergeCatalogs(_catalogs, found);
+      _listFailed = found == null;
+      _catalogs = mergeCatalogs(_catalogs, found ?? const []);
       _onChange();
     }());
   }
 
-  Future<List<HistorySourceCatalog>> _ask(HistoryRegion region) async {
+  /// What the archives have in [region]; null when none of them answered.
+  Future<List<HistorySourceCatalog>?> _ask(HistoryRegion region) async {
     final range = this.range;
     if (range == null || sources.isEmpty) return const [];
     try {
@@ -536,10 +543,13 @@ final class HistoryQuery extends ChangeNotifier {
         t0: range.t0,
         t1: range.t1,
       );
-      return objectsOf(reply, HistorySourceCatalog.fromJson);
+      final found = objectsOf(reply, HistorySourceCatalog.fromJson);
+      final none =
+          found.isNotEmpty && found.every((catalog) => catalog.error != null);
+      return none ? null : found;
     } catch (error, stackTrace) {
       Log.handle(error, stackTrace, 'the archives were not asked');
-      return const [];
+      return null;
     }
   }
 

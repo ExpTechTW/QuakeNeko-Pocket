@@ -3982,7 +3982,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reviewDeskFailedTitle => '검토 창을 사용할 수 없음';
 
   @override
+  String get reviewDeskMapHint => '관측소를 탭하여 선택하고 다시 탭하면 해제됩니다';
+
+  @override
   String get reviewDeskOpening => '검토 창을 여는 중…';
+
+  @override
+  String get reviewDeskProbeFailed => '응답한 데이터 소스가 없습니다. 연결을 확인하고 다시 시도하세요.';
 
   @override
   String get reviewDeskUnsavedClose => '검토 창을 닫으면 이 변경 사항이 사라집니다.';

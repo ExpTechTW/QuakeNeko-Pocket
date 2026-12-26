@@ -5927,9 +5927,17 @@
   "@reviewDeskFailedTitle": {
     "description": "review_desk.failed_title (Pocket only)"
   },
+  "reviewDeskMapHint": "Tap a station to select it, tap again to take it back",
+  "@reviewDeskMapHint": {
+    "description": "review_desk.map_hint (Pocket only)"
+  },
   "reviewDeskOpening": "Opening the review desk…",
   "@reviewDeskOpening": {
     "description": "review_desk.opening (Pocket only)"
+  },
+  "reviewDeskProbeFailed": "No archive answered. Check the connection and try again.",
+  "@reviewDeskProbeFailed": {
+    "description": "review_desk.probe_failed (Pocket only)"
   },
   "reviewDeskUnsavedClose": "Closing the review desk loses these changes.",
   "@reviewDeskUnsavedClose": {

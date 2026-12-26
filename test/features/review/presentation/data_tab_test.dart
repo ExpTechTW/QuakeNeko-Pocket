@@ -5,11 +5,14 @@ import 'package:quakeneko_pocket/core/engine/model/config.dart';
 import 'package:quakeneko_pocket/core/window/window_scope.dart';
 import 'package:quakeneko_pocket/core/workspace/review.dart';
 import 'package:quakeneko_pocket/features/review/presentation/data_tab.dart';
+import 'package:quakeneko_pocket/features/review/presentation/history_station_map.dart';
 import 'package:quakeneko_pocket/features/review/presentation/history_station_picker.dart';
 import 'package:quakeneko_pocket/features/review/presentation/review_desk_controller.dart';
+import 'package:quakeneko_pocket/shared/map/map_view.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
 import '../../../core/engine/notices.dart';
+import '../../../support/fake_map.dart';
 import '../../../support/window_harness.dart';
 import '../review_harness.dart';
 
@@ -214,6 +217,83 @@ void main() {
     expect(find.text('the map'), findsNothing);
     expect(find.text(l10n.historyStationsEmpty), findsWidgets);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the list says that no archive answered, and asks again', (
+    tester,
+  ) async {
+    final window = _desk(selection: const []);
+    window.engine.answers['probe_history_region'] = [
+      {'id': _es, 'stations': <Object?>[], 'error': 'timed out'},
+    ];
+    final l10n = await pumpInWindow(tester, window, _panel());
+    await pumpWork(tester);
+    await tester.tap(find.text(l10n.historyStationsNone));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(l10n.reviewDeskProbeFailed), findsOneWidget);
+    window.engine.answers['probe_history_region'] = [
+      {
+        'id': _es,
+        'stations': [station('TW', 'NACB')],
+        'error': null,
+      },
+    ];
+    await tester.tap(find.text(l10n.catalogRetry));
+    await pumpWork(tester);
+    expect(find.text(l10n.reviewDeskProbeFailed), findsNothing);
+    expect(find.text('0/1'), findsOneWidget);
+  });
+
+  testOnScreens('chooses stations from the map', (
+    tester,
+    size,
+    language,
+  ) async {
+    final map = useFakeMap();
+    final window = _desk(
+      selection: const ['$_es|TW.YULB', '$_es|TW.TPUB', '$_es|TW.SSLB'],
+      mode: PickerMode.map,
+    );
+    window.engine.answers['probe_history_region'] = [
+      {
+        'id': _es,
+        'stations': [station('TW', 'NACB')],
+        'error': null,
+      },
+    ];
+    final l10n = await pumpInWindow(
+      tester,
+      window,
+      _panel(map: (_, query) => HistoryStationMap(query: query)),
+      size: size,
+      language: language,
+    );
+    await pumpWork(tester);
+    await tester.tap(find.text(l10n.historyStationsBtn(n: '3')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await pumpWork(tester);
+    expect(tester.takeException(), isNull);
+    // Room to work in, also on the smallest phone.
+    final room = tester.getSize(find.byType(QnMap));
+    expect(room.height, greaterThan(150));
+    expect(room.width, greaterThan(280));
+    map.tap((lat: 24.1, lon: 121.5));
+    await pumpWork(tester);
+    expect(window.scope.config.stations.value.historySelection, hasLength(4));
+    expect(
+      find.text(
+        l10n.historyStationsSelectedSummary(stations: '4', sources: '1'),
+      ),
+      findsOneWidget,
+    );
+    // A chip takes its station back.
+    await tester.ensureVisible(find.text('TW.SSLB'));
+    await tester.pump();
+    await tester.tap(find.text('TW.SSLB'));
+    await pumpWork(tester);
+    expect(window.scope.config.stations.value.historySelection, hasLength(3));
   });
 
   testWidgets('says why a fetch failed or was refused', (tester) async {

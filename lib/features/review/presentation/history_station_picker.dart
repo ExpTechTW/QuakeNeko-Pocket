@@ -310,6 +310,14 @@ class _StationList extends StatelessWidget {
     if (query.listProbing && query.catalogs.isEmpty) {
       return QnEmptyState(message: l10n.historyMapScanning, busy: true);
     }
+    if (query.listFailed) {
+      return QnEmptyState(
+        level: StatusLevel.danger,
+        message: l10n.reviewDeskProbeFailed,
+        actionLabel: l10n.catalogRetry,
+        onAction: query.refresh,
+      );
+    }
     final keys = query.keys;
     final needle = search.trim().toLowerCase();
     return LayoutBuilder(

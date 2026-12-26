@@ -476,16 +476,21 @@ void main() {
     test('a map adds the stations of its region', () async {
       await open();
       window.engine.answers['probe_history_region'] = answer;
-      expect(await query.probe(defaultHistoryRegion), 2);
+      expect(await query.probe(defaultHistoryRegion), isTrue);
       expect(query.catalogs[_es]?.stations, hasLength(2));
       // The answer of a window that was left is dropped.
       final late = query.probe(defaultHistoryRegion);
       query.step(forward: false);
-      expect(await late, 0);
+      expect(await late, isFalse);
       expect(query.catalogs, isEmpty);
       window.engine.answers['probe_history_region'] =
           const EngineCommandException('offline');
-      expect(await query.probe(defaultHistoryRegion), 0);
+      expect(await query.probe(defaultHistoryRegion), isFalse);
+      // The command answers although every archive failed.
+      window.engine.answers['probe_history_region'] = [
+        {'id': _es, 'stations': <Object?>[], 'error': 'timed out'},
+      ];
+      expect(await query.probe(defaultHistoryRegion), isFalse);
     });
   });
 
