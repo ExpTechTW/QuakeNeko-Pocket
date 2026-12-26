@@ -4011,6 +4011,14 @@ class AppLocalizationsKo extends AppLocalizations {
       '메인 창을 닫아도 지진 감시를 백그라운드에서 계속 실행합니다. 트레이 아이콘에서 다시 열거나 종료할 수 있습니다.';
 
   @override
+  String get settingsBackupNothingTicked => '먼저 항목을 하나 이상 선택하세요';
+
+  @override
+  String settingsBackupShared({required Object name, required Object size}) {
+    return '$name 내보냄($size)';
+  }
+
+  @override
   String get settingsCatAbout => '정보 및 업데이트';
 
   @override

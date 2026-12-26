@@ -83,7 +83,9 @@
     "review_desk.probe_failed": "응답한 데이터 소스가 없습니다. 연결을 확인하고 다시 시도하세요.",
     "review_desk.map_hint": "관측소를 탭하여 선택하고 다시 탭하면 해제됩니다",
     "settings.notifications_denied": "시스템에서 QuakeNeko의 알림을 허용하지 않고 있습니다. 여기에서 허용하거나, 이전에 거부했다면 시스템 설정에서 켜 주세요.",
-    "settings.notifications_allow": "알림 허용"
+    "settings.notifications_allow": "알림 허용",
+    "settings.backup_shared": "{name} 내보냄({size})",
+    "settings.backup_nothing_ticked": "먼저 항목을 하나 이상 선택하세요"
   },
   "overrides": {
     "analysis.drop_no_response": "선택한 파일 중 기기 응답 파일(SEED RESP, SeisComP XML, StationXML)이 없습니다",

@@ -22,7 +22,10 @@ enum SettingsSection {
   discord,
 
   /// Time zone and NTP server.
-  time;
+  time,
+
+  /// Export and import.
+  backup(wide: true);
 
   const SettingsSection({this.wide = false});
 

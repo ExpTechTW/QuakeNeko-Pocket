@@ -83,7 +83,9 @@
     "review_desk.probe_failed": "沒有任何資料來源回應，請檢查網路後重試。",
     "review_desk.map_hint": "點一下測站即可選取，再點一下取消",
     "settings.notifications_denied": "系統目前不允許 QuakeNeko 發出通知。可以在這裡允許；如果之前拒絕過，請到系統設定開啟。",
-    "settings.notifications_allow": "允許通知"
+    "settings.notifications_allow": "允許通知",
+    "settings.backup_shared": "已匯出 {name}（{size}）",
+    "settings.backup_nothing_ticked": "請先勾選至少一個項目"
   },
   "overrides": {
     "analysis.drop_no_response": "選取的檔案不是儀器響應檔（SEED RESP、SeisComP XML、StationXML）",

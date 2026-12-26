@@ -4000,6 +4000,14 @@ class AppLocalizationsJa extends AppLocalizations {
       'メインウィンドウを閉じてもバックグラウンドで監視を続けます。トレイアイコンから再表示・終了できます。';
 
   @override
+  String get settingsBackupNothingTicked => '先に項目を 1 つ以上選んでください';
+
+  @override
+  String settingsBackupShared({required Object name, required Object size}) {
+    return '$name を書き出しました（$size）';
+  }
+
+  @override
   String get settingsCatAbout => 'バージョン・更新';
 
   @override

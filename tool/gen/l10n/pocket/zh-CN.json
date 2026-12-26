@@ -83,7 +83,9 @@
     "review_desk.probe_failed": "没有任何数据源响应，请检查网络后重试。",
     "review_desk.map_hint": "点一下台站即可选取，再点一下取消",
     "settings.notifications_denied": "系统目前不允许 QuakeNeko 发出通知。可以在这里允许；如果之前拒绝过，请到系统设置开启。",
-    "settings.notifications_allow": "允许通知"
+    "settings.notifications_allow": "允许通知",
+    "settings.backup_shared": "已导出 {name}（{size}）",
+    "settings.backup_nothing_ticked": "请先勾选至少一个项目"
   },
   "overrides": {
     "analysis.drop_no_response": "选取的文件不是仪器响应文件（SEED RESP、SeisComP XML、StationXML）",

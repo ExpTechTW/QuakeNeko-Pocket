@@ -5963,6 +5963,22 @@
   "@settingsBackgroundRunTip": {
     "description": "settings.background_run_tip"
   },
+  "settingsBackupNothingTicked": "Tick at least one section first",
+  "@settingsBackupNothingTicked": {
+    "description": "settings.backup_nothing_ticked (Pocket only)"
+  },
+  "settingsBackupShared": "Exported {name} ({size})",
+  "@settingsBackupShared": {
+    "description": "settings.backup_shared (Pocket only)",
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "size": {
+        "type": "Object"
+      }
+    }
+  },
   "settingsCatAbout": "About & updates",
   "@settingsCatAbout": {
     "description": "settings.cat_about"

@@ -1073,6 +1073,8 @@
   "settingsBackgroundRun": "后台运行",
   "settingsBackgroundRunLabel": "关闭窗口时最小化到系统托盘继续监测",
   "settingsBackgroundRunTip": "关闭主窗口后程序仍在后台运行并接收地震信号；可从系统托盘图标再次打开或退出。",
+  "settingsBackupNothingTicked": "请先勾选至少一个项目",
+  "settingsBackupShared": "已导出 {name}（{size}）",
   "settingsCatAbout": "关于与更新",
   "settingsCatBackup": "备份",
   "settingsCatDiscord": "Discord 通知",

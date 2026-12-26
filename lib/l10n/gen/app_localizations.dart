@@ -6791,6 +6791,18 @@ abstract class AppLocalizations {
   /// **'Keep seismic monitoring running in the background when the main window is closed; reopen or quit from the tray icon.'**
   String get settingsBackgroundRunTip;
 
+  /// settings.backup_nothing_ticked (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Tick at least one section first'**
+  String get settingsBackupNothingTicked;
+
+  /// settings.backup_shared (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Exported {name} ({size})'**
+  String settingsBackupShared({required Object name, required Object size});
+
   /// settings.cat_about
   ///
   /// In en, this message translates to:

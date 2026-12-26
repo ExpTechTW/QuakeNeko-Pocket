@@ -1073,6 +1073,8 @@
   "settingsBackgroundRun": "バックグラウンド動作",
   "settingsBackgroundRunLabel": "ウィンドウを閉じたときトレイで監視を継続",
   "settingsBackgroundRunTip": "メインウィンドウを閉じてもバックグラウンドで監視を続けます。トレイアイコンから再表示・終了できます。",
+  "settingsBackupNothingTicked": "先に項目を 1 つ以上選んでください",
+  "settingsBackupShared": "{name} を書き出しました（{size}）",
   "settingsCatAbout": "バージョン・更新",
   "settingsCatBackup": "バックアップ",
   "settingsCatDiscord": "Discord 通知",

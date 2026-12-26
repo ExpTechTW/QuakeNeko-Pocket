@@ -142,6 +142,7 @@ class SettingCheck extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.hint,
+    this.detail,
     this.reason,
     super.key,
   });
@@ -154,6 +155,9 @@ class SettingCheck extends StatelessWidget {
 
   /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
+
+  /// A figure at the end of the line, such as a size.
+  final String? detail;
 
   /// What it does, under the name.
   final String? hint;
@@ -194,6 +198,8 @@ class SettingCheck extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (detail case final detail?)
+                  Text(detail, style: text.monoMicroMuted),
               ],
             ),
           ),

@@ -3981,6 +3981,14 @@ class AppLocalizationsZh extends AppLocalizations {
       '关闭主窗口后程序仍在后台运行并接收地震信号；可从系统托盘图标再次打开或退出。';
 
   @override
+  String get settingsBackupNothingTicked => '请先勾选至少一个项目';
+
+  @override
+  String settingsBackupShared({required Object name, required Object size}) {
+    return '已导出 $name（$size）';
+  }
+
+  @override
   String get settingsCatAbout => '关于与更新';
 
   @override
@@ -9318,6 +9326,14 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String get settingsBackgroundRunTip =>
       '關閉主視窗後程式仍於背景執行並接收地震訊號；可從系統匣圖示再次開啟或結束。';
+
+  @override
+  String get settingsBackupNothingTicked => '請先勾選至少一個項目';
+
+  @override
+  String settingsBackupShared({required Object name, required Object size}) {
+    return '已匯出 $name（$size）';
+  }
 
   @override
   String get settingsCatAbout => '關於與更新';

@@ -83,7 +83,9 @@
     "review_desk.probe_failed": "No archive answered. Check the connection and try again.",
     "review_desk.map_hint": "Tap a station to select it, tap again to take it back",
     "settings.notifications_denied": "The system does not let QuakeNeko post notifications. Allow them here, or in the system settings if you turned them down before.",
-    "settings.notifications_allow": "Allow notifications"
+    "settings.notifications_allow": "Allow notifications",
+    "settings.backup_shared": "Exported {name} ({size})",
+    "settings.backup_nothing_ticked": "Tick at least one section first"
   },
   "overrides": {
     "analysis.drop_no_response": "None of the chosen files is an instrument response file (SEED RESP, SeisComP XML, StationXML)",

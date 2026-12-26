@@ -4108,6 +4108,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep seismic monitoring running in the background when the main window is closed; reopen or quit from the tray icon.';
 
   @override
+  String get settingsBackupNothingTicked => 'Tick at least one section first';
+
+  @override
+  String settingsBackupShared({required Object name, required Object size}) {
+    return 'Exported $name ($size)';
+  }
+
+  @override
   String get settingsCatAbout => 'About & updates';
 
   @override
