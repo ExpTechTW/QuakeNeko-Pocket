@@ -24,6 +24,7 @@ import 'package:quakeneko_pocket/core/engine/session/engine_session.dart';
 import 'package:quakeneko_pocket/core/realtime/app_time.dart';
 import 'package:quakeneko_pocket/core/realtime/engine_time_source.dart';
 import 'package:quakeneko_pocket/core/window/event_actions.dart';
+import 'package:quakeneko_pocket/core/window/event_load_sync.dart';
 import 'package:quakeneko_pocket/core/workspace/layout_sync.dart';
 import 'package:quakeneko_pocket/core/workspace/review.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_controller.dart';
@@ -61,6 +62,11 @@ final class WindowScope {
       mode: mode,
       window: window,
       session: session,
+      workspace: workspace,
+    );
+    _loads = EventLoadSync(
+      session: session,
+      events: events,
       workspace: workspace,
     );
     _notices = session.notices.listen(_onNotice);
@@ -135,6 +141,7 @@ final class WindowScope {
   /// The desk's own state, null on the monitor wall.
   final ReviewDesk? desk;
 
+  late final EventLoadSync _loads;
   late final StreamSubscription<Notice> _notices;
   StreamSubscription<Object?>? _reviews;
   LayoutSync? _layout;
@@ -167,6 +174,7 @@ final class WindowScope {
     unawaited(_reviews?.cancel());
     // Saves a change still waiting, so before the mirror it is sent through.
     _layout?.stop();
+    _loads.dispose();
     events.dispose();
     workspace.dispose();
     desk?.dispose();
