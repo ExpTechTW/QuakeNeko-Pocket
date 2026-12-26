@@ -16,4 +16,10 @@ abstract final class AppRoutes {
 
   /// Settings route path.
   static const String settingsPath = '/settings';
+
+  /// Component gallery route name. The route exists in debug builds only.
+  static const String gallery = 'gallery';
+
+  /// Component gallery route path.
+  static const String galleryPath = '/debug/gallery';
 }
