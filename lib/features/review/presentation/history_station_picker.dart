@@ -366,16 +366,22 @@ class _StationList extends StatelessWidget {
           child: Row(
             spacing: 6,
             children: [
-              Flexible(
-                child: Text(
-                  source.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.sm.copyWith(fontWeight: FontWeight.w500),
+              Expanded(
+                child: Row(
+                  spacing: 6,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        source.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.sm.copyWith(fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                    Text('$chosen/${all.length}', style: text.monoMicroMuted),
+                  ],
                 ),
               ),
-              Text('$chosen/${all.length}', style: text.monoMicroMuted),
-              const Spacer(),
               if (all.isNotEmpty)
                 QnButton(
                   label: chosen == all.length

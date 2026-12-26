@@ -381,7 +381,7 @@ class _HistoryStationMapState extends State<HistoryStationMap> {
           children: [
             Expanded(child: map),
             SizedBox(
-              width: 168,
+              width: 176,
               child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -432,7 +432,6 @@ class _HistoryStationMapState extends State<HistoryStationMap> {
         QnButton(
           label: l10n.historyMapSelectAvailable(n: '${_stations.length}'),
           icon: Icons.check_circle_outline,
-          variant: QnButtonVariant.primary,
           fill: fill,
           onPressed: _selectShown,
         ),

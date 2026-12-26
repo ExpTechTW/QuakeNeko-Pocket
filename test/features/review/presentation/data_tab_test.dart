@@ -7,6 +7,7 @@ import 'package:quakeneko_pocket/core/workspace/review.dart';
 import 'package:quakeneko_pocket/features/review/presentation/data_tab.dart';
 import 'package:quakeneko_pocket/features/review/presentation/history_station_map.dart';
 import 'package:quakeneko_pocket/features/review/presentation/history_station_picker.dart';
+import 'package:quakeneko_pocket/features/review/presentation/history_time_range.dart';
 import 'package:quakeneko_pocket/features/review/presentation/review_desk_controller.dart';
 import 'package:quakeneko_pocket/shared/map/map_view.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
@@ -112,7 +113,12 @@ void main() {
     await tester.tap(find.byIcon(Icons.chevron_left));
     await pumpWork(tester);
     expect(query.start, start - 300);
-    await tester.tap(find.byIcon(Icons.schedule));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(HistoryTimeRange),
+        matching: find.byType(QnPopover),
+      ),
+    );
     await pumpWork(tester);
     expect(tester.takeException(), isNull);
     await tester.tap(find.text(l10n.historyAgo1h));

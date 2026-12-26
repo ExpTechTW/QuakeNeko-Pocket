@@ -88,37 +88,42 @@ class HistoryTimeRange extends StatelessWidget {
                   borderRadius: QnRadius.all,
                   border: Border.all(color: colors.input),
                 ),
-                child: Row(
-                  spacing: 6,
-                  children: [
-                    Icon(
-                      Icons.schedule,
-                      size: context.qnDensity.fontSm,
-                      color: colors.accent,
-                    ),
-                    Expanded(
-                      child: Text.rich(
-                        TextSpan(
-                          text: originStamp(start, offsetSeconds),
-                          style: text.monoSm,
-                          children: [
-                            TextSpan(
-                              text: ' · ${_spanText(l10n, query.span)}',
-                              style: text.smMuted,
-                            ),
-                          ],
+                // A narrow panel spends its width on the figures.
+                child: LayoutBuilder(
+                  builder: (context, room) => Row(
+                    spacing: 6,
+                    children: [
+                      if (room.maxWidth >= 224)
+                        Icon(
+                          Icons.schedule,
+                          size: context.qnDensity.fontSm,
+                          color: colors.accent,
                         ),
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            text: originStamp(start, offsetSeconds),
+                            style: text.monoSm,
+                            children: [
+                              TextSpan(
+                                text: ' · ${_spanText(l10n, query.span)}',
+                                style: text.smMuted,
+                              ),
+                            ],
+                          ),
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                    Icon(
-                      Icons.expand_more,
-                      size: context.qnDensity.fontSm + 1,
-                      color: colors.mutedForeground,
-                    ),
-                  ],
+                      if (room.maxWidth >= 180)
+                        Icon(
+                          Icons.expand_more,
+                          size: context.qnDensity.fontSm + 1,
+                          color: colors.mutedForeground,
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

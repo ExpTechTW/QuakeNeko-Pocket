@@ -45,11 +45,13 @@ class HistoryReportChip extends StatelessWidget {
               children: [
                 if (summary.missing case final missing?)
                   TextSpan(
-                    text: '· $missing ',
+                    text: missing,
                     style: TextStyle(color: colors.danger),
                   ),
                 if (summary.fallback case final fallback?)
-                  TextSpan(text: '· $fallback'),
+                  TextSpan(
+                    text: summary.missing == null ? fallback : ' · $fallback',
+                  ),
               ],
             ),
             style: text.monoSmMuted,

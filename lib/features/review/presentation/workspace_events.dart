@@ -319,8 +319,7 @@ class _Chip extends StatelessWidget {
       EventChip.unlocated => QnChip(label: l10n.eventsChipUnlocated),
       EventChip.stale => QnChip(label: l10n.eventsChipStale, color: accent),
       EventChip.dirty => QnChip(
-        label: l10n.eventpanelUnsaved,
-        icon: Icons.circle,
+        label: '● ${l10n.eventpanelUnsaved}',
         color: accent,
       ),
       EventChip.catalog => QnChip(label: l10n.eventsCatalog),

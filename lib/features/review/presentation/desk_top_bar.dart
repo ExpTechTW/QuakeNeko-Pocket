@@ -86,60 +86,93 @@ class _RoleChip extends StatelessWidget {
       color: colors.accent,
       fontWeight: FontWeight.w500,
     );
-    return Container(
-      constraints: BoxConstraints(minHeight: context.qnDensity.fontMicro + 8),
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      decoration: BoxDecoration(
-        color: colors.accent.withValues(alpha: 0.1),
-        borderRadius: QnRadius.allSmall,
-        border: Border.all(color: colors.accent.withValues(alpha: 0.4)),
+    // The parts are as tall as a finger needs, and the chip is drawn as low as
+    // any other behind them.
+    return CustomPaint(
+      painter: _ChipFace(
+        height: context.qnDensity.fontMicro + 10,
+        color: colors.accent,
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 4,
-        children: [
-          Flexible(
-            child: QnPressable(
-              minTouch: context.qnDensity.toolbar,
-              // Not a control: what it says when it is touched.
-              reason: [
-                l10n.reviewShellRoleTip,
-                if (view.fromReference) l10n.reviewShellRoleReference,
-                if (view.lowerBound) l10n.eventMagLowerBound,
-              ].join('\n'),
-              semanticLabel: view.text,
-              builder: (context, _) => Text.rich(
-                TextSpan(
-                  text: view.role,
-                  style: strong,
-                  children: [
-                    if (view.magnitude case final magnitude?)
-                      TextSpan(
-                        text: ' $magnitude',
-                        style: text.monoMicro.copyWith(color: colors.accent),
-                      ),
-                  ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            Flexible(
+              child: QnPressable(
+                minTouch: context.qnDensity.toolbar,
+                // Not a control: what it says when it is touched.
+                reason: [
+                  l10n.reviewShellRoleTip,
+                  if (view.fromReference) l10n.reviewShellRoleReference,
+                  if (view.lowerBound) l10n.eventMagLowerBound,
+                ].join('\n'),
+                semanticLabel: view.text,
+                builder: (context, _) => Text.rich(
+                  TextSpan(
+                    text: view.role,
+                    style: strong,
+                    children: [
+                      if (view.magnitude case final magnitude?)
+                        TextSpan(
+                          text: ' $magnitude',
+                          style: text.monoMicro.copyWith(color: colors.accent),
+                        ),
+                    ],
+                  ),
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
-          ),
-          if (view.warnings.isNotEmpty) MagnitudeWarning(view.warnings),
-          if (view.unsaved case final unsaved?)
-            ExcludeSemantics(
-              child: Text(
-                '● $unsaved',
-                maxLines: 1,
-                softWrap: false,
-                style: strong.copyWith(color: colors.warn),
+            if (view.warnings.isNotEmpty) MagnitudeWarning(view.warnings),
+            if (view.unsaved case final unsaved?)
+              ExcludeSemantics(
+                child: Text(
+                  '● $unsaved',
+                  maxLines: 1,
+                  softWrap: false,
+                  style: strong.copyWith(color: colors.warn),
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
+
+/// The face of a chip that is lower than what it holds.
+class _ChipFace extends CustomPainter {
+  const _ChipFace({required this.height, required this.color});
+
+  final double height;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = QnRadius.allSmall.toRRect(
+      Rect.fromCenter(
+        center: size.center(Offset.zero),
+        width: size.width,
+        height: math.min(height, size.height),
+      ),
+    );
+    canvas
+      ..drawRRect(box, Paint()..color = color.withValues(alpha: 0.1))
+      ..drawRRect(
+        box.deflate(0.5),
+        Paint()
+          ..color = color.withValues(alpha: 0.4)
+          ..style = PaintingStyle.stroke,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_ChipFace old) =>
+      old.height != height || old.color != color;
 }
 
 /// The review desk's data chip: what it loaded and, while the engine reports
@@ -196,6 +229,7 @@ class ScopeChip extends StatelessWidget {
             border: Border.all(color: colors.input),
           ),
           child: Stack(
+            alignment: AlignmentDirectional.centerStart,
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),

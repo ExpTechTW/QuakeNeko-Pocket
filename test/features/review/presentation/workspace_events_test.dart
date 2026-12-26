@@ -114,7 +114,7 @@ void main() {
     for (final chip in [
       l10n.eventsChipUnlocated,
       l10n.eventsChipStale,
-      l10n.eventpanelUnsaved,
+      '● ${l10n.eventpanelUnsaved}',
       l10n.eventsCatalog,
       l10n.eventsAuto,
     ]) {
