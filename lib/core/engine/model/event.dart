@@ -101,8 +101,8 @@ abstract class EventReference with _$EventReference {
     return EventReference(
       catalogId: wire.text('catalog_id'),
       time: wire.number('time'),
-      lat: wire.number('lat'),
-      lon: wire.number('lon'),
+      lat: wire.number('lat', double.nan),
+      lon: wire.number('lon', double.nan),
       depthKm: wire.numberOrNull('depth_km'),
       magnitude: wire.numberOrNull('magnitude'),
       magType: wire.textOrNull('mag_type'),

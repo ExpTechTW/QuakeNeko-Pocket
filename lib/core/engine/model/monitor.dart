@@ -252,8 +252,8 @@ abstract class ArrivalCircleItem with _$ArrivalCircleItem {
     final wire = Wire(json);
     return ArrivalCircleItem(
       station: wire.text('station'),
-      lat: wire.number('lat'),
-      lon: wire.number('lon'),
+      lat: wire.number('lat', double.nan),
+      lon: wire.number('lon', double.nan),
       phase: wire.text('phase'),
       distanceKm: wire.number('distance_km'),
       residual: wire.numberOrNull('residual'),
@@ -281,8 +281,8 @@ abstract class MonitorCirclesView with _$MonitorCirclesView {
     final wire = Wire(json);
     return MonitorCirclesView(
       eventId: wire.text('event_id'),
-      lat: wire.number('lat'),
-      lon: wire.number('lon'),
+      lat: wire.number('lat', double.nan),
+      lon: wire.number('lon', double.nan),
       depthKm: wire.number('depth_km'),
       erhKm: wire.numberOrNull('erh_km'),
       circles: wire.objects('circles', ArrivalCircleItem.fromJson),
@@ -329,8 +329,8 @@ abstract class AutoOrigin with _$AutoOrigin {
     final wire = Wire(json);
     return AutoOrigin(
       time: wire.number('time'),
-      lat: wire.number('lat'),
-      lon: wire.number('lon'),
+      lat: wire.number('lat', double.nan),
+      lon: wire.number('lon', double.nan),
       depthKm: wire.number('depth_km'),
       depthFixed: wire.flag('depth_fixed'),
       depthSource: wire.choice(

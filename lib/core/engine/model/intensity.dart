@@ -157,8 +157,8 @@ abstract class StationIntensity with _$StationIntensity {
     return StationIntensity(
       station: wire.text('station'),
       name: wire.text('name'),
-      lat: wire.number('lat'),
-      lon: wire.number('lon'),
+      lat: wire.number('lat', double.nan),
+      lon: wire.number('lon', double.nan),
       instrument: wire.text('instrument'),
       status: wire.choice(
         'status',

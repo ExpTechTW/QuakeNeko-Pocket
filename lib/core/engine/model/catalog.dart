@@ -30,8 +30,8 @@ abstract class CatalogItem with _$CatalogItem {
     return CatalogItem(
       id: wire.text('id'),
       time: wire.number('time'),
-      lat: wire.number('lat'),
-      lon: wire.number('lon'),
+      lat: wire.number('lat', double.nan),
+      lon: wire.number('lon', double.nan),
       depthKm: wire.numberOrNull('depth_km'),
       magnitude: wire.numberOrNull('magnitude'),
       magType: wire.textOrNull('mag_type'),

@@ -243,6 +243,14 @@ void main() {
     }
   });
 
+  test('a place that is missing is unknown and not off Africa', () {
+    expect(CatalogItem.fromJson(const {'id': 'a', 'lat': null}).lat, isNaN);
+    expect(EventReference.fromJson(const {'catalog_id': 'a'}).lon, isNaN);
+    expect(AutoOrigin.fromJson(const {'time': 1}).lat, isNaN);
+    expect(ArrivalCircleItem.fromJson(const {'station': 'a'}).lat, isNaN);
+    expect(MonitorCirclesView.fromJson(const {'event_id': 'a'}).lon, isNaN);
+  });
+
   test('one bad field costs that field and not the view', () {
     final view = EventView.fromJson(
       eventView({
