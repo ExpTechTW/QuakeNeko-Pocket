@@ -246,7 +246,7 @@ A time outside the data says so and offers the nearest one there is.
 
 ### Looking at them
 
-A debug build has a "Component gallery" button at the end of the settings page
+A debug build has a "Component gallery" button at the end of Settings › General
 (`AppRoutes.gallery`): every component in both themes and all densities, and the
 shell with sample content. A release build has neither the button nor the page.
 

@@ -31,6 +31,9 @@ lib/
 │   ├── home/presentation/home_page.dart
 │   ├── review/{data,domain,presentation}
 │   ├── settings/presentation/settings_page.dart
+
+│   ├── log/{data,domain,presentation}
+│   ├── settings/{data,domain,presentation}
 │   └── wave/{data,domain,presentation}
 ├── l10n/                  # app_language.dart; the ARB files and gen/ are generated
 └── shared/
@@ -41,6 +44,8 @@ lib/
 
 A feature's folder is `lib/features/<name>/{data,domain,presentation}`. Home
 and settings have only `presentation`; review and wave have all three. `data/` and
+
+has only `presentation`; the others have all three. `data/` and
 `domain/` appear when the feature has a model and a repository. `shared/` is for code used by more
 than one feature. `core/` must stay feature-agnostic.
 
@@ -409,6 +414,23 @@ app layer makes it once, with a `LocalEventNotifier`.
 - **The station map is `HistoryStationMap`, a slot of `DataTab`.** It asks the
   archives for the area it shows once the camera rests. They answer for at most
   60 stations of a source, so a closer look can find more.
+
+## Settings and log
+
+`SettingsPage` edits the engine's store through `ConfigMirror`, one section at a
+time, and `LogPage` reads the engine's ring of recent lines.
+
+- **Every text of the engine passes `maskSecrets`** (`core/display/`) before it
+  is shown, logged, copied or shared. An address may carry `user:password@`,
+  and a webhook URL is a password itself.
+- **The page needs `SettingsFiles` and `LogShare` from the app layer**: the file
+  picker, the share sheet and the browser are plugins, and a test has none.
+- **What a section opens over itself sets its `SectionBack`**, so the page's way
+  back closes that first.
+- **`popup` is the switch for system notifications**, and is on in a new store:
+  what shows them asks for the permission.
+- **`attributions.dart` names whose data is in the app.** A test compares it
+  with the engine's velocity models.
 
 ## Waveform
 
