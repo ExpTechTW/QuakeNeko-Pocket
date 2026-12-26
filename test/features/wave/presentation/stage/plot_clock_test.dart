@@ -55,8 +55,10 @@ void main() {
       expect(clock.value.span, 300);
       await tester.pump(const Duration(milliseconds: 1100));
       expect(clock.outage.value, 3);
-      // At the time of the last data, not where the clock would be.
-      expect(clock.value.right, closeTo(1000, 0.01));
+      // At the time of the last data, not where the clock would be. Within the
+      // device pixel it stopped in, half a second here: the frames' own clock
+      // is a real one, and the plot does not move for less.
+      expect(clock.value.right, closeTo(1000, 0.5));
       final stopped = clock.value;
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
@@ -83,7 +85,8 @@ void main() {
     window.scope.frames.add(frameOf([], now: 1002, t0: 702, t1: 1002));
     await tester.pump(const Duration(seconds: 2));
     expect(clock.outage.value, 2);
-    expect(clock.value.right, closeTo(1000, 0.01));
+    // Within a device pixel, as above.
+    expect(clock.value.right, closeTo(1000, 0.5));
     // A fixed window shows data that is there, so nothing is stale about it.
     window.scope.workspace.setWindow(const FixedWindow(700, 1000));
     await tester.pump();
