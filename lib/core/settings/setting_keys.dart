@@ -36,4 +36,13 @@ abstract final class SettingKeys {
   static const SettingKey<String> themeMode = SettingKey<String>._(
     'app.themeMode',
   );
+
+  /// The look of the first frame, as JSON: theme, density, language, time zone
+  /// and the page's layout, before the engine's settings are in.
+  ///
+  /// A copy of what the engine holds, never the settings themselves. Only
+  /// `SettingsBootStorage` reads and writes it.
+  static const SettingKey<String> bootCache = SettingKey<String>._(
+    'app.bootCache',
+  );
 }
