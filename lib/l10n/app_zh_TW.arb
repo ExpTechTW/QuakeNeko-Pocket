@@ -1094,7 +1094,7 @@
   "settingsLanguage": "語言",
   "settingsLanguageSystem": "跟隨系統",
   "settingsLogFolder": "紀錄檔資料夾",
-  "settingsLogRotationHint": "每日或單檔達 10 MB 自動滾轉，保留最近 14 天（上限 30 檔）",
+  "settingsLogRotationHint": "每日或單檔達 10 MB 換新檔，保留最近 7 天（上限 30 檔）",
   "settingsMonitor": "自動監測",
   "settingsMonitorAdvanced": "進階",
   "settingsMonitorAutostart": "啟動時自動開始",

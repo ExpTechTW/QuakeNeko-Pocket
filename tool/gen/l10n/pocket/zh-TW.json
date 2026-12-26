@@ -122,6 +122,7 @@
     "review.shell.empty_hint": "在左側「資料」撈取歷史波形，或直接匯入 MiniSEED、SAC、SEG-Y、TXT、CSV 檔案。",
     "review.shell.scope_tip": "這個審閱台載入的資料；點一下到「資料」分頁撈取歷史波形或匯入檔案",
     "settings.density_tip": "文字、按鈕、清單列與波形標籤的大小。緊湊放得最多；標準較容易點選；寬鬆適合平板與簡報",
+    "settings.log_rotation_hint": "每日或單檔達 10 MB 換新檔，保留最近 7 天（上限 30 檔）",
     "sources.browser_map_hint": "已標註 {n} 站 · 點一下切換訂閱，或點「框選」後拖曳",
     "status.problems_tip": "引擎問題；點一下開啟紀錄",
     "top.problems": "{n} 個未讀問題；點一下開啟紀錄",

@@ -122,6 +122,7 @@
     "review.shell.empty_hint": "왼쪽 데이터 탭에서 이력 파형을 조회하거나 MiniSEED, SAC, SEG-Y, TXT, CSV 파일을 가져오세요.",
     "review.shell.scope_tip": "이 검토 창에 불러온 항목. 탭하여 데이터 탭에서 조회하거나 가져오기",
     "settings.density_tip": "글자, 버튼, 목록 행, 파형 레이블 크기입니다. 조밀은 가장 많은 정보를 표시하고, 표준은 탭하기 쉬우며, 넓음은 태블릿이나 발표에 적합합니다",
+    "settings.log_rotation_hint": "매일 또는 10 MB마다 새 파일로 바꾸며 최근 7일간(최대 30개 파일) 보관합니다",
     "sources.browser_map_hint": "지도에 {n}개 표시됨 · 탭하여 전환, 영역 선택을 탭한 뒤 드래그로 여러 개 선택",
     "status.problems_tip": "엔진 문제 발생. 탭하여 로그 열기",
     "top.problems": "읽지 않은 문제 {n}개. 탭하여 로그 열기",

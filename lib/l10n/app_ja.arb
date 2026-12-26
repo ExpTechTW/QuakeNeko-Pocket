@@ -1094,7 +1094,7 @@
   "settingsLanguage": "言語",
   "settingsLanguageSystem": "システムに合わせる",
   "settingsLogFolder": "ログフォルダ",
-  "settingsLogRotationHint": "毎日または 10 MB ごとに自動ローテーション、直近 14 日間（最大 30 ファイル）保持",
+  "settingsLogRotationHint": "毎日または 10 MB ごとに新しいファイル、直近 7 日間（最大 30 ファイル）保持",
   "settingsMonitor": "自動監視",
   "settingsMonitorAdvanced": "詳細",
   "settingsMonitorAutostart": "起動時に自動で開始",

@@ -4066,7 +4066,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsLogRotationHint =>
-      '毎日または 10 MB ごとに自動ローテーション、直近 14 日間（最大 30 ファイル）保持';
+      '毎日または 10 MB ごとに新しいファイル、直近 7 日間（最大 30 ファイル）保持';
 
   @override
   String get settingsMonitor => '自動監視';

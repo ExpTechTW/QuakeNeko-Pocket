@@ -122,6 +122,7 @@
     "review.shell.empty_hint": "左の「データ」で過去波形を取得するか、MiniSEED / SAC / SEG-Y / TXT / CSV ファイルを読み込んでください。",
     "review.shell.scope_tip": "このレビューデスクで読み込んだデータ。タップで「データ」タブを開き、取得や読み込みを行います",
     "settings.density_tip": "文字、ボタン、リスト行、波形ラベルの大きさ。コンパクトは最も多く表示し、標準はタップしやすく、ゆったりはタブレットやプレゼンに向きます",
+    "settings.log_rotation_hint": "毎日または 10 MB ごとに新しいファイル、直近 7 日間（最大 30 ファイル）保持",
     "sources.browser_map_hint": "{n} 点表示 · タップで切替、「範囲選択」をタップしてドラッグでまとめて選択",
     "status.problems_tip": "エンジンの問題。タップでログを開く",
     "top.problems": "未読の問題 {n} 件。タップでログを開く",

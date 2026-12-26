@@ -6917,10 +6917,10 @@ abstract class AppLocalizations {
   /// **'Log folder'**
   String get settingsLogFolder;
 
-  /// settings.log_rotation_hint
+  /// settings.log_rotation_hint (Pocket wording)
   ///
   /// In en, this message translates to:
-  /// **'Rotates daily or at 10 MB, keeping the last 14 days (up to 30 files)'**
+  /// **'A new file every day or at 10 MB, kept for 7 days (up to 30 files)'**
   String get settingsLogRotationHint;
 
   /// settings.monitor

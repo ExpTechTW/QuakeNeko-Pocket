@@ -1094,7 +1094,7 @@
   "settingsLanguage": "언어",
   "settingsLanguageSystem": "시스템 설정 따르기",
   "settingsLogFolder": "로그 폴더",
-  "settingsLogRotationHint": "매일 또는 10 MB마다 교체하며 최근 14일간(최대 30개 파일) 보관합니다",
+  "settingsLogRotationHint": "매일 또는 10 MB마다 새 파일로 바꾸며 최근 7일간(최대 30개 파일) 보관합니다",
   "settingsMonitor": "자동 감시",
   "settingsMonitorAdvanced": "고급",
   "settingsMonitorAutostart": "앱 시작 시 자동 실행",

@@ -6047,9 +6047,9 @@
   "@settingsLogFolder": {
     "description": "settings.log_folder"
   },
-  "settingsLogRotationHint": "Rotates daily or at 10 MB, keeping the last 14 days (up to 30 files)",
+  "settingsLogRotationHint": "A new file every day or at 10 MB, kept for 7 days (up to 30 files)",
   "@settingsLogRotationHint": {
-    "description": "settings.log_rotation_hint"
+    "description": "settings.log_rotation_hint (Pocket wording)"
   },
   "settingsMonitor": "Auto monitor",
   "@settingsMonitor": {

@@ -4176,7 +4176,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLogRotationHint =>
-      'Rotates daily or at 10 MB, keeping the last 14 days (up to 30 files)';
+      'A new file every day or at 10 MB, kept for 7 days (up to 30 files)';
 
   @override
   String get settingsMonitor => 'Auto monitor';

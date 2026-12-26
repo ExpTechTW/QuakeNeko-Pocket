@@ -1,157 +1,196 @@
-/// Language and theme. Both are the engine's settings.
+/// The settings, all of them the engine's.
 library;
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-import 'package:quakeneko_pocket/core/engine/session/config_mirror.dart';
-import 'package:quakeneko_pocket/core/window/language_sync.dart';
-import 'package:quakeneko_pocket/l10n/app_language.dart';
+import 'package:quakeneko_pocket/features/settings/domain/settings_section.dart';
+import 'package:quakeneko_pocket/features/settings/presentation/sections/display_section.dart';
+import 'package:quakeneko_pocket/features/settings/presentation/sections/general_section.dart';
+import 'package:quakeneko_pocket/features/settings/presentation/sections/time_section.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
-import 'package:quakeneko_pocket/shared/navigation/app_routes.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
-/// Settings: follow the system or one of the five languages, and theme.
-class SettingsPage extends StatelessWidget {
-  /// Creates the settings page.
-  const SettingsPage({super.key});
+/// From this width on the list stays beside the section.
+const double _besideWidth = 560;
+
+/// How wide the list is then.
+const double _listWidth = 172;
+
+/// The widest a form gets.
+const double _formWidth = 640;
+
+/// The settings page: a list of sections beside the one that is open, or on a
+/// narrow screen the list and then the section.
+class SettingsPage extends StatefulWidget {
+  /// The page, at [initialSection] when it is opened for one.
+  const SettingsPage({this.initialSection, this.onOpenLog, super.key});
+
+  /// The section to show first; null is the list, or General beside it.
+  final SettingsSection? initialSection;
+
+  /// Opens the runtime log.
+  final VoidCallback? onOpenLog;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final language = context.watch<LanguageSync>();
-    final config = context.read<ConfigMirror>();
-    return Scaffold(
-      backgroundColor: context.qnColors.panel,
-      body: SafeArea(
-        child: QnPanelFrame(
-          bar: QnBar(
-            children: [
-              QnButton.icon(
-                icon: Icons.arrow_back,
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: () => Navigator.of(context).maybePop(),
-              ),
-              Expanded(
-                child: Text(
-                  l10n.actionSettings,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.qnText.uiStrong,
-                ),
-              ),
-            ],
-          ),
-          body: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            children: [
-              _Language(
-                value: language.followsSystem ? null : language.language,
-                onSelected: (value) => unawaited(language.choose(value)),
-              ),
-              _Choice<ThemeSetting>(
-                title: l10n.settingsTheme,
-                value: context.select<ConfigMirror, ThemeSetting>(
-                  (config) => config.general.value.theme,
-                ),
-                onSelected: (value) => unawaited(
-                  config.updateGeneral((g) => g.copyWith(theme: value)),
-                ),
-                options: [
-                  (ThemeSetting.dark, l10n.settingsThemeDark),
-                  (ThemeSetting.light, l10n.settingsThemeLight),
-                  (ThemeSetting.system, l10n.settingsThemeSystem),
-                ],
-              ),
-              if (kDebugMode)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: QnButton(
-                    // For the people who build the app; a release has neither
-                    // the button nor the page.
-                    label: 'Component gallery',
-                    onPressed: () => context.pushNamed(AppRoutes.gallery),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  State<SettingsPage> createState() => _SettingsPageState();
 }
 
-/// One setting with a few exclusive values, all in view.
-class _Choice<T> extends StatelessWidget {
-  const _Choice({
-    required this.title,
-    required this.value,
-    required this.onSelected,
-    required this.options,
-  });
-
-  final String title;
-  final T value;
-  final ValueChanged<T> onSelected;
-  final List<(T, String)> options;
+class _SettingsPageState extends State<SettingsPage> {
+  late SettingsSection? _section = widget.initialSection;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: context.qnText.smMuted),
-        QnSegmented<T>(
-          semanticLabel: title,
-          segments: [
-            for (final (value, label) in options)
-              QnSegment(value: value, label: label),
-          ],
-          value: value,
-          onSelected: onSelected,
-        ),
-      ],
+  void didUpdateWidget(SettingsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialSection != widget.initialSection) {
+      _section = widget.initialSection;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: context.qnColors.panel,
+    body: SafeArea(
+      child: LayoutBuilder(
+        builder: (context, constraints) =>
+            constraints.maxWidth >= _besideWidth ? _beside() : _paged(),
+      ),
     ),
   );
-}
 
-/// The language, as a menu: six names do not fit beside each other on a phone.
-class _Language extends StatelessWidget {
-  const _Language({required this.value, required this.onSelected});
-
-  /// Null follows the system; nothing is stored for it.
-  final AppLanguage? value;
-  final ValueChanged<AppLanguage?> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _beside() {
     final l10n = AppLocalizations.of(context);
-    String name(AppLanguage? language) =>
-        language?.label(l10n) ?? l10n.settingsLanguageSystem;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final section = _section ?? SettingsSection.general;
+    return QnPanelFrame(
+      bar: _Bar(title: l10n.actionSettings),
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.settingsLanguage, style: context.qnText.smMuted),
-          QnMenuButton(
-            label: name(value),
-            semanticLabel: '${l10n.settingsLanguage}: ${name(value)}',
-            entries: (context) => [
-              for (final language in [null, ...AppLanguage.values])
-                QnMenuItem(
-                  label: name(language),
-                  checked: language == value,
-                  onPressed: () => onSelected(language),
-                ),
-            ],
+          Container(
+            width: _listWidth,
+            decoration: BoxDecoration(
+              border: BorderDirectional(
+                end: BorderSide(color: context.qnColors.border),
+              ),
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(6),
+              child: QnTabs<SettingsSection>(
+                look: QnTabLook.nav,
+                value: section,
+                onSelected: (section) => setState(() => _section = section),
+                tabs: [
+                  for (final section in SettingsSection.values)
+                    QnTab(
+                      value: section,
+                      label: section.title(l10n),
+                      icon: section.icon,
+                    ),
+                ],
+              ),
+            ),
           ),
+          Expanded(child: _body(section)),
         ],
       ),
     );
   }
+
+  Widget _paged() {
+    final l10n = AppLocalizations.of(context);
+    final section = _section;
+    return PopScope(
+      // Opened for one section, going back returns to what opened it.
+      canPop: section == null || section == widget.initialSection,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) setState(() => _section = null);
+      },
+      child: QnPanelFrame(
+        bar: _Bar(title: section?.title(l10n) ?? l10n.actionSettings),
+        body: section == null
+            ? ListView(
+                children: [
+                  for (final section in SettingsSection.values)
+                    QnListRow(
+                      title: section.title(l10n),
+                      leading: Icon(
+                        section.icon,
+                        size: context.qnDensity.icon,
+                        color: context.qnColors.mutedForeground,
+                      ),
+                      trailing: Icon(
+                        Icons.chevron_right,
+                        size: context.qnDensity.icon,
+                        color: context.qnColors.mutedForeground,
+                      ),
+                      onTap: () => setState(() => _section = section),
+                    ),
+                ],
+              )
+            : _body(section),
+      ),
+    );
+  }
+
+  Widget _body(SettingsSection section) => SingleChildScrollView(
+    // A new section starts at its top.
+    key: ValueKey(section),
+    padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
+    child: Align(
+      alignment: AlignmentDirectional.topStart,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _formWidth),
+        child: switch (section) {
+          SettingsSection.general => GeneralSection(
+            onOpenLog: widget.onOpenLog,
+          ),
+          SettingsSection.display => const DisplaySection(),
+          SettingsSection.time => const TimeSection(),
+        },
+      ),
+    ),
+  );
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => QnBar(
+    children: [
+      QnButton.icon(
+        icon: Icons.arrow_back,
+        tooltip: AppLocalizations.of(context).a11yBack,
+        onPressed: () => unawaited(Navigator.of(context).maybePop()),
+      ),
+      Expanded(
+        child: Semantics(
+          header: true,
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.qnText.uiStrong,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// How a section is listed.
+extension on SettingsSection {
+  String title(AppLocalizations l10n) => switch (this) {
+    SettingsSection.general => l10n.settingsCatGeneral,
+    SettingsSection.display => l10n.settingsCatDisplay,
+    SettingsSection.time => l10n.settingsCatTime,
+  };
+
+  IconData get icon => switch (this) {
+    SettingsSection.general => Icons.tune,
+    SettingsSection.display => Icons.palette_outlined,
+    SettingsSection.time => Icons.schedule,
+  };
 }

@@ -4046,7 +4046,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsLogRotationHint =>
-      '每日或单文件达 10 MB 自动轮转，保留最近 14 天（上限 30 个文件）';
+      '每日或单文件达 10 MB 换新文件，保留最近 7 天（上限 30 个文件）';
 
   @override
   String get settingsMonitor => '自动监测';
@@ -9376,7 +9376,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get settingsLogFolder => '紀錄檔資料夾';
 
   @override
-  String get settingsLogRotationHint => '每日或單檔達 10 MB 自動滾轉，保留最近 14 天（上限 30 檔）';
+  String get settingsLogRotationHint => '每日或單檔達 10 MB 換新檔，保留最近 7 天（上限 30 檔）';
 
   @override
   String get settingsMonitor => '自動監測';

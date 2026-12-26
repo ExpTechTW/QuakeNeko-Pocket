@@ -1094,7 +1094,7 @@
   "settingsLanguage": "语言",
   "settingsLanguageSystem": "跟随系统",
   "settingsLogFolder": "日志文件夹",
-  "settingsLogRotationHint": "每日或单文件达 10 MB 自动轮转，保留最近 14 天（上限 30 个文件）",
+  "settingsLogRotationHint": "每日或单文件达 10 MB 换新文件，保留最近 7 天（上限 30 个文件）",
   "settingsMonitor": "自动监测",
   "settingsMonitorAdvanced": "高级",
   "settingsMonitorAutostart": "启动时自动开始",

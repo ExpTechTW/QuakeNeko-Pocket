@@ -4078,7 +4078,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsLogRotationHint =>
-      '매일 또는 10 MB마다 교체하며 최근 14일간(최대 30개 파일) 보관합니다';
+      '매일 또는 10 MB마다 새 파일로 바꾸며 최근 7일간(최대 30개 파일) 보관합니다';
 
   @override
   String get settingsMonitor => '자동 감시';

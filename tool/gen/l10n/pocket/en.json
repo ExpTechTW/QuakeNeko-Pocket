@@ -122,6 +122,7 @@
     "review.shell.empty_hint": "Fetch historical waveforms under Data on the left, or import MiniSEED, SAC, SEG-Y, TXT, or CSV files.",
     "review.shell.scope_tip": "What this review desk loaded; tap to fetch or import on the Data tab",
     "settings.density_tip": "Size of text, buttons, list rows and wave labels. Compact fits the most; Standard is easier to tap; Spacious suits a tablet or a presentation",
+    "settings.log_rotation_hint": "A new file every day or at 10 MB, kept for 7 days (up to 30 files)",
     "sources.browser_map_hint": "{n} mapped · Tap to toggle, or tap Box and drag",
     "status.problems_tip": "Engine problems; tap to open the log",
     "top.problems": "{n} unread problems; tap to open the log",
