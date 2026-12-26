@@ -40,4 +40,11 @@ abstract interface class EventNotifier {
     required String channel,
     required bool sound,
   });
+
+  /// Tells [onTap] the automatic event of each notification the user taps from
+  /// now on, and first the one that started the app, if one did.
+  ///
+  /// A notification counts once: the system names the one that started the app
+  /// again after a hot restart, and when Android makes the activity again.
+  Future<void> listen(void Function(String id) onTap);
 }

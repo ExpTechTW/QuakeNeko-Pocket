@@ -43,4 +43,14 @@ abstract final class SettingKeys {
   static const SettingKey<String> bootCache = SettingKey<String>._(
     'app.bootCache',
   );
+
+  /// The automatic events whose notification was tapped, the latest first, as
+  /// JSON.
+  ///
+  /// Android hands the intent that started the activity to every activity made
+  /// for the task again, also in another process, so only what is stored can
+  /// tell an old tap from a new one.
+  static const SettingKey<String> tappedNotifications = SettingKey<String>._(
+    'events.tappedNotifications',
+  );
 }

@@ -28,6 +28,7 @@ import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
 import '../core/engine/fake_engine_hub.dart';
 import '../core/engine/notices.dart';
+import '../features/events/support.dart' show FakeNotifier;
 import '../support/fake_map.dart';
 import '../support/fake_settings.dart';
 import '../support/window_harness.dart';
@@ -58,6 +59,7 @@ void main() {
     await tester.pumpWidget(
       QnpApp(
         router: router,
+        notifier: FakeNotifier(),
         deps: SharedDeps(
           settings: settings,
           engine: const EngineInfo(bridgeVersion: '1', engineVersion: '2'),

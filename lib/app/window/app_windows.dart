@@ -36,7 +36,7 @@ final class AppWindows {
          storage: SettingsBootStorage(deps.settings),
          time: deps.time,
        ),
-       notifier = notifier ?? LocalEventNotifier() {
+       notifier = notifier ?? LocalEventNotifier(deps.settings) {
     language = LanguageSync(deps.settings, live.config);
     if (playTone == null) {
       final sound = AlertSound();

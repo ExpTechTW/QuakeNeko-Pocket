@@ -36,6 +36,17 @@ Future<void> sendMonitorCommand(
   }
 }
 
+/// Opens [item] and shows it on the map, as a tap on its row does. The waves
+/// follow once the engine has answered.
+void openAutoEvent(
+  AutoEventItem item, {
+  required EventActions events,
+  required WorkspaceController workspace,
+}) {
+  events.open(OpenAction.autoEvent(item.id));
+  workspace.focusMap((lat: item.origin.lat, lon: item.origin.lon));
+}
+
 /// The automatic events as slivers: the monitor's state, then the rows.
 ///
 /// It lives only while its group is shown. The unread dots compare with what
@@ -88,10 +99,11 @@ class _AutoEventSliversState extends State<AutoEventSlivers> {
     if (mounted && _onTop) _workspace.markAutoSeen(_session.autoEvents.value);
   }
 
-  void _open(AutoEventItem item) {
-    context.read<EventActions>().open(OpenAction.autoEvent(item.id));
-    _workspace.focusMap((lat: item.origin.lat, lon: item.origin.lon));
-  }
+  void _open(AutoEventItem item) => openAutoEvent(
+    item,
+    events: context.read<EventActions>(),
+    workspace: _workspace,
+  );
 
   void _share(AutoEventItem item, {required bool opened}) {
     if (!opened) {

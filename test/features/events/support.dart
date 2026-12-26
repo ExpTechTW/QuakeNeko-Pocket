@@ -238,4 +238,18 @@ final class FakeNotifier implements EventNotifier {
     if (failure case final failure?) throw failure;
     shown.add((message: message, channel: channel, sound: sound));
   }
+
+  /// The user taps the notification of an event; null before anybody listens.
+  void Function(String id)? tap;
+
+  /// The event whose notification started the app.
+  String? launch;
+
+  @override
+  Future<void> listen(void Function(String id) onTap) async {
+    // The system's answer never comes at once.
+    await Future<void>.value();
+    tap = onTap;
+    if (launch case final launch?) onTap(launch);
+  }
 }

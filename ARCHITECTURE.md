@@ -16,7 +16,7 @@ lib/
 │   ├── app.dart           # root MaterialApp.router + providers
 │   ├── debug/             # the component gallery, debug builds only
 │   ├── keys/              # the desktop's keys, for a hardware keyboard
-│   ├── router/            # the only GoRouter (app_router.dart), WindowNav
+│   ├── router/            # the only GoRouter (app_router.dart), WindowNav, WallFront
 │   ├── theme/             # colours, densities, text styles, ThemeData
 │   └── window/            # the wall and the desks: where the features meet
 ├── core/                  # cross-cutting, feature-agnostic
@@ -427,6 +427,15 @@ app layer makes it once, with a `LocalEventNotifier`.
   the window, which a phone does not have.
 - **Only `EventNotifier.request` asks for the permission**, and only when the
   user turns that setting on. An alert that may not be posted stays a banner.
+- **A tapped notification opens its event on the monitor wall**, as a tap on its
+  row does, whether the app was in front, hidden or not running. `OpenAlert`
+  (`app/window/`) first closes what stands over the wall, but for a question
+  about unsaved edits: the event then opens behind it. It never sends the review
+  desk anything.
+- **A tap counts once.** The system names the notification that started the app
+  again after a hot restart and when Android makes the activity again, so
+  `LocalEventNotifier` stores the events that were tapped until they are posted
+  again. The payload names its own format, and one it does not know is ignored.
 - **A window's first list of automatic events is no news.** A listener that comes
   late hears the monitor's state before the list, so ask
   `EngineSession.autoEventsKnown` and not whether there is a `monitor`.

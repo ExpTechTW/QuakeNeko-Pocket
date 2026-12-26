@@ -6,13 +6,16 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:quakeneko_pocket/app/router/app_router.dart';
+import 'package:quakeneko_pocket/app/router/wall_front.dart';
 import 'package:quakeneko_pocket/app/theme/qn_theme.dart';
 import 'package:quakeneko_pocket/app/window/app_windows.dart';
+import 'package:quakeneko_pocket/app/window/open_alert.dart';
 import 'package:quakeneko_pocket/core/di/core_providers.dart';
 import 'package:quakeneko_pocket/core/di/shared_deps.dart';
 import 'package:quakeneko_pocket/core/window/desk_host.dart';
 import 'package:quakeneko_pocket/core/window/language_sync.dart';
 import 'package:quakeneko_pocket/core/window/window_scope.dart';
+import 'package:quakeneko_pocket/features/events/domain/event_notifier.dart';
 import 'package:quakeneko_pocket/features/log/data/device_log_share.dart';
 import 'package:quakeneko_pocket/features/log/domain/log_share.dart';
 import 'package:quakeneko_pocket/features/settings/data/device_settings_files.dart';
@@ -44,14 +47,18 @@ SystemUiOverlayStyle systemBars(Brightness brightness) {
 
 /// The root widget of the application.
 class QnpApp extends StatefulWidget {
-  /// Installs [deps] and builds the router app. [router] is a test's own.
-  const QnpApp({super.key, required this.deps, this.router});
+  /// Installs [deps] and builds the router app. [router] and [notifier] are a
+  /// test's own.
+  const QnpApp({super.key, required this.deps, this.router, this.notifier});
 
   /// Shared infrastructure: settings, the engine versions, and the engines.
   final SharedDeps deps;
 
   /// The routes; [appRouter] without one.
   final GoRouter? router;
+
+  /// The system's notifications; the device's without one.
+  final EventNotifier? notifier;
 
   @override
   State<QnpApp> createState() => _QnpAppState();
@@ -60,6 +67,7 @@ class QnpApp extends StatefulWidget {
 class _QnpAppState extends State<QnpApp> {
   late final GoRouter _router = widget.router ?? appRouter;
   AppWindows? _windows;
+  OpenAlert? _openAlert;
 
   @override
   void didChangeDependencies() {
@@ -75,11 +83,14 @@ class _QnpAppState extends State<QnpApp> {
           ShellMode.tablet,
       showDesk: () => _router.go(AppRoutes.desk),
       showWall: () => _router.go(AppRoutes.wall),
+      notifier: widget.notifier,
     );
+    _openAlert = OpenAlert(_windows!, WallFront(_router));
   }
 
   @override
   void dispose() {
+    _openAlert?.dispose();
     _windows?.dispose();
     super.dispose();
   }
