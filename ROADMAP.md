@@ -12,11 +12,13 @@ QuakeNeko 桌面版的手機版:Flutter、**只支援橫向**、iPhone / iPad / 
 ```text
 Flutter (lib/)
   app/ core/ shared/ features/<name>/{data,domain,presentation}   ← DPIP 分層,layering.sh 強制
-  core/engine/  EngineBridge、QNFR 影格解碼、指令與通知型別
+  core/engine/  EngineHub(監看牆 + 審閱台兩個視窗)、QNFR 影格解碼、指令與通知型別
+  core/workspace/  頁面狀態:列、選取、時間窗、歷史、濾波、面板(桌面 state/workspace.ts)
         ↕ flutter_rust_bridge (FFI)
 rust/  (crate qnp_bridge)
   依賴 qn-engine(cargo git 依賴,鎖定 rev)
-  EngineHandle 長住;send 在背景執行緒;events / frames 轉成 Dart Stream
+  移植桌面殼的 hub:一個設定資料庫、一個即時引擎、一個審閱台引擎;
+  invoke(視窗, 指令, JSON) 用桌面 Tauri 的指令名稱與參數,frames / notices 轉成 Dart Stream
 ```
 
 - **指令協定**沿用桌面 Tauri commands(同名、同參數的 JSON);**通知**沿用桌面 `notice_json` 的 `type`
@@ -40,7 +42,8 @@ rust/  (crate qnp_bridge)
 | Rust | 1.100.1(同 QuakeNeko `mise.toml`;QuakeNeko 要求 ≥ 1.95、edition 2024) |
 | 最低版本 | Android minSdk 26 / iOS 15.0 |
 | 方向 | 只橫向:iOS `UIRequiresFullScreen`、Android `sensorLandscape`、Dart `setPreferredOrientations` |
-| 語系 | UI 先做 `en` + `zh_TW`;commit 必填 `zh-Hant` / `en-US`,另允許 `zh-Hans` / `ja-JP`(對齊桌面四語) |
+| 語系 | 桌面五語(zh_TW、zh_CN、en、ja、ko),字串由 `tool/gen/l10n_from_desktop.sh` 匯入;commit 必填 `zh-Hant` / `en-US` |
+| 操作邏輯 | 以桌面 `docs/DESIGN.md` 與釘住版本的程式碼為準,逐條對應;只改輸入方式(觸控)與版面(小螢幕) |
 | 版本號 | DPIP 制度(`label` 26.1 / 26w50a、`train`、`code`),`SCHEME=1`(新 app 從未上架,不可抄 DPIP 的 4) |
 | 狀態 / 路由 / model | provider + ChangeNotifier、go_router、freezed(同 DPIP) |
 | 授權 | AGPL-3.0-only(連結 QuakeNeko 的 AGPL crates) |
@@ -88,26 +91,30 @@ rust/  (crate qnp_bridge)
 沒做、往後排:背景探索測站與測站搜尋 UI;第二個資料來源(`exptech-studio`);
 coverage 短空隙合併與 loading 斜線動畫。
 
-### Phase 3 — 視圖
+### Phase 3 — 對齊桌面(2026-12-26 開始)
 
-- Helicorder、頻譜圖(7 種配色、dB 範圍)、頻譜、質點軌跡
-- 橫向雙欄版面(左:頻道 / 地圖,右:波形)
+QuakeNeko 在 Phase 2 之後改了 184 個 commit:egui 版刪除、介面改成「監看牆 + 審閱台」、設定與訂閱改由引擎的
+資料庫持有。Phase 3 先升到 `1848646`,再照桌面的操作邏輯移植;原本排在 Phase 4–6 的功能併進來。
 
-### Phase 4 — 事件與地圖
+| 步驟 | 內容 |
+|---|---|
+| 3.0 地基 | 引擎升版與 hub 橋接;通知與檢視的 Dart 型別、session、設定鏡像;五語字串匯入;色彩、密度、共用元件、三種版面、`WorkspaceController` |
+| 3.1 波形窗 | 工具列、手勢、W / S / G / O 四種檢視、濾波、列標籤與通道狀態、挑選與理論到時、讀取進度、連續記錄圖 |
+| 3.2 監看牆 | 測站樹與健康、地圖、事件欄(自動 / 目錄 / 已存)、摘要卡、警報橫幅、自動監測控制 |
+| 3.3 審閱台 | 歷史查詢、檔案匯入、挑選編輯、自動挑選、定位、規模、機制解、儲存與匯出、從監看牆交接 |
+| 3.4 設定與分析 | 設定各頁、資料來源、儀器響應、備份、進階地動與震度分析、分享圖、記錄 |
 
-- 地圖、目錄地震、載入事件
-- 手動挑 P / S、定位(1-D)、規模、存檔 / 匯出、分享圖
+驗收:每個功能對照 `docs/DESIGN.md` 的對應段落;`tool/check.sh` 全綠;模擬器上用真實資料走過
+監看 → 審閱 → 挑選 → 定位 → 儲存。
 
-### Phase 5 — 歷史與檔案模式
+不移植:系統匣、自動更新、GPU 切換、快捷鍵編輯、多視窗位置記憶(手機沒有對應的東西)。
 
-- FDSN 歷史撈取、miniSEED 匯入(檔案選擇器、從其他 App 分享進來)
+### Phase 4 — 背景與發布
 
-### Phase 6 — 自動監測與發布
-
-- STA/LTA 自動挑波;PhaseNet、3-D 速度表、GFS1 改為首次使用時下載
-- 背景策略:Android 前景服務、iOS 背景限制
+- 背景策略:Android 前景服務、iOS 背景限制;背景時的警報通知
+- 體積:PhaseNet、3-D 速度表、GFS1 改為首次使用時下載
 - `release.yml`:snapshot → Play internal track / TestFlight
-- 第一次上架前:Rust 升到 1.101(2026-12-24,Cargo `trim-paths` 在這版穩定),`rust/Cargo.toml` 加
+- 第一次上架前:Rust 升到 1.101(Cargo `trim-paths` 在這版穩定),`rust/Cargo.toml` 加
   `[profile.release] trim-paths`,release 二進位裡才不會留下本機絕對路徑(1.100.1 的 panic 路徑含 `/Users/...`)
 
 > 1.1b 實測(rev `7e9d882`,三個大檔仍嵌入):arm64 `libqnp_bridge.so` 34.5 MB、universal release APK 154.6 MB、
@@ -115,8 +122,7 @@ coverage 短空隙合併與 loading 斜線動畫。
 
 ## 需要改 QuakeNeko(上游)的地方
 
-- Cargo feature 讓 PhaseNet ONNX、`tw_ps_h14.bin`、`basemap.bin` 不用 `include_bytes!` 嵌入(Phase 6;若 Phase 1
-  發現 App 體積或編譯時間無法接受就提前)
+- Cargo feature 讓 PhaseNet ONNX 與走時表不用 `include_bytes!` 嵌入(Phase 4)
 - `qn-engine/src/assets.rs` 寫死的路徑(`CARGO_MANIFEST_DIR`、桌面字型、`temp_dir()`)在手機上要靠
   `EngineConfig.data_dir`;iOS 暫存目錄會被清掉
-- `notice_json` 與指令派送目前在 `apps/desktop/src-tauri`;兩邊重複太多時抽成共用 crate
+- `notice_json`、hub 與指令派送在 `apps/desktop/src-tauri`,Pocket 移植了一份;抽成共用 crate 就不必每次升版比對
