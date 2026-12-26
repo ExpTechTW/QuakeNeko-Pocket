@@ -7,6 +7,7 @@ import 'package:quakeneko_pocket/core/engine/engine_notice.dart';
 import 'package:quakeneko_pocket/core/engine/model/analysis.dart';
 import 'package:quakeneko_pocket/features/analysis/presentation/analysis_charts.dart';
 import 'package:quakeneko_pocket/features/analysis/presentation/analysis_page.dart';
+import 'package:quakeneko_pocket/features/analysis/presentation/share_image_dialog.dart';
 import 'package:quakeneko_pocket/l10n/app_language.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
@@ -188,7 +189,7 @@ void main() {
   testWidgets('runs again over the whole buffer and in GDMS mode', (
     tester,
   ) async {
-    final (window, _, l10n) = await open(tester, size: const Size(1194, 834));
+    final (window, _, l10n) = await open(tester, size: const Size(1600, 834));
     await tester.tap(find.text(l10n.analysisWindowFull));
     await tester.pump();
     expect((asked(window)!['t0'], asked(window)!['t1']), (null, null));
@@ -319,6 +320,48 @@ void main() {
       find.textContaining(l10n.responsesTemporaryCounts(epochs: 2)),
       findsOneWidget,
     );
+  });
+
+  testWidgets('shares the report that is shown, and nothing else', (
+    tester,
+  ) async {
+    final answers = <Completer<Object?>>[];
+    final (_, _, l10n) = await open(
+      tester,
+      size: const Size(1194, 834),
+      answer: (Map<String, Object?> _) =>
+          (answers..add(Completer())).last.future,
+    );
+    QnButton share() =>
+        tester.widget(find.widgetWithText(QnButton, l10n.analysisShareBtn));
+    expect(share().onPressed, isNull);
+    expect(share().reason, l10n.analysisComputing);
+
+    answers.last.complete(reportJson(uncalibratedReport));
+    await tester.pump();
+    await tester.pump();
+    expect(share().onPressed, isNull);
+    expect(share().reason, l10n.analysisOutOfRangeTitle);
+
+    await tester.tap(find.text(l10n.analysisWindowFull));
+    answers.last.complete(reportJson(fixtureReport()));
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.text(l10n.analysisShareBtn));
+    await tester.pump();
+    expect(find.byType(ShareAnalysisDialog), findsOneWidget);
+    expect(find.text(l10n.analysisShareTitle), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.byType(ShareAnalysisDialog), findsNothing);
+
+    // The older report is not on the page beside an error.
+    await tester.tap(find.text(l10n.analysisWindowViewport));
+    answers.last.completeError(const EngineCommandException('no waveform'));
+    await tester.pump();
+    await tester.pump();
+    expect(share().onPressed, isNull);
+    expect(share().reason, 'no waveform');
   });
 
   testWidgets('hands picked response files on, and refuses others', (

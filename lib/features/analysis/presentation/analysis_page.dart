@@ -16,7 +16,9 @@ import 'package:quakeneko_pocket/features/analysis/domain/analysis_view.dart';
 import 'package:quakeneko_pocket/features/analysis/presentation/analysis_controller.dart';
 import 'package:quakeneko_pocket/features/analysis/presentation/analysis_missing_response.dart';
 import 'package:quakeneko_pocket/features/analysis/presentation/analysis_report_body.dart';
+import 'package:quakeneko_pocket/features/analysis/presentation/share_image_dialog.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
+import 'package:quakeneko_pocket/shared/files/share_png.dart';
 import 'package:quakeneko_pocket/shared/shell/fitting_row.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
@@ -46,6 +48,7 @@ class AnalysisPage extends StatefulWidget {
     this.t0,
     this.t1,
     this.pickFiles = _pickFiles,
+    this.share = sharePng,
     super.key,
   });
 
@@ -70,6 +73,9 @@ class AnalysisPage extends StatefulWidget {
   /// The system's file picker.
   final PickFiles pickFiles;
 
+  /// The way of the share picture out of the app.
+  final SharePng share;
+
   @override
   State<AnalysisPage> createState() => _AnalysisPageState();
 }
@@ -90,6 +96,9 @@ class _AnalysisPageState extends State<AnalysisPage> {
   /// for another panel.
   AnalysisView? _view;
   Object? _viewOf;
+
+  /// Whether the share dialog is open.
+  bool _sharing = false;
 
   /// Said for a moment, over the page.
   String? _message;
@@ -171,48 +180,69 @@ class _AnalysisPageState extends State<AnalysisPage> {
       builder: (context, _) {
         final offset = _config.general.value.timezone.offsetSeconds.toDouble();
         final view = _viewFor(l10n, offset);
-        return Material(
-          color: colors.background,
-          textStyle: context.qnText.ui,
-          child: Stack(
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _toolbar(context, l10n, view),
-                  Expanded(child: _content(context, l10n, view, offset)),
-                ],
-              ),
-              if (_message case final message?)
-                Positioned(
-                  left: 12,
-                  right: 12,
-                  bottom: 12 + MediaQuery.paddingOf(context).bottom,
-                  child: Center(
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.panel,
-                          borderRadius: QnRadius.all,
-                          border: Border.all(
-                            color: colors.warn.withValues(alpha: 0.5),
+        return QnModalHost(
+          modal: _sharing && view != null
+              ? ShareAnalysisDialog(
+                  view: view,
+                  onClose: _closeShare,
+                  share: widget.share,
+                )
+              : null,
+          onClose: _closeShare,
+          child: Material(
+            color: colors.background,
+            textStyle: context.qnText.ui,
+            child: Stack(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _toolbar(context, l10n, view),
+                    Expanded(child: _content(context, l10n, view, offset)),
+                  ],
+                ),
+                if (_message case final message?)
+                  Positioned(
+                    left: 12,
+                    right: 12,
+                    bottom: 12 + MediaQuery.paddingOf(context).bottom,
+                    child: Center(
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
                           ),
+                          decoration: BoxDecoration(
+                            color: colors.panel,
+                            borderRadius: QnRadius.all,
+                            border: Border.all(
+                              color: colors.warn.withValues(alpha: 0.5),
+                            ),
+                          ),
+                          child: Text(message, style: context.qnText.sm),
                         ),
-                        child: Text(message, style: context.qnText.sm),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         );
       },
     );
+  }
+
+  void _closeShare() => setState(() => _sharing = false);
+
+  /// Why there is nothing to share.
+  String _shareReason(AppLocalizations l10n) {
+    final report = _analysis.report;
+    return _analysis.error ??
+        (_analysis.loading || report == null
+            ? l10n.analysisComputing
+            : missingResponseTitle(report, l10n));
   }
 
   Widget _toolbar(
@@ -234,6 +264,11 @@ class _AnalysisPageState extends State<AnalysisPage> {
           analysis: _analysis,
           onBack: widget.onBack,
           onOpenResponses: widget.onOpenResponses,
+          onShare: _analysis.loading || _analysis.error != null || view == null
+              ? null
+              : () => setState(() => _sharing = true),
+          shareReason: _shareReason(l10n),
+          hasReport: view != null,
         ),
       ),
     ),
@@ -334,12 +369,21 @@ class _AnalysisToolbar extends StatelessWidget {
     required this.analysis,
     required this.onBack,
     required this.onOpenResponses,
+    required this.onShare,
+    required this.shareReason,
+    required this.hasReport,
   });
 
   final String title;
   final AnalysisController analysis;
   final VoidCallback onBack;
   final VoidCallback onOpenResponses;
+  final VoidCallback? onShare;
+  final String shareReason;
+
+  /// Whether sharing is what this page is for now. Without a report, the
+  /// responses are.
+  final bool hasReport;
 
   @override
   Widget build(BuildContext context) {
@@ -358,9 +402,29 @@ class _AnalysisToolbar extends StatelessWidget {
         ),
     ];
 
+    final variant = hasReport
+        ? QnButtonVariant.primary
+        : QnButtonVariant.outline;
     return FittingRow<_Group>(
       reserveMore: false,
       priority: _Group.values,
+      primary: FittingPrimary(
+        after: _Group.responses,
+        whole: QnButton(
+          label: l10n.analysisShareBtn,
+          icon: Icons.ios_share,
+          variant: variant,
+          reason: shareReason,
+          onPressed: onShare,
+        ),
+        icon: QnButton.icon(
+          icon: Icons.ios_share,
+          tooltip: l10n.analysisShareBtn,
+          variant: variant,
+          reason: shareReason,
+          onPressed: onShare,
+        ),
+      ),
       leading: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

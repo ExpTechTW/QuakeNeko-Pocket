@@ -24,6 +24,33 @@ final class RecordingPen extends ChartPen {
   /// given.
   List<int> get used => (canvas as RecordingCanvas).used;
 
+  /// How wide each text could have been at most.
+  final Map<String, double> rooms = {};
+
+  @override
+  double text(
+    String text,
+    Offset at,
+    TextStyle style, {
+    required Color color,
+    TextAlign align = TextAlign.left,
+    VAlign v = VAlign.top,
+    double maxWidth = double.infinity,
+    double? plate,
+  }) {
+    rooms[text] = maxWidth;
+    return super.text(
+      text,
+      at,
+      style,
+      color: color,
+      align: align,
+      v: v,
+      maxWidth: maxWidth,
+      plate: plate,
+    );
+  }
+
   List<String> get texts => [for (final line in drawn) line.text];
 
   @override
@@ -34,6 +61,14 @@ final class RecordingPen extends ChartPen {
     rect: offset & painter.size,
   ));
 }
+
+/// About how wide [text] is in a real font, as the desktop's tests take it: a
+/// CJK character is one em, any other a little more than a monospaced one. The
+/// test font is one em for all.
+double likelyWidth(String text, double size) => text.runes.fold(
+  0,
+  (width, rune) => width + (rune >= 0x2E80 ? size : size * 0.62),
+);
 
 final class RecordingCanvas implements Canvas {
   final List<int> used = [];
