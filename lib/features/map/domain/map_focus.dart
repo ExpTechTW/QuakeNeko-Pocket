@@ -8,7 +8,7 @@ import 'package:quakeneko_pocket/core/engine/model/monitor.dart';
 import 'package:quakeneko_pocket/features/map/domain/map_marks.dart';
 
 /// A circle to show.
-typedef MapFocus = ({LatLon at, double radiusKm});
+typedef EventFocus = ({LatLon at, double radiusKm});
 
 /// The least that a fit shows around an event, km, so that it never ends on
 /// one point.
@@ -16,7 +16,7 @@ const double focusMinKm = 25;
 
 /// The open event: its origin with the error circle, else the catalogue's
 /// place, else null.
-MapFocus? eventFocus(EventView? event) {
+EventFocus? eventFocus(EventView? event) {
   final origin = originPlace(event);
   if (origin != null) {
     final erh = originErhKm(event) ?? 0;
@@ -28,7 +28,7 @@ MapFocus? eventFocus(EventView? event) {
 
 /// The newest automatic event that was not withdrawn, else any that has a
 /// place, else null. [items] are newest first.
-MapFocus? latestAutoFocus(Iterable<AutoEventItem> items) {
+EventFocus? latestAutoFocus(Iterable<AutoEventItem> items) {
   final placed = [
     for (final item in items)
       if (placeOf(item.origin.lat, item.origin.lon) != null) item,
@@ -47,7 +47,7 @@ MapFocus? latestAutoFocus(Iterable<AutoEventItem> items) {
 }
 
 /// The points to fit for [focus].
-List<LatLon> focusPoints(MapFocus focus) =>
+List<LatLon> focusPoints(EventFocus focus) =>
     circleRing(focus.at, focus.radiusKm, steps: 16);
 
 /// What the automatic fit has seen of an event.
