@@ -222,3 +222,77 @@ class SettingValue extends StatelessWidget {
     child: SelectableText(text, style: context.qnText.monoSmMuted),
   );
 }
+
+/// A small switch for a row of them: a box and its name in one frame.
+class SettingToggle extends StatelessWidget {
+  /// A switch called [label].
+  const SettingToggle({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.tooltip,
+    super.key,
+  });
+
+  /// Its name.
+  final String label;
+
+  /// Whether it is on.
+  final bool value;
+
+  /// Called with the new value.
+  final ValueChanged<bool> onChanged;
+
+  /// What it does, on a long press.
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.qnColors;
+    return MergeSemantics(
+      child: Semantics(
+        checked: value,
+        child: QnPressable(
+          tooltip: tooltip,
+          onPressed: () => onChanged(!value),
+          builder: (context, state) => Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+            decoration: BoxDecoration(
+              color: value ? colors.accent.withValues(alpha: 0.12) : null,
+              borderRadius: QnRadius.all,
+              border: Border.all(
+                color: value
+                    ? colors.accent.withValues(alpha: 0.5)
+                    : colors.border,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 4,
+              children: [
+                Icon(
+                  value ? Icons.check_box : Icons.check_box_outline_blank,
+                  size: context.qnDensity.icon,
+                  color: value ? colors.accent : colors.mutedForeground,
+                ),
+                Flexible(
+                  child: Text(
+                    label,
+                    style: context.qnText.micro.copyWith(
+                      color: value ? colors.foreground : colors.mutedForeground,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The way back out of something a section opened over itself, such as an
+/// editor; null when it has nothing open. The page's back button takes it
+/// before it leaves the section.
+typedef SectionBack = ValueNotifier<VoidCallback?>;

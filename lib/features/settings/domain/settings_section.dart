@@ -6,9 +6,18 @@ enum SettingsSection {
   /// Theme, language and where files are kept.
   general,
 
+  /// Where waveforms come from.
+  sources(wide: true),
+
   /// Density, startup span and the spectrogram.
   display,
 
   /// Time zone and NTP server.
-  time,
+  time;
+
+  const SettingsSection({this.wide = false});
+
+  /// Lists and tables take the pane's full width. A form stops at a readable
+  /// one instead of stretching its fields across a tablet.
+  final bool wide;
 }

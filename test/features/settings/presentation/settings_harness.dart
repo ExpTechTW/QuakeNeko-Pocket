@@ -56,6 +56,11 @@ void testSectionFits(
       testWidgets('${section.name} fits $name in ${language.tag}', (
         tester,
       ) async {
+        // English is the longest text, and the user may have made it larger.
+        if (language == AppLanguage.en) {
+          tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        }
         final l10n = await pumpSettings(
           tester,
           prepare?.call() ?? FakeWindow(),
@@ -70,8 +75,31 @@ void testSectionFits(
           await tester.drag(body, const Offset(0, -200), warnIfMissed: false);
           await tester.pump();
         }
-        expect(tester.takeException(), isNull);
+        final error = tester.takeException();
+        expect(
+          error,
+          isNull,
+          // Which row of the page, not only by how much.
+          reason: error is FlutterError ? error.toStringDeep() : null,
+        );
       });
     }
   }
+}
+
+/// The commands of [type] the page sent as `config_command`.
+List<Map<String, Object?>> configCommands(FakeWindow window, String type) => [
+  for (final (name, args) in window.engine.calls)
+    if (name == 'config_command')
+      if (args['cmd'] case final Map<String, Object?> cmd
+          when cmd['type'] == type)
+        cmd,
+];
+
+/// Scrolls to the one [finder] finds and taps it.
+Future<void> tapOn(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
 }

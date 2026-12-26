@@ -7,7 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/features/settings/domain/settings_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/display_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/general_section.dart';
+import 'package:quakeneko_pocket/features/settings/presentation/sections/sources_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/time_section.dart';
+import 'package:quakeneko_pocket/features/settings/presentation/widgets/setting_parts.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
@@ -38,6 +40,7 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   late SettingsSection? _section = widget.initialSection;
+  final SectionBack _inner = SectionBack(null);
 
   @override
   void didUpdateWidget(SettingsPage oldWidget) {
@@ -48,12 +51,46 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   @override
+  void dispose() {
+    _inner.dispose();
+    super.dispose();
+  }
+
+  void _show(SettingsSection? section) {
+    if (section == _section) return;
+    // What the old section had open goes with it.
+    _inner.value = null;
+    setState(() => _section = section);
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: context.qnColors.panel,
     body: SafeArea(
       child: LayoutBuilder(
-        builder: (context, constraints) =>
-            constraints.maxWidth >= _besideWidth ? _beside() : _paged(),
+        builder: (context, constraints) {
+          final beside = constraints.maxWidth >= _besideWidth;
+          return ListenableBuilder(
+            listenable: _inner,
+            builder: (context, child) {
+              final close = _inner.value;
+              // Opened for one section, going back returns to what opened it.
+              final atStart =
+                  beside ||
+                  _section == null ||
+                  _section == widget.initialSection;
+              return PopScope(
+                canPop: close == null && atStart,
+                onPopInvokedWithResult: (popped, _) {
+                  if (popped) return;
+                  close == null ? _show(null) : close();
+                },
+                child: child!,
+              );
+            },
+            child: beside ? _beside() : _paged(),
+          );
+        },
       ),
     ),
   );
@@ -78,7 +115,7 @@ class _SettingsPageState extends State<SettingsPage> {
               child: QnTabs<SettingsSection>(
                 look: QnTabLook.nav,
                 value: section,
-                onSelected: (section) => setState(() => _section = section),
+                onSelected: _show,
                 tabs: [
                   for (final section in SettingsSection.values)
                     QnTab(
@@ -99,36 +136,29 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _paged() {
     final l10n = AppLocalizations.of(context);
     final section = _section;
-    return PopScope(
-      // Opened for one section, going back returns to what opened it.
-      canPop: section == null || section == widget.initialSection,
-      onPopInvokedWithResult: (popped, _) {
-        if (!popped) setState(() => _section = null);
-      },
-      child: QnPanelFrame(
-        bar: _Bar(title: section?.title(l10n) ?? l10n.actionSettings),
-        body: section == null
-            ? ListView(
-                children: [
-                  for (final section in SettingsSection.values)
-                    QnListRow(
-                      title: section.title(l10n),
-                      leading: Icon(
-                        section.icon,
-                        size: context.qnDensity.icon,
-                        color: context.qnColors.mutedForeground,
-                      ),
-                      trailing: Icon(
-                        Icons.chevron_right,
-                        size: context.qnDensity.icon,
-                        color: context.qnColors.mutedForeground,
-                      ),
-                      onTap: () => setState(() => _section = section),
+    return QnPanelFrame(
+      bar: _Bar(title: section?.title(l10n) ?? l10n.actionSettings),
+      body: section == null
+          ? ListView(
+              children: [
+                for (final section in SettingsSection.values)
+                  QnListRow(
+                    title: section.title(l10n),
+                    leading: Icon(
+                      section.icon,
+                      size: context.qnDensity.icon,
+                      color: context.qnColors.mutedForeground,
                     ),
-                ],
-              )
-            : _body(section),
-      ),
+                    trailing: Icon(
+                      Icons.chevron_right,
+                      size: context.qnDensity.icon,
+                      color: context.qnColors.mutedForeground,
+                    ),
+                    onTap: () => _show(section),
+                  ),
+              ],
+            )
+          : _body(section),
     );
   }
 
@@ -139,11 +169,14 @@ class _SettingsPageState extends State<SettingsPage> {
     child: Align(
       alignment: AlignmentDirectional.topStart,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: _formWidth),
+        constraints: BoxConstraints(
+          maxWidth: section.wide ? double.infinity : _formWidth,
+        ),
         child: switch (section) {
           SettingsSection.general => GeneralSection(
             onOpenLog: widget.onOpenLog,
           ),
+          SettingsSection.sources => SourcesSection(back: _inner),
           SettingsSection.display => const DisplaySection(),
           SettingsSection.time => const TimeSection(),
         },
@@ -184,12 +217,14 @@ class _Bar extends StatelessWidget {
 extension on SettingsSection {
   String title(AppLocalizations l10n) => switch (this) {
     SettingsSection.general => l10n.settingsCatGeneral,
+    SettingsSection.sources => l10n.settingsCatSources,
     SettingsSection.display => l10n.settingsCatDisplay,
     SettingsSection.time => l10n.settingsCatTime,
   };
 
   IconData get icon => switch (this) {
     SettingsSection.general => Icons.tune,
+    SettingsSection.sources => Icons.dns_outlined,
     SettingsSection.display => Icons.palette_outlined,
     SettingsSection.time => Icons.schedule,
   };
