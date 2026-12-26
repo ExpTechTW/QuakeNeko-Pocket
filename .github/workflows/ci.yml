@@ -163,6 +163,11 @@ jobs:
       - name: Install dependencies
         run: bash tool/dev/deps.sh
 
+      # A plugin without a Swift package brings CocoaPods back into ios/ and
+      # fails nothing. Needs the list of plugins the step above writes.
+      - name: Swift package gate
+        run: bash tool/check/swift_packages.sh
+
       # SQLite's prebuilt libraries. package:sqlite3's build hook downloads
       # them itself, once, with no retry, in the middle of whatever builds
       # first, and a bad download fails the build. The script puts them where
