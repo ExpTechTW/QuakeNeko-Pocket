@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:quakeneko_pocket/app/keys/key_rules.dart';
 import 'package:quakeneko_pocket/core/engine/model/commands.dart';
+import 'package:quakeneko_pocket/core/keys/key_bindings.dart';
+import 'package:quakeneko_pocket/core/keys/key_stroke.dart';
 import 'package:quakeneko_pocket/core/window/window_scope.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
 
@@ -28,6 +30,7 @@ class WindowKeys extends StatefulWidget {
     this.onEscape,
     this.onGoTo,
     this.onSettings,
+    this.onShortcuts,
     super.key,
   });
 
@@ -48,6 +51,9 @@ class WindowKeys extends StatefulWidget {
 
   /// Opens the settings.
   final VoidCallback? onSettings;
+
+  /// Opens the settings at the shortcuts.
+  final VoidCallback? onShortcuts;
 
   @override
   State<WindowKeys> createState() => _WindowKeysState();
@@ -77,9 +83,10 @@ class _WindowKeysState extends State<WindowKeys> {
       return true;
     }
     if (widget.scope.workspace.state.modal != null) return false;
-    final global = windowKeyOf(stroke);
+    final overrides = KeyOverrides.of(widget.scope.config.view.keybindings);
+    final global = windowKeyOf(stroke, overrides);
     if (global != null) return _onGlobal(global);
-    final wave = waveKeyOf(stroke);
+    final wave = waveKeyOf(stroke, overrides);
     return wave != null && (widget.onWaveKey?.call(wave) ?? false);
   }
 
@@ -103,6 +110,9 @@ class _WindowKeysState extends State<WindowKeys> {
       case WindowKey.settings:
         widget.onSettings?.call();
         return widget.onSettings != null;
+      case WindowKey.shortcuts:
+        widget.onShortcuts?.call();
+        return widget.onShortcuts != null;
       case WindowKey.escape:
         _escape();
         return true;

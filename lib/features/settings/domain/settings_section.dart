@@ -24,6 +24,9 @@ enum SettingsSection {
   /// Time zone and NTP server.
   time,
 
+  /// The keys of a hardware keyboard.
+  shortcuts(wide: true),
+
   /// Export and import.
   backup(wide: true),
 

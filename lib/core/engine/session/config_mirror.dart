@@ -339,6 +339,25 @@ final class ConfigMirror extends ChangeNotifier {
     changedFields(view.stations.toJson(), change(view.stations).toJson()),
   );
 
+  /// Changes the shortcuts, by binding id. The store keeps the whole map each
+  /// time, so one that is left out is back to its own keys.
+  Future<void> updateKeybindings(
+    Map<String, KeyCombo> Function(Map<String, KeyCombo> current) change,
+  ) {
+    final next = change(view.keybindings);
+    return _send(
+      SectionName.keybindings,
+      mapEquals(next, view.keybindings)
+          ? null
+          : {
+              'overrides': {
+                for (final MapEntry(key: id, value: combo) in next.entries)
+                  id: combo.toJson(),
+              },
+            },
+    );
+  }
+
   /// Changes one channel's overrides; an argument left out keeps what is set.
   Future<void> updateChannel(
     String nslc, {

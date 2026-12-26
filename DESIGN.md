@@ -204,7 +204,7 @@ What each desktop input is on a touch screen:
 | P or S at the pointer | arm P or S, then tap; the bubble shows the time until the finger lifts |
 | C D N, 0–4, `[ ]`, `{ }`, A U, X | the pick action bar, while a pick is selected |
 | a window per review desk | one page: *開啟審閱台* on the wall and the desk's role chip list the open ones |
-| ⌘Z ⇧⌘Z ⌘S ⌘N ⌘G | the top bar or its `⋯`; a hardware keyboard has the desktop's keys |
+| ⌘Z ⇧⌘Z ⌘S ⌘N ⌘G | the top bar or its `⋯`; a hardware keyboard has the desktop's keys, changed in Settings › Shortcuts |
 
 A double tap on the plot does nothing. Following now again is a button.
 

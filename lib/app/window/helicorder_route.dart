@@ -8,6 +8,8 @@ import 'package:provider/provider.dart';
 import 'package:quakeneko_pocket/app/keys/key_rules.dart';
 import 'package:quakeneko_pocket/app/keys/window_keys.dart';
 import 'package:quakeneko_pocket/app/window/app_windows.dart';
+import 'package:quakeneko_pocket/core/keys/key_bindings.dart';
+import 'package:quakeneko_pocket/core/keys/key_stroke.dart';
 import 'package:quakeneko_pocket/core/window/window_scope.dart';
 import 'package:quakeneko_pocket/features/helicorder/presentation/helicorder_page.dart';
 import 'package:quakeneko_pocket/features/review/presentation/review_handoff_prompts.dart';
@@ -46,7 +48,10 @@ class _HelicorderRouteState extends State<HelicorderRoute> {
       return false;
     }
     final stroke = KeyStroke.of(event, HardwareKeyboard.instance);
-    final key = stroke == null ? null : helicorderKeyOf(stroke);
+    final config = context.read<WindowScope>().config;
+    final key = stroke == null
+        ? null
+        : helicorderKeyOf(stroke, KeyOverrides.of(config.view.keybindings));
     final page = _page.currentState;
     if (key == null || page == null || isTyping()) return false;
     switch (key) {

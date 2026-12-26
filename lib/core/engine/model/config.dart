@@ -572,6 +572,13 @@ abstract class KeyCombo with _$KeyCombo {
   };
 }
 
+/// Whether [json] is a combination. The engine keeps a shortcut as it is given,
+/// and one with a modifier that says neither yes nor no is not read as another.
+bool _isCombo(Object? json) =>
+    json is Map &&
+    json['key'] is String &&
+    ['mod', 'shift', 'alt'].every((name) => json[name] is bool?);
+
 /// The monitor ranges the engine accepts, `(min, max)`.
 @wireModel
 abstract class MonitorLimits with _$MonitorLimits {
@@ -698,7 +705,7 @@ abstract class ConfigView with _$ConfigView {
       map: MapSettings.fromJson(wire['map']),
       keybindings: Map.unmodifiable({
         for (final entry in overrides.entries)
-          if (entry.value is Map) entry.key: KeyCombo.fromJson(entry.value),
+          if (_isCombo(entry.value)) entry.key: KeyCombo.fromJson(entry.value),
       }),
       discord: DiscordSettings.fromJson(wire['discord']),
       workspace: jsonMapOrNull(wire['workspace']),

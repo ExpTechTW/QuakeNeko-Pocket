@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quakeneko_pocket/app/keys/key_rules.dart';
+import 'package:quakeneko_pocket/core/engine/model/config.dart';
 import 'package:quakeneko_pocket/core/engine/model/pick.dart';
 import 'package:quakeneko_pocket/core/engine/model/viewport.dart';
+import 'package:quakeneko_pocket/core/keys/key_bindings.dart';
+import 'package:quakeneko_pocket/core/keys/key_stroke.dart';
 
 /// [key] as the desktop's `wave/keys.test.ts` writes it.
 WaveKey? wave(
@@ -92,6 +95,7 @@ void main() {
     expect(of('n'), WindowKey.newEvent);
     expect(of('g'), WindowKey.goTo);
     expect(of(','), WindowKey.settings);
+    expect(of('?', mod: false, shift: true), WindowKey.shortcuts);
     expect(of('s', mod: false), isNull);
     expect(of('s', shift: true), isNull);
     expect(of('Escape', mod: false), WindowKey.escape);
@@ -109,5 +113,26 @@ void main() {
     expect(helicorderKeyOf(const KeyStroke('ArrowRight')), HelicorderKey.later);
     expect(helicorderKeyOf(const KeyStroke('End')), HelicorderKey.now);
     expect(helicorderKeyOf(const KeyStroke('End', mod: true)), isNull);
+  });
+
+  test('a changed key takes the place of the ones it had', () {
+    final overrides = KeyOverrides.none
+        .withCombo(KeyBinding.goTo, const KeyCombo(key: 'j', mod: true))
+        .withCombo(KeyBinding.pickP, const KeyCombo(key: 'q'))
+        .withCombo(KeyBinding.helicorderNow, const KeyCombo(key: 'Home'));
+    expect(windowKeyOf(const KeyStroke('g', mod: true), overrides), isNull);
+    expect(
+      windowKeyOf(const KeyStroke('j', mod: true), overrides),
+      WindowKey.goTo,
+    );
+    expect(waveKeyOf(const KeyStroke('p'), overrides), isNull);
+    expect(waveKeyOf(const KeyStroke('q'), overrides), place(PickPhase.p));
+    // A letter the user chose is that letter, not the one with Shift.
+    expect(waveKeyOf(const KeyStroke('q', shift: true), overrides), isNull);
+    expect(helicorderKeyOf(const KeyStroke('End'), overrides), isNull);
+    expect(
+      helicorderKeyOf(const KeyStroke('Home'), overrides),
+      HelicorderKey.now,
+    );
   });
 }

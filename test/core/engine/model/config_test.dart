@@ -71,6 +71,9 @@ void main() {
       'keybindings': {
         'overrides': {
           'undo': {'key': 'z', 'mod': true},
+          // Not the letter without ⌘.
+          'save': {'key': 's', 'mod': 'yes'},
+          'goto': 'g',
         },
       },
     });
@@ -79,7 +82,7 @@ void main() {
     expect(view.revisionOf(SectionName.locate), 0);
     expect(view.readOnlySections, [SectionName.monitor]);
     expect(view.ntpServer, 'time.example');
-    expect(view.keybindings['undo'], const KeyCombo(key: 'z', mod: true));
+    expect(view.keybindings, {'undo': const KeyCombo(key: 'z', mod: true)});
   });
 
   test('a compare-and-set refusal is told from any other error', () {

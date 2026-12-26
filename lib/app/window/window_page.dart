@@ -75,6 +75,7 @@ class _WindowPageState extends State<WindowPage> {
     onEscape: _waves.escape,
     onGoTo: _gotoTime.open,
     onSettings: _nav.settings,
+    onShortcuts: () => _nav.settings(SettingsSection.shortcuts),
     child: ReviewHandoffPrompts(
       handoff: _windows.handoff,
       host: _windows.host,

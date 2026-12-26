@@ -15,7 +15,7 @@ lib/
 ├── app/                   # app shell: wiring, not features
 │   ├── app.dart           # root MaterialApp.router + providers
 │   ├── debug/             # the component gallery, debug builds only
-│   ├── keys/              # the desktop's keys, for a hardware keyboard
+│   ├── keys/              # what a hardware keyboard's keys do in a window
 │   ├── router/            # the only GoRouter (app_router.dart), WindowNav, WallFront
 │   ├── theme/             # colours, densities, text styles, ThemeData
 │   └── window/            # the wall and the desks: where the features meet
@@ -27,6 +27,7 @@ lib/
 │   │   ├── frame/         # the QNFR decoder
 │   │   ├── model/         # every value that crosses the wire
 │   │   └── session/       # one window's notices, folded; the settings mirror
+│   ├── keys/              # which key is which shortcut, under the desktop's ids
 │   ├── licenses/          # the Rust crates' licences, for the licence page
 │   ├── logging/           # the Log facade
 │   ├── realtime/          # AppTime + TimeSource

@@ -13,6 +13,7 @@ import 'package:quakeneko_pocket/features/settings/presentation/sections/display
 import 'package:quakeneko_pocket/features/settings/presentation/sections/general_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/monitor_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/responses_section.dart';
+import 'package:quakeneko_pocket/features/settings/presentation/sections/shortcuts_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/sources_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/time_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/widgets/setting_parts.dart';
@@ -204,6 +205,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           SettingsSection.discord => const DiscordSection(),
           SettingsSection.time => const TimeSection(),
+          SettingsSection.shortcuts => const ShortcutsSection(),
           SettingsSection.backup => BackupSection(back: _inner),
           SettingsSection.about => const AboutSection(),
         },
@@ -250,6 +252,7 @@ extension on SettingsSection {
     SettingsSection.monitor => l10n.settingsCatMonitor,
     SettingsSection.discord => l10n.settingsCatDiscord,
     SettingsSection.time => l10n.settingsCatTime,
+    SettingsSection.shortcuts => l10n.topShortcuts,
     SettingsSection.backup => l10n.settingsCatBackup,
     SettingsSection.about => l10n.settingsCatAbout,
   };
@@ -262,6 +265,7 @@ extension on SettingsSection {
     SettingsSection.monitor => Icons.monitor_heart_outlined,
     SettingsSection.discord => Icons.webhook,
     SettingsSection.time => Icons.schedule,
+    SettingsSection.shortcuts => Icons.keyboard_outlined,
     SettingsSection.backup => Icons.archive_outlined,
     SettingsSection.about => Icons.info_outline,
   };

@@ -1,61 +1,13 @@
 /// What a key on a hardware keyboard means, as on the desktop.
 ///
-/// Pure rules. `WindowKeys` listens to the keyboard and carries them out. The
-/// phone has no editor for them, so these are the desktop's defaults.
+/// Pure rules. `WindowKeys` listens to the keyboard and carries them out; which
+/// key is which shortcut, the user's changes among them, is `KeyBinding`'s.
 library;
 
-import 'package:flutter/services.dart';
 import 'package:quakeneko_pocket/core/engine/model/pick.dart';
+import 'package:quakeneko_pocket/core/keys/key_bindings.dart';
+import 'package:quakeneko_pocket/core/keys/key_stroke.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
-
-/// One key with its modifiers. [mod] is ⌘ or Ctrl.
-final class KeyStroke {
-  /// [key] is what the key types, or the name of one that types nothing.
-  const KeyStroke(
-    this.key, {
-    this.mod = false,
-    this.shift = false,
-    this.alt = false,
-  });
-
-  /// The stroke of [event] while [keyboard] holds its modifiers. Null for a
-  /// key the rules have no name for, a modifier on its own among them.
-  static KeyStroke? of(KeyEvent event, HardwareKeyboard keyboard) {
-    final mod = keyboard.isMetaPressed || keyboard.isControlPressed;
-    final alt = keyboard.isAltPressed;
-    final named = _named[event.logicalKey];
-    // With ⌘ or ⌥ held, what the key types is not the key that was pressed.
-    final typed = mod || alt ? event.logicalKey.keyLabel : event.character;
-    final key = named ?? (typed?.length == 1 ? typed!.toLowerCase() : null);
-    if (key == null) return null;
-    return KeyStroke(key, mod: mod, shift: keyboard.isShiftPressed, alt: alt);
-  }
-
-  static final Map<LogicalKeyboardKey, String> _named = {
-    LogicalKeyboardKey.escape: 'Escape',
-    LogicalKeyboardKey.arrowLeft: 'ArrowLeft',
-    LogicalKeyboardKey.arrowRight: 'ArrowRight',
-    LogicalKeyboardKey.arrowUp: 'ArrowUp',
-    LogicalKeyboardKey.arrowDown: 'ArrowDown',
-    LogicalKeyboardKey.backspace: 'Backspace',
-    LogicalKeyboardKey.delete: 'Delete',
-    LogicalKeyboardKey.end: 'End',
-  };
-
-  /// A letter in lower case, another character as typed, or a name.
-  final String key;
-
-  /// ⌘ or Ctrl is held.
-  final bool mod;
-
-  /// Shift is held.
-  final bool shift;
-
-  /// ⌥ or Alt is held.
-  final bool alt;
-
-  bool get _plain => !mod && !alt;
-}
 
 /// A key that means the same whatever pane is active.
 enum WindowKey {
@@ -77,23 +29,42 @@ enum WindowKey {
   /// Opens the settings.
   settings,
 
+  /// Opens the settings at the shortcuts.
+  shortcuts,
+
   /// Leaves the innermost thing that is going on.
   escape,
 }
 
-/// The global key [stroke] is, or null when a pane may have it.
-WindowKey? windowKeyOf(KeyStroke stroke) {
-  if (stroke.key == 'Escape') return WindowKey.escape;
-  if (!stroke.mod || stroke.alt) return null;
-  return switch ((stroke.key, stroke.shift)) {
-    ('z', false) => WindowKey.undo,
-    ('z', true) || ('y', false) => WindowKey.redo,
-    ('s', false) => WindowKey.save,
-    ('n', false) => WindowKey.newEvent,
-    ('g', false) => WindowKey.goTo,
-    (',', false) => WindowKey.settings,
-    _ => null,
-  };
+const Map<KeyBinding, WindowKey> _windowKeys = {
+  KeyBinding.undo: WindowKey.undo,
+  KeyBinding.redo: WindowKey.redo,
+  KeyBinding.save: WindowKey.save,
+  KeyBinding.newEvent: WindowKey.newEvent,
+  KeyBinding.goTo: WindowKey.goTo,
+  KeyBinding.settings: WindowKey.settings,
+  KeyBinding.shortcuts: WindowKey.shortcuts,
+};
+
+/// The global key [stroke] is under [overrides], or null when a pane may have
+/// it.
+WindowKey? windowKeyOf(
+  KeyStroke stroke, [
+  KeyOverrides overrides = KeyOverrides.none,
+]) => stroke.key == 'Escape'
+    ? WindowKey.escape
+    : _meaning(_windowKeys, stroke, overrides);
+
+/// What [stroke] means in [keys]: the first shortcut it matches.
+T? _meaning<T>(
+  Map<KeyBinding, T> keys,
+  KeyStroke stroke,
+  KeyOverrides overrides,
+) {
+  for (final MapEntry(key: binding, value: meaning) in keys.entries) {
+    if (binding.matches(stroke, overrides)) return meaning;
+  }
+  return null;
 }
 
 /// What a key means to the wave pane.
@@ -206,39 +177,41 @@ final class SelectKey extends WaveKey {
   final int step;
 }
 
-/// What [stroke] means to the wave pane, or null when it has no use for it.
-WaveKey? waveKeyOf(KeyStroke stroke) {
-  if (stroke.mod) {
-    return stroke.key == 'a' && !stroke.shift && !stroke.alt
-        ? const CommandKey(WaveKeyCommand.selectAll)
-        : null;
-  }
-  if (!stroke._plain) return null;
-  // A named key counts Shift; a letter does not, and any other character has
-  // it in what it types.
-  if (stroke.shift && stroke.key.length > 1) return null;
+const Map<KeyBinding, WaveKey> _waveKeys = {
+  KeyBinding.selectAll: CommandKey(WaveKeyCommand.selectAll),
+  KeyBinding.panLeft: PanKey(-0.2),
+  KeyBinding.panRight: PanKey(0.2),
+  KeyBinding.zoomIn: ZoomKey(0.5),
+  KeyBinding.zoomOut: ZoomKey(2),
+  KeyBinding.back: CommandKey(WaveKeyCommand.back),
+  KeyBinding.live: CommandKey(WaveKeyCommand.live),
+  KeyBinding.selectUp: SelectKey(-1),
+  KeyBinding.selectDown: SelectKey(1),
+  KeyBinding.viewWave: ViewKey(RowKind.wave),
+  KeyBinding.viewSpectra: ViewKey(RowKind.spectra),
+  KeyBinding.viewSpectrogram: ViewKey(RowKind.spectrogram),
+  KeyBinding.viewParticle: ViewKey(RowKind.particleMotion),
+  KeyBinding.filter: CommandKey(WaveKeyCommand.filter),
+  KeyBinding.pickP: PlaceKey(PickPhase.p),
+  KeyBinding.pickS: PlaceKey(PickPhase.s),
+  KeyBinding.associate: CommandKey(WaveKeyCommand.associate),
+  KeyBinding.unassociate: CommandKey(WaveKeyCommand.unassociate),
+  KeyBinding.polarityUp: PolarityKey(Polarity.up),
+  KeyBinding.polarityDown: PolarityKey(Polarity.down),
+  KeyBinding.polarityUnknown: PolarityKey(Polarity.unknown),
+  KeyBinding.delete: CommandKey(WaveKeyCommand.delete),
+};
+
+/// What [stroke] means to the wave pane under [overrides], or null when it has
+/// no use for it.
+WaveKey? waveKeyOf(
+  KeyStroke stroke, [
+  KeyOverrides overrides = KeyOverrides.none,
+]) {
+  final bound = _meaning(_waveKeys, stroke, overrides);
+  if (bound != null || !stroke.plain) return bound;
+  // The keys nobody can change, on the desktop either.
   return switch (stroke.key) {
-    'ArrowLeft' => const PanKey(-0.2),
-    'ArrowRight' => const PanKey(0.2),
-    '=' || '+' => const ZoomKey(0.5),
-    '-' || '_' => const ZoomKey(2),
-    'Backspace' => const CommandKey(WaveKeyCommand.back),
-    'End' => const CommandKey(WaveKeyCommand.live),
-    'ArrowUp' => const SelectKey(-1),
-    'ArrowDown' => const SelectKey(1),
-    'w' || ',' => const ViewKey(RowKind.wave),
-    '.' => const ViewKey(RowKind.spectra),
-    'g' || '/' => const ViewKey(RowKind.spectrogram),
-    'o' || ';' => const ViewKey(RowKind.particleMotion),
-    'f' => const CommandKey(WaveKeyCommand.filter),
-    'p' => const PlaceKey(PickPhase.p),
-    's' => const PlaceKey(PickPhase.s),
-    'a' => const CommandKey(WaveKeyCommand.associate),
-    'u' => const CommandKey(WaveKeyCommand.unassociate),
-    'c' => const PolarityKey(Polarity.up),
-    'd' => const PolarityKey(Polarity.down),
-    'n' => const PolarityKey(Polarity.unknown),
-    'x' || 'Delete' => const CommandKey(WaveKeyCommand.delete),
     '[' => const NudgeKey(-0.05),
     ']' => const NudgeKey(0.05),
     '{' => const NudgeKey(-0.2),
@@ -260,13 +233,15 @@ enum HelicorderKey {
   now,
 }
 
-/// What [stroke] means to the helicorder, or null when it has no use for it.
-HelicorderKey? helicorderKeyOf(KeyStroke stroke) {
-  if (!stroke._plain || stroke.shift) return null;
-  return switch (stroke.key) {
-    'ArrowLeft' => HelicorderKey.earlier,
-    'ArrowRight' => HelicorderKey.later,
-    'End' => HelicorderKey.now,
-    _ => null,
-  };
-}
+const Map<KeyBinding, HelicorderKey> _helicorderKeys = {
+  KeyBinding.helicorderEarlier: HelicorderKey.earlier,
+  KeyBinding.helicorderLater: HelicorderKey.later,
+  KeyBinding.helicorderNow: HelicorderKey.now,
+};
+
+/// What [stroke] means to the helicorder under [overrides], or null when it has
+/// no use for it.
+HelicorderKey? helicorderKeyOf(
+  KeyStroke stroke, [
+  KeyOverrides overrides = KeyOverrides.none,
+]) => _meaning(_helicorderKeys, stroke, overrides);

@@ -117,6 +117,43 @@ void main() {
     expect(workspace.state.selectedPick, isNull);
   });
 
+  testWidgets('a shortcut the user changed works in place of its own', (
+    tester,
+  ) async {
+    final window = FakeWindow(
+      mode: WindowMode.desk,
+      stored: {
+        'keybindings': {
+          'overrides': {
+            'global.undo': {'key': 'b', 'mod': true},
+          },
+        },
+      },
+    );
+    var opened = 0;
+    await pumpInWindow(
+      tester,
+      window,
+      WindowKeys(
+        scope: window.scope,
+        onShortcuts: () => opened++,
+        child: const SizedBox.expand(),
+      ),
+    );
+    const meta = LogicalKeyboardKey.metaLeft;
+    await press(tester, LogicalKeyboardKey.keyZ, holding: meta);
+    expect(events(window), isEmpty);
+    await press(tester, LogicalKeyboardKey.keyB, holding: meta);
+    expect(events(window), ['undo']);
+    await press(
+      tester,
+      LogicalKeyboardKey.slash,
+      holding: LogicalKeyboardKey.shiftLeft,
+      character: '?',
+    );
+    expect(opened, 1);
+  });
+
   testWidgets('a page above this one has the keys', (tester) async {
     final window = FakeWindow(mode: WindowMode.desk);
     late BuildContext inside;
