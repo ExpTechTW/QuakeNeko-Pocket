@@ -76,7 +76,7 @@ check_one() { # <subject> <body> <label>
   subject="$(printf '%s' "$subject" | sed -E 's/ \(#[0-9]+\)$//')"
 
   # 1. The summary line.
-  if ! printf '%s' "$subject" | grep -Eq "^($ALL_TYPES)(\([a-z0-9._-]+\))?: .+"; then
+  if ! grep -Eq "^($ALL_TYPES)(\([a-z0-9._-]+\))?: .+" <<<"$subject"; then
     note "summary must be '<type>(<scope>): <summary>' with type one of: ${ALL_TYPES//|/, }"
     bad=1
   fi
@@ -91,7 +91,7 @@ check_one() { # <subject> <body> <label>
   # ASCII rather than for CJK ranges: it is one portable expression instead of
   # a `grep -P` that BSD grep does not have (and would silently pass on a Mac),
   # and it catches kana, Hangul and emoji in the same breath.
-  if printf '%s' "$subject" | LC_ALL=C grep -q '[^ -~]'; then
+  if LC_ALL=C grep -q '[^ -~]' <<<"$subject"; then
     note "summary must be plain-ASCII English — 中文 belongs in the entry lines"
     bad=1
   fi
@@ -114,15 +114,14 @@ check_one() { # <subject> <body> <label>
   local judged
   judged="$(printf '%s\n' "$body" |
     grep -Evi '^Signed-off-by: dependabot\[bot\] <support@github\.com>$' || true)"
-  if printf '%s\n' "$judged" |
-    grep -Eqi '^(Co-authored-by|Signed-off-by):.*(claude|copilot|cursor|gpt|codex|gemini|\[bot\]|noreply@anthropic|openai)'; then
+  if grep -Eqi '^(Co-authored-by|Signed-off-by):.*(claude|copilot|cursor|gpt|codex|gemini|\[bot\]|noreply@anthropic|openai)' <<<"$judged"; then
     note "no tool in a Co-authored-by / Signed-off-by trailer"
     bad=1
   fi
   # `co-authored` is deliberately absent here: the rule above judges that
   # trailer by *who* it credits, and repeating it as a bare keyword would take
   # the decision back.
-  if printf '%s' "$body" | grep -Eqi 'generated with|🤖|claude\.com|openai\.com'; then
+  if grep -Eqi 'generated with|🤖|claude\.com|openai\.com' <<<"$body"; then
     note "no tool attribution in the message"
     bad=1
   fi
@@ -132,7 +131,7 @@ check_one() { # <subject> <body> <label>
   #    be edited after it is pushed.
   # Whole-line match: the marker is only a mistake when it is being *used* as
   # a separator. Quoting it inline while explaining why it went away is not.
-  if printf '%s\n' "$body" | grep -Fxq -- '=== 中文 ==='; then
+  if grep -Fxq -- '=== 中文 ===' <<<"$body"; then
     note "'=== 中文 ===' is gone — declare entries as 'New(zh-Hant): ...' lines"
     bad=1
   fi
@@ -144,7 +143,7 @@ check_one() { # <subject> <body> <label>
   # shorter published list. `en_US` for `en-US` is the one that will happen.
   while IFS= read -r cand; do
     [ -n "$cand" ] || continue
-    printf '%s' "$cand" | grep -Eq "$LINE_RE" || {
+    grep -Eq "$LINE_RE" <<<"$cand" || {
       note "malformed entry: $cand"
       note "  expected  Category(locale): text  e.g. New(en-US): the map …"
       bad=1
@@ -166,13 +165,13 @@ EOF
   done
 
   # A user-facing type must say what to publish; nothing else has to.
-  if printf '%s' "$subject" | grep -Eq "^($USER_FACING)(\(|:)"; then
+  if grep -Eq "^($USER_FACING)(\(|:)" <<<"$subject"; then
     if [ -z "$entries" ]; then
       note "a $USER_FACING commit needs at least one 'New|Optimization|Fix(<locale>): ...' line"
       bad=1
     else
       for loc in $REQUIRED_LOCALES; do
-        printf '%s\n' "$entries" | grep -Eq "^[A-Za-z]+\($loc\):" || {
+        grep -Eq "^[A-Za-z]+\($loc\):" <<<"$entries" || {
           note "missing $loc entries — every published entry needs one"
           bad=1
         }
