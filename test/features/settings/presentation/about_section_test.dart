@@ -97,12 +97,16 @@ void main() {
     final l10n = await show(tester);
     await tester.tap(find.text(l10n.settingsAboutPackages));
     await tester.pump();
-    // The asset is read and unpacked outside the test's clock.
-    await tester.runAsync(LicenseRegistry.licenses.drain<void>);
-    await tester.pumpAndSettle();
-    expect(
-      find.textContaining(RegExp(r'^aho-corasick .* \(Rust\)$')),
-      findsOne,
-    );
+    // The page unpacks the asset in an isolate, outside the test's clock, and
+    // spins until it has. Only the page can say when that is: a second read of
+    // the registry may end before the page's own.
+    final crate = find.textContaining(RegExp(r'^aho-corasick .* \(Rust\)$'));
+    for (var i = 0; i < 1000 && crate.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+    }
+    expect(crate, findsOne);
   });
 }
