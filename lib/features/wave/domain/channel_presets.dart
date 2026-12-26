@@ -26,16 +26,9 @@ enum PresetSummary {
 
 /// The combinations over [stations], beside the [rows] of now.
 final class ChannelPresets {
-  /// Reads both lists once.
-  ChannelPresets(this.stations, this.rows)
-    : all = allChannelsOf(stations),
-      _verticals = allVerticalsOf(stations),
-      shownStations = shownStationsOf(rows, stations),
-      withChannels = stations
-          .where((station) => channelsOf(station).isNotEmpty)
-          .length,
-      sensors = availableSensorsOf(stations),
-      bands = availableBandsOf(stations);
+  /// Each list is made when it is first asked for: a closed menu needs only
+  /// its [summary].
+  ChannelPresets(this.stations, this.rows);
 
   /// The stations the data have.
   final List<Station> stations;
@@ -44,21 +37,23 @@ final class ChannelPresets {
   final List<WaveRow> rows;
 
   /// Every channel.
-  final List<String> all;
+  late final List<String> all = allChannelsOf(stations);
 
-  final List<String> _verticals;
+  late final List<String> _verticals = allVerticalsOf(stations);
 
   /// The stations with a row.
-  final List<Station> shownStations;
+  late final List<Station> shownStations = shownStationsOf(rows, stations);
 
   /// How many stations have a channel at all.
-  final int withChannels;
+  late final int withChannels = stations
+      .where((station) => channelsOf(station).isNotEmpty)
+      .length;
 
   /// The kinds of sensor there are.
-  final List<ChannelSensor> sensors;
+  late final List<ChannelSensor> sensors = availableSensorsOf(stations);
 
   /// The bands there are.
-  final List<ChannelBand> bands;
+  late final List<ChannelBand> bands = availableBandsOf(stations);
 
   /// Whether there is nothing to choose from.
   bool get isEmpty => all.isEmpty && rows.isEmpty;
