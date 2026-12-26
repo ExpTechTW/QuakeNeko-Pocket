@@ -38,11 +38,12 @@ a gate or the analyzer will tell you.
   clock — a trace that stopped updating, drawn as if it were live, is the
   failure this rule exists for.
   → [ARCHITECTURE.md § Waveform](ARCHITECTURE.md#waveform)
-- **Landscape is the only supported orientation, and a portrait window must
-  still layout.** Android 16 ignores an app's orientation lock on a large
-  screen (smallest width ≥ 600 dp). Phones honour the lock; a tablet turned
-  upright must not overflow. `AppShell` stacks when it is taller than it is
-  wide. → [DESIGN.md § Landscape-first layout](DESIGN.md#landscape-first-layout)
+- **A phone is landscape only, and an upright tablet window must still
+  layout.** Android 16 ignores an app's orientation lock on a large screen
+  (smallest width ≥ 600 dp), and iPadOS 27 cuts a landscape-only page off
+  instead of turning it, so the iPad allows every orientation. `AppShell`
+  stacks when it is taller than it is wide.
+  → [DESIGN.md § Landscape-first layout](DESIGN.md#landscape-first-layout)
 - **mise is required, and every workflow has a script under `tool/`.** Never
   type the toolchain: not `flutter`, not `dart`, not `mise exec`. A shell's PATH
   is resolved once and `mise activate` caches it, so a toolchain bump leaves the

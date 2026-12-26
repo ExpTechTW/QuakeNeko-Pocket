@@ -11,7 +11,7 @@ except for input and layout ([DESIGN.md](DESIGN.md)).
 ```
 lib/
 ├── main.dart              # entry point → bootstrap()
-├── bootstrap.dart         # orientation, Log, AppTime, settings db, bridge, runApp
+├── bootstrap.dart         # Log, AppTime, settings db, bridge, runApp
 ├── app/                   # app shell: wiring, not features
 │   ├── app.dart           # root MaterialApp.router + providers
 │   ├── debug/             # the component gallery, debug builds only

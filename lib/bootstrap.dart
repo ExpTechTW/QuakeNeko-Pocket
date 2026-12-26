@@ -1,11 +1,10 @@
-/// Initializes logging, orientation, and settings, then launches the app.
+/// Initializes logging, settings and the engine, then launches the app.
 library;
 
 import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:quakeneko_pocket/app/app.dart';
@@ -108,12 +107,6 @@ Future<void> bootstrap() async {
   Log.installErrorHandlers();
   Log.info('QuakeNeko Pocket starting up');
   _refuseUnlessLaunchedByTool();
-  // Phones honour this. Android 16 and later may ignore it on large screens;
-  // `AppShell` stacks its panels when the window is taller than it is wide.
-  await SystemChrome.setPreferredOrientations(const [
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ]);
   // Offset zero and unsynced until a stats notice updates it. An engine that
   // never starts keeps this same source; nothing here pretends it synced.
   final time = EngineTimeSource();

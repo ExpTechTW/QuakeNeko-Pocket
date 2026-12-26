@@ -127,19 +127,18 @@ A Material widget that has no component here is themed to match in
 
 ## Landscape-first layout
 
-The app is landscape only.
+A phone is landscape only, and each platform is told once, in its own file:
 
-- iOS: `UIRequiresFullScreen`, and both `UISupportedInterfaceOrientations`
-  and the iPad variant list only landscape left and landscape right
-  (`ios/Runner/Info.plist`).
+- iPhone: `UISupportedInterfaceOrientations` in `ios/Runner/Info.plist`.
 - Android: the activity's `android:screenOrientation` is `sensorLandscape`
   (`android/app/src/main/AndroidManifest.xml`).
-- Dart: `bootstrap` calls `SystemChrome.setPreferredOrientations` with
-  `landscapeLeft` and `landscapeRight`.
 
-Android 16 ignores that lock on a large screen (smallest width ≥ 600 dp), and a
-split-screen window has the shape its user gives it. A window that is taller
-than it is wide must still layout.
+A tablet is made for landscape and cannot be held to it. Android 16 ignores the
+lock on a large screen (smallest width ≥ 600 dp). iPadOS 27 ignores
+`UIRequiresFullScreen` and shows a landscape-only page with its right side cut
+off while the iPad is upright, so the iPad's list has every orientation. Do not
+call `SystemChrome.setPreferredOrientations`: it would bring that back. A window
+that is taller than it is wide must layout, down to 320 px.
 
 `AppShell` places a top bar, a left panel, the waves, a right panel and a
 status bar. `ShellMode.of` picks the arrangement from the window's size, and

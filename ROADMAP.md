@@ -1,6 +1,6 @@
 # QuakeNeko Pocket 開發規劃
 
-QuakeNeko 桌面版的手機版:Flutter、**只支援橫向**、iPhone / iPad / Android 手機與平板。
+QuakeNeko 桌面版的手機版:Flutter、**手機只橫向、平板以橫向設計**、iPhone / iPad / Android 手機與平板。
 
 - **引擎**:直接重用 [QuakeNeko](https://github.com/ExpTechTW/QuakeNeko) 的 Rust crates(`qn-engine`),
   用 flutter_rust_bridge v2 橋接。Flutter 只負責顯示與互動,跟桌面版「前端只顯示,資料與訊號處理在
@@ -41,15 +41,15 @@ rust/  (crate qnp_bridge)
 | Flutter | 3.50.3(同 DPIP) |
 | Rust | 1.100.1(同 QuakeNeko `mise.toml`;QuakeNeko 要求 ≥ 1.95、edition 2024) |
 | 最低版本 | Android minSdk 26 / iOS 15.0 |
-| 方向 | 只橫向:iOS `UIRequiresFullScreen`、Android `sensorLandscape`、Dart `setPreferredOrientations` |
+| 方向 | 手機只橫向(iPhone `Info.plist`、Android `sensorLandscape`);平板以橫向設計,直放時改用上下排列的版面 |
 | 語系 | 桌面五語(zh_TW、zh_CN、en、ja、ko),字串由 `tool/gen/l10n_from_desktop.sh` 匯入;commit 必填 `zh-Hant` / `en-US` |
 | 操作邏輯 | 以桌面 `docs/DESIGN.md` 與釘住版本的程式碼為準,逐條對應;只改輸入方式(觸控)與版面(小螢幕) |
 | 版本號 | DPIP 制度(`label` 26.1 / 26w50a、`train`、`code`),`SCHEME=1`(新 app 從未上架,不可抄 DPIP 的 4) |
 | 狀態 / 路由 / model | provider + ChangeNotifier、go_router、freezed(同 DPIP) |
 | 授權 | AGPL-3.0-only(連結 QuakeNeko 的 AGPL crates) |
 
-> Android 16(targetSdk 36)起,大螢幕(最小寬度 ≥ 600dp)會忽略 App 的方向鎖定。平板被轉成直向時 UI 不能壞,
-> 至少要能正常顯示。
+> Android 16(targetSdk 36)起,大螢幕(最小寬度 ≥ 600dp)會忽略 App 的方向鎖定;iPadOS 27 也不再理會
+> `UIRequiresFullScreen`。平板被轉成直向時 UI 不能壞。
 
 ## 階段
 
