@@ -396,17 +396,68 @@ class AppLocalizationsJa extends AppLocalizations {
   String get axisPsdCounts => 'PSD (dB re 1 count²/Hz)';
 
   @override
-  String get backgroundJobNote => 'アプリを離れると、実行中の処理が一時停止することがあります';
+  String get backgroundBlocked =>
+      'QuakeNeko またはバックグラウンド監視の通知がオフのため、アプリを離れると監視は停止します。ここ、またはシステムの設定で許可してください。';
+
+  @override
+  String get backgroundChannel => 'バックグラウンド監視';
+
+  @override
+  String get backgroundDenied =>
+      'バックグラウンドの監視には通知の表示が必要ですが、システムで許可されなかったため、オフのままです。ここで通知を許可してください。以前に拒否した場合は、システムの設定で許可してください。';
+
+  @override
+  String get backgroundIosNote =>
+      'iOS ではアプリがバックグラウンドで監視を続けられません。アプリを離れるか画面をロックすると、自動監視は停止し、通知もしません。';
+
+  @override
+  String get backgroundKeep => 'バックグラウンドでも監視を続ける';
+
+  @override
+  String get backgroundKeepTip =>
+      'アプリを離れたり画面をロックしたりしても、データの受信と地震の検出を続けます。電池とモバイルデータの使用量が増え、監視中は通知が表示され続けます。通知から停止できます。';
 
   @override
   String get backgroundMonitorNote =>
       '自動監視はアプリを開いている間だけ動作します。バックグラウンドや画面ロック中は停止し、通知もしません。';
 
   @override
-  String get backgroundPaused => 'アプリがバックグラウンドにある間、リアルタイム監視は一時停止します';
+  String get backgroundMonitorNoteKept =>
+      '自動監視は、バックグラウンドでも画面ロック中でも続きます。最近使ったアプリの一覧からアプリを消すと終了します。';
 
   @override
-  String get backgroundResuming => '再接続中…10分以上離れていた場合、その間のリアルタイムデータは補完されません';
+  String get backgroundNoticeError => '自動監視でエラーが発生しました';
+
+  @override
+  String get backgroundNoticeErrorBody => 'アプリを開いてログを確認してください。';
+
+  @override
+  String get backgroundNoticeNoData => '観測点が足りず、地震の位置を決められません';
+
+  @override
+  String get backgroundNoticeOffline => '観測点に接続していません';
+
+  @override
+  String get backgroundNoticeOfflineBody => 'データの受信が再開するまで、地震は検出できません。';
+
+  @override
+  String get backgroundNoticeRunning => '自動監視は動作中です';
+
+  @override
+  String get backgroundRefused =>
+      'システムが QuakeNeko のバックグラウンド実行を許可しなかったため、アプリを離れると監視は停止します。';
+
+  @override
+  String get backgroundRestricted =>
+      'システムが QuakeNeko のバッテリー使用を制限しているため、アプリを離れると監視は停止します。システムの設定で、このアプリのバッテリー使用量を変更してください。';
+
+  @override
+  String backgroundStations({required Object live, required Object total}) {
+    return '$total 観測点のうち $live 点がリアルタイムデータを送信中';
+  }
+
+  @override
+  String get backgroundStop => '監視を停止';
 
   @override
   String backupApplied({required Object n}) {

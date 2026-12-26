@@ -397,18 +397,68 @@ class AppLocalizationsKo extends AppLocalizations {
   String get axisPsdCounts => 'PSD (dB re 1 count²/Hz)';
 
   @override
-  String get backgroundJobNote => '앱을 벗어나면 진행 중인 작업이 일시 중지될 수 있습니다';
+  String get backgroundBlocked =>
+      'QuakeNeko 또는 백그라운드 감시의 알림이 꺼져 있어 앱을 벗어나면 감시가 멈춥니다. 여기 또는 시스템 설정에서 허용하세요.';
+
+  @override
+  String get backgroundChannel => '백그라운드 감시';
+
+  @override
+  String get backgroundDenied =>
+      '백그라운드 감시는 알림을 표시해야 하는데 시스템에서 허용되지 않아 꺼진 상태입니다. 여기에서 알림을 허용하세요. 전에 거부했다면 시스템 설정에서 허용하세요.';
+
+  @override
+  String get backgroundIosNote =>
+      'iOS에서는 앱이 백그라운드에서 감시를 계속할 수 없습니다. 앱을 벗어나거나 화면을 잠그면 자동 감시가 멈추고 알림도 보내지 않습니다.';
+
+  @override
+  String get backgroundKeep => '백그라운드에서도 계속 감시';
+
+  @override
+  String get backgroundKeepTip =>
+      '앱을 벗어나거나 화면을 잠가도 데이터를 계속 받아 지진을 찾습니다. 배터리와 모바일 데이터를 더 쓰며, 감시하는 동안 알림이 계속 표시됩니다. 알림에서 멈출 수 있습니다.';
 
   @override
   String get backgroundMonitorNote =>
       '자동 감시는 앱이 열려 있을 때만 작동합니다. 백그라운드로 전환하거나 화면을 잠그면 멈추며 알림도 보내지 않습니다.';
 
   @override
-  String get backgroundPaused => '앱이 백그라운드에 있는 동안 실시간 감시가 일시 중지됩니다';
+  String get backgroundMonitorNoteKept =>
+      '자동 감시는 백그라운드에서도, 화면을 잠가도 계속됩니다. 최근 앱 목록에서 앱을 밀어 없애면 끝납니다.';
 
   @override
-  String get backgroundResuming =>
-      '다시 연결하는 중… 10분 넘게 벗어나 있었다면 그 사이의 실시간 데이터는 채워지지 않습니다';
+  String get backgroundNoticeError => '자동 감시에 오류가 발생함';
+
+  @override
+  String get backgroundNoticeErrorBody => '앱을 열어 로그를 확인하세요.';
+
+  @override
+  String get backgroundNoticeNoData => '관측소가 부족해 지진 위치를 구할 수 없음';
+
+  @override
+  String get backgroundNoticeOffline => '관측소에 연결되지 않음';
+
+  @override
+  String get backgroundNoticeOfflineBody => '데이터가 다시 들어올 때까지 지진을 감지할 수 없습니다.';
+
+  @override
+  String get backgroundNoticeRunning => '자동 감시 작동 중';
+
+  @override
+  String get backgroundRefused =>
+      '시스템이 QuakeNeko의 백그라운드 실행을 허용하지 않아 앱을 벗어나면 감시가 멈춥니다.';
+
+  @override
+  String get backgroundRestricted =>
+      '시스템이 QuakeNeko의 배터리 사용을 제한하고 있어 앱을 벗어나면 감시가 멈춥니다. 시스템 설정에서 이 앱의 배터리 항목을 바꾸세요.';
+
+  @override
+  String backgroundStations({required Object live, required Object total}) {
+    return '관측소 $total곳 중 $live곳이 실시간 데이터를 보내는 중';
+  }
+
+  @override
+  String get backgroundStop => '감시 중지';
 
   @override
   String backupApplied({required Object n}) {

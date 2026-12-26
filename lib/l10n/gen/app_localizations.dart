@@ -776,11 +776,41 @@ abstract class AppLocalizations {
   /// **'PSD (dB re 1 count²/Hz)'**
   String get axisPsdCounts;
 
-  /// background.job_note (Pocket only)
+  /// background.blocked (Pocket only)
   ///
   /// In en, this message translates to:
-  /// **'A running job may pause after you leave the app'**
-  String get backgroundJobNote;
+  /// **'Notifications are turned off for QuakeNeko or for background monitoring, so the monitor stops once you leave the app. Allow them here, or in the system settings.'**
+  String get backgroundBlocked;
+
+  /// background.channel (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Background monitoring'**
+  String get backgroundChannel;
+
+  /// background.denied (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Background monitoring has to show a notification, and the system did not allow it, so it is still off. Allow notifications here, or in the system settings if you turned them down before.'**
+  String get backgroundDenied;
+
+  /// background.ios_note (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'iOS does not let an app keep monitoring in the background: the auto monitor stops, and sends no alerts, once you leave the app or lock the screen.'**
+  String get backgroundIosNote;
+
+  /// background.keep (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Keep monitoring in the background'**
+  String get backgroundKeep;
+
+  /// background.keep_tip (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Goes on receiving data and locating earthquakes after you leave the app or lock the screen. It uses more battery and mobile data, and a notification stays visible while the monitor runs; you can stop it from there.'**
+  String get backgroundKeepTip;
 
   /// background.monitor_note (Pocket only)
   ///
@@ -788,17 +818,71 @@ abstract class AppLocalizations {
   /// **'The auto monitor runs only while the app is open. It stops, and sends no alerts, in the background or with the screen locked.'**
   String get backgroundMonitorNote;
 
-  /// background.paused (Pocket only)
+  /// background.monitor_note_kept (Pocket only)
   ///
   /// In en, this message translates to:
-  /// **'Live monitoring pauses while the app is in the background'**
-  String get backgroundPaused;
+  /// **'The auto monitor goes on in the background and with the screen locked. Swiping the app out of the recent apps ends it.'**
+  String get backgroundMonitorNoteKept;
 
-  /// background.resuming (Pocket only)
+  /// background.notice_error (Pocket only)
   ///
   /// In en, this message translates to:
-  /// **'Reconnecting… after more than 10 minutes away, the live data in between is not fetched'**
-  String get backgroundResuming;
+  /// **'The auto monitor has an error'**
+  String get backgroundNoticeError;
+
+  /// background.notice_error_body (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app to see the log.'**
+  String get backgroundNoticeErrorBody;
+
+  /// background.notice_no_data (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Too few stations to locate an earthquake'**
+  String get backgroundNoticeNoData;
+
+  /// background.notice_offline (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'No connection to the stations'**
+  String get backgroundNoticeOffline;
+
+  /// background.notice_offline_body (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'No earthquake can be detected until the data comes in again.'**
+  String get backgroundNoticeOfflineBody;
+
+  /// background.notice_running (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Auto monitor is running'**
+  String get backgroundNoticeRunning;
+
+  /// background.refused (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'The system refused to let QuakeNeko run in the background, so the monitor stops once you leave the app.'**
+  String get backgroundRefused;
+
+  /// background.restricted (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'The system restricts the battery use of QuakeNeko, so the monitor stops once you leave the app. Change it in the system settings, under Battery of this app.'**
+  String get backgroundRestricted;
+
+  /// background.stations (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'{live} of {total} stations send live data'**
+  String backgroundStations({required Object live, required Object total});
+
+  /// background.stop (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Stop monitoring'**
+  String get backgroundStop;
 
   /// backup.applied
   ///

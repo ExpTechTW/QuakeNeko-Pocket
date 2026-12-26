@@ -396,16 +396,66 @@ class AppLocalizationsZh extends AppLocalizations {
   String get axisPsdCounts => 'PSD（dB re 1 count²/Hz）';
 
   @override
-  String get backgroundJobNote => '离开 App 后，进行中的任务可能会暂停';
+  String get backgroundBlocked =>
+      'QuakeNeko 或“后台监测”的通知被关闭了，所以离开 App 后监测会停止。请在这里或系统设置中允许。';
+
+  @override
+  String get backgroundChannel => '后台监测';
+
+  @override
+  String get backgroundDenied =>
+      '后台监测必须显示通知，但系统没有允许，所以没有开启。请在这里允许通知；如果之前拒绝过，请到系统设置中允许。';
+
+  @override
+  String get backgroundIosNote =>
+      'iOS 不允许 App 在后台持续监测：切到后台或锁定屏幕后，自动监测会停止，也不会通知。';
+
+  @override
+  String get backgroundKeep => '在后台继续监测';
+
+  @override
+  String get backgroundKeepTip =>
+      '切到后台或锁定屏幕后，仍继续接收数据并定位地震。会多用电池和移动数据；监测期间会一直显示一条通知，可以从通知停止。';
 
   @override
   String get backgroundMonitorNote => '自动监测只在 App 打开时运行；切到后台或锁定屏幕后会停止，也不会通知。';
 
   @override
-  String get backgroundPaused => 'App 在后台时，实时监视会暂停';
+  String get backgroundMonitorNoteKept =>
+      '切到后台或锁定屏幕后，自动监测会继续运行。在最近使用的 App 列表中划掉 App 就会结束。';
 
   @override
-  String get backgroundResuming => '重新连接中…离开超过 10 分钟时，中间的实时数据不会补回';
+  String get backgroundNoticeError => '自动监测出错';
+
+  @override
+  String get backgroundNoticeErrorBody => '请打开 App 查看日志。';
+
+  @override
+  String get backgroundNoticeNoData => '测站不足，无法定位地震';
+
+  @override
+  String get backgroundNoticeOffline => '没有连上测站';
+
+  @override
+  String get backgroundNoticeOfflineBody => '恢复接收数据之前，无法检测地震。';
+
+  @override
+  String get backgroundNoticeRunning => '自动监测运行中';
+
+  @override
+  String get backgroundRefused => '系统不允许 QuakeNeko 在后台运行，所以离开 App 后监测会停止。';
+
+  @override
+  String get backgroundRestricted =>
+      '系统限制了 QuakeNeko 的电池用量，所以离开 App 后监测会停止。请在系统设置中更改这个 App 的电池用量。';
+
+  @override
+  String backgroundStations({required Object live, required Object total}) {
+    return '$total 个测站中有 $live 个正在传送实时数据';
+  }
+
+  @override
+  String get backgroundStop => '停止监测';
 
   @override
   String backupApplied({required Object n}) {
@@ -5835,16 +5885,66 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get axisPsdCounts => 'PSD（dB re 1 count²/Hz）';
 
   @override
-  String get backgroundJobNote => '離開 App 後，進行中的工作可能會暫停';
+  String get backgroundBlocked =>
+      'QuakeNeko 或「背景監測」的通知被關掉了，所以離開 App 後監測會停止。請在這裡或系統設定允許。';
+
+  @override
+  String get backgroundChannel => '背景監測';
+
+  @override
+  String get backgroundDenied =>
+      '背景監測必須顯示通知，但系統沒有允許，所以沒有開啟。請在這裡允許通知；之前拒絕過的話，請到系統設定允許。';
+
+  @override
+  String get backgroundIosNote =>
+      'iOS 不讓 App 在背景持續監測：切到背景或鎖定螢幕後，自動監測會停止，也不會通知。';
+
+  @override
+  String get backgroundKeep => '在背景繼續監測';
+
+  @override
+  String get backgroundKeepTip =>
+      '切到背景或鎖定螢幕後，仍繼續接收資料並定位地震。會多用電池與行動數據；監測期間會一直顯示一則通知，可以從通知停止。';
 
   @override
   String get backgroundMonitorNote => '自動監測只在 App 開著時運作；切到背景或鎖定螢幕後會停止，也不會通知。';
 
   @override
-  String get backgroundPaused => 'App 在背景時，即時監看會暫停';
+  String get backgroundMonitorNoteKept =>
+      '切到背景或鎖定螢幕後，自動監測會繼續運作；在最近使用的 App 清單滑掉 App 就會結束。';
 
   @override
-  String get backgroundResuming => '重新連線中…離開超過 10 分鐘時，中間的即時資料不會補回';
+  String get backgroundNoticeError => '自動監測出錯';
+
+  @override
+  String get backgroundNoticeErrorBody => '請開啟 App 查看執行紀錄。';
+
+  @override
+  String get backgroundNoticeNoData => '測站不足，無法定位地震';
+
+  @override
+  String get backgroundNoticeOffline => '沒有連上測站';
+
+  @override
+  String get backgroundNoticeOfflineBody => '恢復接收資料之前，偵測不到地震。';
+
+  @override
+  String get backgroundNoticeRunning => '自動監測運作中';
+
+  @override
+  String get backgroundRefused => '系統不讓 QuakeNeko 在背景執行，所以離開 App 後監測會停止。';
+
+  @override
+  String get backgroundRestricted =>
+      '系統限制了 QuakeNeko 的電池用量，所以離開 App 後監測會停止。請到系統設定更改這個 App 的電池用量。';
+
+  @override
+  String backgroundStations({required Object live, required Object total}) {
+    return '$total 個測站中有 $live 個正在傳送即時資料';
+  }
+
+  @override
+  String get backgroundStop => '停止監測';
 
   @override
   String backupApplied({required Object n}) {

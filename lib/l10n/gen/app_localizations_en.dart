@@ -404,20 +404,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get axisPsdCounts => 'PSD (dB re 1 count²/Hz)';
 
   @override
-  String get backgroundJobNote =>
-      'A running job may pause after you leave the app';
+  String get backgroundBlocked =>
+      'Notifications are turned off for QuakeNeko or for background monitoring, so the monitor stops once you leave the app. Allow them here, or in the system settings.';
+
+  @override
+  String get backgroundChannel => 'Background monitoring';
+
+  @override
+  String get backgroundDenied =>
+      'Background monitoring has to show a notification, and the system did not allow it, so it is still off. Allow notifications here, or in the system settings if you turned them down before.';
+
+  @override
+  String get backgroundIosNote =>
+      'iOS does not let an app keep monitoring in the background: the auto monitor stops, and sends no alerts, once you leave the app or lock the screen.';
+
+  @override
+  String get backgroundKeep => 'Keep monitoring in the background';
+
+  @override
+  String get backgroundKeepTip =>
+      'Goes on receiving data and locating earthquakes after you leave the app or lock the screen. It uses more battery and mobile data, and a notification stays visible while the monitor runs; you can stop it from there.';
 
   @override
   String get backgroundMonitorNote =>
       'The auto monitor runs only while the app is open. It stops, and sends no alerts, in the background or with the screen locked.';
 
   @override
-  String get backgroundPaused =>
-      'Live monitoring pauses while the app is in the background';
+  String get backgroundMonitorNoteKept =>
+      'The auto monitor goes on in the background and with the screen locked. Swiping the app out of the recent apps ends it.';
 
   @override
-  String get backgroundResuming =>
-      'Reconnecting… after more than 10 minutes away, the live data in between is not fetched';
+  String get backgroundNoticeError => 'The auto monitor has an error';
+
+  @override
+  String get backgroundNoticeErrorBody => 'Open the app to see the log.';
+
+  @override
+  String get backgroundNoticeNoData =>
+      'Too few stations to locate an earthquake';
+
+  @override
+  String get backgroundNoticeOffline => 'No connection to the stations';
+
+  @override
+  String get backgroundNoticeOfflineBody =>
+      'No earthquake can be detected until the data comes in again.';
+
+  @override
+  String get backgroundNoticeRunning => 'Auto monitor is running';
+
+  @override
+  String get backgroundRefused =>
+      'The system refused to let QuakeNeko run in the background, so the monitor stops once you leave the app.';
+
+  @override
+  String get backgroundRestricted =>
+      'The system restricts the battery use of QuakeNeko, so the monitor stops once you leave the app. Change it in the system settings, under Battery of this app.';
+
+  @override
+  String backgroundStations({required Object live, required Object total}) {
+    return '$live of $total stations send live data';
+  }
+
+  @override
+  String get backgroundStop => 'Stop monitoring';
 
   @override
   String backupApplied({required Object n}) {
