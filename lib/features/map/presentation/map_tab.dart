@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:quakeneko_pocket/core/display/channels.dart';
@@ -26,6 +27,7 @@ import 'package:quakeneko_pocket/shared/map/map_mode.dart';
 import 'package:quakeneko_pocket/shared/map/map_view.dart';
 import 'package:quakeneko_pocket/shared/shell/fitting_row.dart';
 import 'package:quakeneko_pocket/shared/stations/station_menu.dart';
+import 'package:quakeneko_pocket/shared/ui/pointer_input.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
 /// Where the map starts: Taiwan.
@@ -106,7 +108,13 @@ class _MapTabState extends State<MapTab> {
 
   double? _minute;
   MapHit? _touched;
+
+  /// The mark under a mouse, whose tip goes before the touched one's.
+  MapHit? _hovered;
   Station? _menuStation;
+
+  /// Whether the last press of a mouse only closed the station menu.
+  bool _closedMenu = false;
 
   FitMemo _fitMemo = fitStart;
   _Goal _goal = _Goal.none;
@@ -402,6 +410,8 @@ class _MapTabState extends State<MapTab> {
   MapHit? _hit(MapTouch touch, {bool stationsOnly = false}) => hitTest(
     touch.at,
     distance: touch.projection.distance,
+    // The other mode draws the stations larger than this one's dots.
+    reach: touch.mouse && !stationsOnly ? pointerReachPx : touchReach,
     stations: _stations.marks,
     workspace: stationsOnly ? const [] : _workspaceEvents.marks,
     automatic: stationsOnly ? const [] : _automatic.marks,
@@ -410,7 +420,8 @@ class _MapTabState extends State<MapTab> {
 
   void _onTap(MapTouch touch) {
     final hit = _hit(touch);
-    setState(() => _touched = hit);
+    // A mouse has its tip already, and takes it along when it leaves.
+    setState(() => _touched = touch.mouse ? null : hit);
     switch (hit) {
       case null:
         return;
@@ -431,12 +442,20 @@ class _MapTabState extends State<MapTab> {
     }
   }
 
+  void _onHover(MapTouch? touch) {
+    final hit = touch == null ? null : _hit(touch);
+    if (hit?.at == _hovered?.at && hit.runtimeType == _hovered.runtimeType) {
+      return;
+    }
+    setState(() => _hovered = hit);
+  }
+
   void _onLongPress(MapTouch touch, {required bool stationsOnly}) {
     final hit = _hit(touch, stationsOnly: stationsOnly);
     if (hit is! StationHit) return;
     final station = _stations.byCode[hit.code];
     if (station == null) return;
-    setState(() => _touched = null);
+    setState(() => _touched = _hovered = null);
     _menuStation = station;
     unawaited(Feedback.forLongPress(context));
     _menu.open(position: touch.projection.offsetOf(touch.at));
@@ -488,16 +507,27 @@ class _MapTabState extends State<MapTab> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        QnMap(
-          controller: _map,
-          base: _scope.config.map.value.base,
-          visible: widget.visible,
-          overlay:
-              _overlay(context, only: other != null) +
-              (mode?.overlay ?? MapOverlay.none),
-          onTap: other?.onTap ?? _onTap,
-          onLongPress: (touch) =>
-              _onLongPress(touch, stationsOnly: other != null),
+        Listener(
+          // The native map taps with the click that closes the menu.
+          onPointerDown: (event) => _closedMenu =
+              event.kind == PointerDeviceKind.mouse && _menu.isOpen,
+          child: QnMap(
+            controller: _map,
+            base: _scope.config.map.value.base,
+            visible: widget.visible,
+            overlay:
+                _overlay(context, only: other != null) +
+                (mode?.overlay ?? MapOverlay.none),
+            onTap: (touch) {
+              if (!_closedMenu) (other?.onTap ?? _onTap)(touch);
+            },
+            onLongPress: (touch) =>
+                _onLongPress(touch, stationsOnly: other != null),
+            onHover: other == null ? _onHover : other.onHover,
+            cursor: other == null && _hovered != null
+                ? SystemMouseCursors.click
+                : MouseCursor.defer,
+          ),
         ),
         if (other?.caption case final caption?)
           Positioned(
@@ -559,7 +589,7 @@ class _MapTabState extends State<MapTab> {
   }
 
   ({LatLon at, Widget child})? _tip() {
-    final hit = _touched;
+    final hit = _hovered ?? _touched;
     if (hit == null) return null;
     final offsetSeconds = _scope.config.general.value.timezone.offsetSeconds;
     final event = _state.event;
@@ -757,7 +787,7 @@ class _MapTabState extends State<MapTab> {
                     semanticLabel: l10n.mapMode,
                     value: settings.mode,
                     onSelected: (mode) {
-                      setState(() => _touched = null);
+                      setState(() => _touched = _hovered = null);
                       _set((map) => map.copyWith(mode: mode));
                     },
                     segments: [

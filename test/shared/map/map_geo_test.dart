@@ -69,6 +69,32 @@ void main() {
     );
   });
 
+  test('zooming keeps the place under the pointer', () {
+    const projection = MapProjection(
+      MapCamera((lat: 23.65, lon: 121), 6.5),
+      Size(300, 200),
+    );
+    const at = Offset(260, 30);
+    final place = projection.placeAt(at);
+    final next = MapProjection(
+      projection.zoomedAround(at, 8),
+      const Size(300, 200),
+    );
+    expect(next.camera.zoom, 8);
+    expect(next.offsetOf(place).dx, closeTo(at.dx, 1e-6));
+    expect(next.offsetOf(place).dy, closeTo(at.dy, 1e-6));
+  });
+
+  test('a wheel zooms out when it turns down, a trackpad more', () {
+    expect(wheelZoomStep(0), 0);
+    // 2 / (1 + e^(-100 / 450)) times as large.
+    expect(wheelZoomStep(-100), closeTo(0.152, 0.001));
+    expect(wheelZoomStep(100), -wheelZoomStep(-100));
+    expect(wheelZoomStep(-10, trackpad: true), closeTo(0.0704, 0.001));
+    // One turn is never more than twice as close.
+    expect(wheelZoomStep(-1e6), closeTo(1, 1e-9));
+  });
+
   test('the scale is a round distance that fits', () {
     for (final (zoom, label) in const [
       (1.4, '2000 km'),

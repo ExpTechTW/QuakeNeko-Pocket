@@ -6,14 +6,17 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/app/theme/qn_theme.dart';
 import 'package:quakeneko_pocket/core/logging/log.dart';
+import 'package:quakeneko_pocket/shared/map/map_box_select.dart';
 import 'package:quakeneko_pocket/shared/map/map_geo.dart';
 import 'package:quakeneko_pocket/shared/map/map_layers.dart';
 import 'package:quakeneko_pocket/shared/map/map_style.dart';
 import 'package:quakeneko_pocket/shared/map/map_surface.dart';
+import 'package:quakeneko_pocket/shared/ui/pointer_input.dart';
 
 export 'package:quakeneko_pocket/shared/map/map_geo.dart';
 export 'package:quakeneko_pocket/shared/map/map_layers.dart';
@@ -83,7 +86,8 @@ class QnMapController {
 typedef _Move = ({MapCamera? Function(Size size) camera, Duration duration});
 
 /// The place that was touched, with the pixels of the map at that moment.
-typedef MapTouch = ({LatLon at, MapProjection projection});
+/// [mouse] is more exact than a finger: it means the mark it is on.
+typedef MapTouch = ({LatLon at, MapProjection projection, bool mouse});
 
 /// A map of [base] with [overlay] over it.
 ///
@@ -99,6 +103,10 @@ class QnMap extends StatefulWidget {
     this.visible = true,
     this.onTap,
     this.onLongPress,
+    this.onHover,
+    this.cursor = MouseCursor.defer,
+    this.boxing = false,
+    this.onBox,
     super.key,
   });
 
@@ -117,8 +125,22 @@ class QnMap extends StatefulWidget {
   /// Called for a tap.
   final ValueChanged<MapTouch>? onTap;
 
-  /// Called when a finger has rested on the map.
+  /// Called when a finger has rested on the map, or for the second button of a
+  /// mouse.
   final ValueChanged<MapTouch>? onLongPress;
+
+  /// Told where a mouse stands, and null when it has left.
+  final ValueChanged<MapTouch?>? onHover;
+
+  /// The shape of the pointer.
+  final MouseCursor cursor;
+
+  /// Whether a drag draws a box for [onBox] instead of moving the map.
+  final bool boxing;
+
+  /// Called with a box in the map's own pixels: while [boxing], and for a drag
+  /// of a mouse with Shift. Without it such a drag zooms to the box.
+  final ValueChanged<Rect>? onBox;
 
   @override
   State<QnMap> createState() => _QnMapState();
@@ -145,6 +167,17 @@ class _QnMapState extends State<QnMap> {
   final Map<String, GeoJson> _written = {};
   final Set<MapImage> _images = {};
   bool _writing = false;
+
+  /// Whether the press the native map tells about is a mouse's.
+  bool _byMouse = false;
+
+  /// What a mouse draws with Shift.
+  final ValueNotifier<Rect?> _box = ValueNotifier(null);
+  Offset _boxFrom = Offset.zero;
+
+  /// The camera the wheel went to last. The native map answers a burst of steps
+  /// with cameras that are already past.
+  ({MapCamera camera, Duration at})? _wheeled;
 
   @override
   void initState() {
@@ -178,6 +211,7 @@ class _QnMapState extends State<QnMap> {
   void dispose() {
     _lifecycle.dispose();
     if (identical(widget.controller._map, this)) widget.controller._map = null;
+    _box.dispose();
     super.dispose();
   }
 
@@ -260,6 +294,7 @@ class _QnMapState extends State<QnMap> {
     widget.controller._waiting = null;
     final camera = move.camera(_size);
     if (camera == null) return;
+    _wheeled = null;
     // A paused map does not run an animation.
     final duration = _seen && !QnMotion.reduced(context)
         ? move.duration
@@ -320,8 +355,133 @@ class _QnMapState extends State<QnMap> {
 
   void _touch(ValueChanged<MapTouch>? tell, LatLon at) {
     final projection = widget.controller.projection;
-    if (projection != null) tell?.call((at: at, projection: projection));
+    if (projection != null) {
+      tell?.call((at: at, projection: projection, mouse: _byMouse));
+    }
   }
+
+  // The native map drags, taps and zooms with a mouse as with a finger, and
+  // zooms with a pinch on a trackpad. It knows no wheel, no second button and
+  // nothing of a pointer that only stands somewhere: those are here.
+
+  void _hover(Offset at) {
+    final tell = widget.onHover;
+    final projection = widget.controller.projection;
+    if (tell == null || projection == null) return;
+    tell((at: projection.placeAt(at), projection: projection, mouse: true));
+  }
+
+  void _onDown(PointerDownEvent event) {
+    _byMouse = event.kind == PointerDeviceKind.mouse;
+    _wheeled = null;
+    // A finger beside the mouse means its own place.
+    if (!_byMouse) widget.onHover?.call(null);
+  }
+
+  void _onSignal(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent) return;
+    GestureBinding.instance.pointerSignalResolver.register(
+      event,
+      (_) => _zoom(
+        wheelZoomStep(event.scrollDelta.dy),
+        event.localPosition,
+        event.timeStamp,
+      ),
+    );
+  }
+
+  /// [now] is the time of the event.
+  void _zoom(double by, Offset at, Duration now) {
+    final surface = _surface;
+    if (surface == null || _size.isEmpty || by == 0) return;
+    final last = _wheeled;
+    final from =
+        last != null && now - last.at < const Duration(milliseconds: 200)
+        ? last.camera
+        : widget.controller._camera.value;
+    final camera = MapProjection(
+      from,
+      _size,
+    ).zoomedAround(at, (from.zoom + by).clamp(mapMinZoom, mapMaxZoom));
+    _wheeled = (camera: camera, at: now);
+    widget.controller._camera.value = camera;
+    _guard(surface.moveCamera(camera, Duration.zero), 'zoom the map');
+    _hover(at);
+  }
+
+  void _onMenuClick(PointerUpEvent event) {
+    final projection = widget.controller.projection;
+    if (projection == null) return;
+    _byMouse = true;
+    _touch(widget.onLongPress, projection.placeAt(event.localPosition));
+  }
+
+  void _endBox() {
+    final box = _box.value;
+    _box.value = null;
+    if (box == null || !isMapBox(box)) return;
+    if (widget.onBox case final onBox?) return onBox(box);
+    final projection = widget.controller.projection;
+    final bounds = projection == null
+        ? null
+        : MapBounds.of([
+            projection.placeAt(box.topLeft),
+            projection.placeAt(box.bottomRight),
+          ]);
+    if (bounds == null) return;
+    widget.controller.fit(
+      bounds,
+      padding: EdgeInsets.zero,
+      duration: const Duration(milliseconds: 500),
+    );
+  }
+
+  Widget _pointed(Widget map) => Listener(
+    onPointerDown: _onDown,
+    onPointerSignal: _onSignal,
+    child: MouseRegion(
+      cursor: widget.boxing ? SystemMouseCursors.precise : widget.cursor,
+      onHover: (event) {
+        if (event.kind == PointerDeviceKind.mouse) _hover(event.localPosition);
+      },
+      onExit: (event) {
+        if (event.kind == PointerDeviceKind.mouse) widget.onHover?.call(null);
+      },
+      child: RawGestureDetector(
+        excludeFromSemantics: true,
+        gestures: {
+          _MenuClick: GestureRecognizerFactoryWithHandlers<_MenuClick>(
+            () => _MenuClick(debugOwner: this),
+            (recognizer) => recognizer
+              ..wants = isMenuClick
+              ..onUp = _onMenuClick,
+          ),
+          _BoxDrag: GestureRecognizerFactoryWithHandlers<_BoxDrag>(
+            () => _BoxDrag(debugOwner: this),
+            (recognizer) => recognizer
+              ..wants = ((event) =>
+                  shiftHeld && event.buttons == kPrimaryButton)
+              ..onDown = ((event) => _boxFrom = event.localPosition)
+              ..onMove = ((event) =>
+                  _box.value = Rect.fromPoints(_boxFrom, event.localPosition))
+              ..onUp = ((_) => _endBox())
+              ..onCancel = (() => _box.value = null),
+          ),
+          TrackpadScrollRecognizer:
+              GestureRecognizerFactoryWithHandlers<TrackpadScrollRecognizer>(
+                () => TrackpadScrollRecognizer(debugOwner: this),
+                (recognizer) => recognizer.onScroll = (event) => _zoom(
+                  // Fingers push the page the other way than a wheel.
+                  wheelZoomStep(-event.localPanDelta.dy, trackpad: true),
+                  event.localPosition,
+                  event.timeStamp,
+                ),
+              ),
+        },
+        child: map,
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -336,15 +496,30 @@ class _QnMapState extends State<QnMap> {
       return Stack(
         fit: StackFit.expand,
         children: [
-          buildMapSurface(
-            MapSurfaceSpec(
-              style: _style,
-              initialCamera: _start,
-              onCreated: _onCreated,
-              onStyleLoaded: _onStyleLoaded,
-              onCamera: (camera) => controller._camera.value = camera,
-              onTap: (at) => _touch(widget.onTap, at),
-              onLongPress: (at) => _touch(widget.onLongPress, at),
+          _pointed(
+            Stack(
+              fit: StackFit.expand,
+              children: [
+                buildMapSurface(
+                  MapSurfaceSpec(
+                    style: _style,
+                    initialCamera: _start,
+                    onCreated: _onCreated,
+                    onStyleLoaded: _onStyleLoaded,
+                    onCamera: (camera) => controller._camera.value = camera,
+                    onTap: (at) => _touch(widget.onTap, at),
+                    onLongPress: (at) => _touch(widget.onLongPress, at),
+                  ),
+                ),
+                if (widget.boxing)
+                  MapBoxSelect(onSelect: (box) => widget.onBox?.call(box)),
+                ValueListenableBuilder(
+                  valueListenable: _box,
+                  builder: (context, box, _) => box == null
+                      ? const SizedBox.shrink()
+                      : IgnorePointer(child: MapBox(box)),
+                ),
+              ],
             ),
           ),
           Positioned(
@@ -359,6 +534,15 @@ class _QnMapState extends State<QnMap> {
       );
     },
   );
+}
+
+// One detector has one recognizer of a type.
+final class _MenuClick extends MousePressRecognizer {
+  _MenuClick({super.debugOwner});
+}
+
+final class _BoxDrag extends MousePressRecognizer {
+  _BoxDrag({super.debugOwner});
 }
 
 /// The scale, and who made the data.

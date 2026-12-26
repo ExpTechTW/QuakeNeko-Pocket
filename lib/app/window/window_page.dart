@@ -246,6 +246,7 @@ class _WindowPageState extends State<WindowPage> {
         active: mode.active,
         overlay: mode.overlay,
         onTap: mode.onTap,
+        onHover: mode.onHover,
         tip: mode.tip,
         caption: mode.caption,
         legend: mode.legend,

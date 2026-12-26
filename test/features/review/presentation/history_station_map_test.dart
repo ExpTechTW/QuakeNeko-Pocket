@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
@@ -8,6 +10,7 @@ import 'package:quakeneko_pocket/features/review/presentation/history_query.dart
 import 'package:quakeneko_pocket/features/review/presentation/history_station_map.dart';
 import 'package:quakeneko_pocket/l10n/app_language.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
+import 'package:quakeneko_pocket/shared/map/map_box_select.dart';
 import 'package:quakeneko_pocket/shared/map/map_view.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
@@ -170,6 +173,35 @@ void main() {
     );
     await pumpWork(tester);
     expect(query.keys, {'$_es|TW.NACB', '$_es|TW.YULB', '$_es|TW.TPUB'});
+  });
+
+  testWidgets('a mouse names the station it stands on, and draws a box with '
+      'Shift', (tester) async {
+    final l10n = await open(tester);
+    await rest(tester);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: at(tester, 22, 124.5));
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(at(tester, 24.17, 121.59));
+    await tester.pump();
+    expect(
+      find.textContaining('Station NACB', findRichText: true),
+      findsOneWidget,
+    );
+    await mouse.moveTo(at(tester, 22, 124.5));
+    await tester.pump();
+    expect(find.text(l10n.reviewDeskMapHint), findsOneWidget);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await mouse.down(at(tester, 23.6, 120.3));
+    await mouse.moveTo(at(tester, 23, 121.6));
+    await tester.pump();
+    expect(find.byType(MapBox), findsOneWidget);
+    await mouse.up();
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await pumpWork(tester);
+    expect(find.byType(MapBox), findsNothing);
+    expect(query.keys, {'$_es|TW.YULB', '$_es|TW.TPUB'});
   });
 
   testWidgets('selects every station on the map, and only those', (

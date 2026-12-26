@@ -121,3 +121,45 @@ base class MousePressRecognizer extends OneSequenceGestureRecognizer {
   @override
   void didStopTrackingLastPointer(int pointer) {}
 }
+
+/// Takes two fingers that swipe on a trackpad, before a list would scroll with
+/// them.
+///
+/// Fingers that go apart or together are left alone, with the small swipe that
+/// comes with them: a native view under it zooms with those by itself.
+final class TrackpadScrollRecognizer extends OneSequenceGestureRecognizer {
+  /// A recognizer that tells nobody yet.
+  TrackpadScrollRecognizer({super.debugOwner})
+    : super(supportedDevices: const {PointerDeviceKind.trackpad});
+
+  /// Called with each step of a swipe.
+  ValueChanged<PointerPanZoomUpdateEvent>? onScroll;
+
+  final Set<int> _pinches = {};
+
+  @override
+  String get debugDescription => 'trackpad scroll';
+
+  @override
+  void addAllowedPointerPanZoom(PointerPanZoomStartEvent event) {
+    super.addAllowedPointerPanZoom(event);
+    startTrackingPointer(event.pointer, event.transform);
+    resolvePointer(event.pointer, GestureDisposition.accepted);
+  }
+
+  @override
+  void handleEvent(PointerEvent event) {
+    switch (event) {
+      case PointerPanZoomUpdateEvent():
+        if ((event.scale - 1).abs() > 0.02) _pinches.add(event.pointer);
+        if (_pinches.isEmpty) onScroll?.call(event);
+      case PointerPanZoomEndEvent() || PointerCancelEvent():
+        _pinches.remove(event.pointer);
+        stopTrackingPointer(event.pointer);
+      case _:
+    }
+  }
+
+  @override
+  void didStopTrackingLastPointer(int pointer) {}
+}

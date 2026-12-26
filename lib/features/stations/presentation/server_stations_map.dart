@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/core/display/channels.dart';
 import 'package:quakeneko_pocket/core/engine/model/stations.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
-import 'package:quakeneko_pocket/shared/map/map_box_select.dart';
 import 'package:quakeneko_pocket/shared/map/map_view.dart';
+import 'package:quakeneko_pocket/shared/ui/pointer_input.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
 /// Where the map starts.
@@ -58,6 +58,9 @@ class _ServerStationsMapState extends State<ServerStationsMap> {
   /// The station tapped last, which the card at the bottom is about.
   AvailableServerStation? _touched;
 
+  /// The one under a mouse, before that.
+  AvailableServerStation? _hovered;
+
   late List<({AvailableServerStation station, LatLon at})> _dots;
   late GeoJson _available;
   late GeoJson _selected;
@@ -97,17 +100,27 @@ class _ServerStationsMapState extends State<ServerStationsMap> {
       if (widget.chosen.contains(dot.station.code)) pointFeature(dot.at),
   ]);
 
-  void _onTap(MapTouch touch) {
+  AvailableServerStation? _hit(MapTouch touch) {
     AvailableServerStation? nearest;
-    var distance = _reach;
+    var distance = touch.mouse ? pointerReachPx : _reach;
     for (final dot in _dots) {
       final away = touch.projection.distance(touch.at, dot.at);
       if (away > distance) continue;
       nearest = dot.station;
       distance = away;
     }
-    setState(() => _touched = nearest);
-    if (nearest != null) widget.onToggle(nearest.code);
+    return nearest;
+  }
+
+  void _onTap(MapTouch touch) {
+    final station = _hit(touch);
+    setState(() => _touched = touch.mouse ? null : station);
+    if (station != null) widget.onToggle(station.code);
+  }
+
+  void _onHover(MapTouch? touch) {
+    final station = touch == null ? null : _hit(touch);
+    if (station != _hovered) setState(() => _hovered = station);
   }
 
   void _onBox(Rect box) {
@@ -184,14 +197,19 @@ class _ServerStationsMapState extends State<ServerStationsMap> {
                     controller: widget.controller,
                     overlay: _overlay(context),
                     onTap: _onTap,
+                    onHover: _onHover,
+                    cursor: _hovered == null
+                        ? MouseCursor.defer
+                        : SystemMouseCursors.click,
+                    boxing: _boxing,
+                    onBox: _onBox,
                   ),
-                  if (_boxing) MapBoxSelect(onSelect: _onBox),
                   Positioned(
                     top: 6,
                     left: 6,
                     child: IgnorePointer(child: _legend(context, l10n)),
                   ),
-                  if (_touched case final station?)
+                  if (_hovered ?? _touched case final station?)
                     Positioned(
                       left: 6,
                       bottom: 6,

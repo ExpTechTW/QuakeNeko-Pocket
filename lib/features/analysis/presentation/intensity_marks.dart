@@ -8,6 +8,7 @@ import 'package:quakeneko_pocket/app/theme/qn_theme.dart';
 import 'package:quakeneko_pocket/core/display/intensity_scale.dart';
 import 'package:quakeneko_pocket/features/analysis/domain/intensity.dart';
 import 'package:quakeneko_pocket/shared/map/map_view.dart';
+import 'package:quakeneko_pocket/shared/ui/pointer_input.dart';
 
 /// The source of the marks in the map's style.
 const String intensitySource = 'intensity';
@@ -82,11 +83,12 @@ class IntensityMarks {
   final MapOverlay overlay;
 
   /// The station whose mark was touched: the topmost one under the finger, or
-  /// the nearest within reach of it, because a dot is smaller than a finger.
+  /// the nearest within reach of it, because a dot is smaller than a finger. A
+  /// mouse has to be on it, or nearly.
   IntensityPoint? hit(MapTouch touch) {
     final finger = touch.projection.offsetOf(touch.at);
     IntensityPoint? near;
-    var nearest = QnDensity.minTouch / 2;
+    var nearest = touch.mouse ? pointerReachPx : QnDensity.minTouch / 2;
     for (final point in points.reversed) {
       final away = (touch.projection.offsetOf(point.at) - finger).distance;
       if (away <= _diameter(point.mark, text) / 2 + 2) return point;

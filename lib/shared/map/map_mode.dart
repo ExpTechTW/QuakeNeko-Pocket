@@ -26,6 +26,7 @@ class MapModeView {
     required this.active,
     required this.overlay,
     required this.onTap,
+    this.onHover,
     this.picker,
     this.action,
     this.tip,
@@ -43,6 +44,9 @@ class MapModeView {
 
   /// A touch of the map while [active].
   final ValueChanged<MapTouch> onTap;
+
+  /// Where a mouse stands while [active]; null when it has left the map.
+  final ValueChanged<MapTouch?>? onHover;
 
   /// What the mode shows, first in the toolbar.
   final MapTool? picker;

@@ -1,4 +1,4 @@
-/// What a finger on the map means.
+/// What a finger or a mouse on the map means.
 library;
 
 import 'package:quakeneko_pocket/core/display/channels.dart';
@@ -51,8 +51,8 @@ final class CatalogHit extends MapHit {
 /// How far from the centre of a mark a finger may land, px.
 const double touchReach = 22;
 
-/// The mark a touch at [at] means, or null for the bare map. [distance] is in
-/// pixels.
+/// The mark a touch at [at] means, or null for the bare map. [distance] and
+/// [reach] are in pixels.
 ///
 /// A pointer hits what it is on; a finger hits what it is nearest to. Of marks
 /// at the same distance a station comes first, then the events of the
@@ -61,6 +61,7 @@ const double touchReach = 22;
 MapHit? hitTest(
   LatLon at, {
   required double Function(LatLon a, LatLon b) distance,
+  double reach = touchReach,
   List<StationMark> stations = const [],
   List<WorkspaceMark> workspace = const [],
   List<AutoMark> automatic = const [],
@@ -70,9 +71,7 @@ MapHit? hitTest(
   var least = double.infinity;
   void look(LatLon place, double radius, MapHit Function() hit) {
     final away = distance(at, place);
-    if (away >= least || away > (radius > touchReach ? radius : touchReach)) {
-      return;
-    }
+    if (away >= least || away > (radius > reach ? radius : reach)) return;
     least = away;
     nearest = hit();
   }

@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/core/logging/log.dart';
 import 'package:quakeneko_pocket/shared/map/map_geo.dart';
 import 'package:quakeneko_pocket/shared/map/map_layers.dart';
+import 'package:quakeneko_pocket/shared/ui/pointer_input.dart';
 
 /// Drives one native map.
 abstract interface class MapSurfaceController {
@@ -192,7 +193,7 @@ class _MapLibreSurfaceState extends State<_MapLibreSurface> {
       attributionButtonColor: Colors.transparent,
       // The panel around the map scrolls and slides; the map takes its drags.
       gestureRecognizers: const {
-        Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
+        Factory<OneSequenceGestureRecognizer>(_NativePointers.new),
       },
       onMapCreated: (map) => _onCreated(attempt, map),
       onStyleLoadedCallback: () {
@@ -204,6 +205,16 @@ class _MapLibreSurfaceState extends State<_MapLibreSurface> {
       onCameraIdle: () => _camera(_map?.cameraPosition),
     );
   }
+}
+
+/// What the native map gets: everything but what the map widget does itself with a
+/// mouse, the second button and a drag with Shift.
+final class _NativePointers extends EagerGestureRecognizer {
+  @override
+  bool isPointerAllowed(PointerDownEvent event) =>
+      super.isPointerAllowed(event) &&
+      (event.kind != PointerDeviceKind.mouse ||
+          !isMenuClick(event) && !shiftHeld);
 }
 
 final class _MapLibreController implements MapSurfaceController {

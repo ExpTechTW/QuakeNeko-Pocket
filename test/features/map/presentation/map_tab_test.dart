@@ -1,3 +1,5 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -189,6 +191,61 @@ void main() {
     map.longPress(_nacb);
     await tester.pumpAndSettle();
     expect(find.text(l10n.stationShowMap), findsOneWidget);
+    expect(rowsOf(window), isEmpty);
+  });
+
+  testWidgets('a mouse has the tip of what it stands on, and clicks that', (
+    tester,
+  ) async {
+    final window = FakeWindow();
+    final l10n = await pump(tester, window);
+    final box = tester.getRect(find.byType(QnMap));
+    final projection = tester
+        .widget<QnMap>(find.byType(QnMap))
+        .controller
+        .projection!;
+    final station = box.topLeft + projection.offsetOf(_nacb);
+    Future<void> click(Offset at, {int buttons = kPrimaryButton}) async {
+      await tester.tapAt(at, kind: PointerDeviceKind.mouse, buttons: buttons);
+      if (buttons == kPrimaryButton) {
+        // What the native map says a moment later.
+        map.tap(projection.placeAt(at - box.topLeft));
+      }
+      await tester.pumpAndSettle();
+    }
+
+    MouseCursor? cursor() =>
+        RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: box.topLeft + const Offset(5, 5));
+    await mouse.moveTo(station);
+    await tester.pump();
+    expect(find.byType(StationTip), findsOneWidget);
+    expect(cursor(), SystemMouseCursors.click);
+    // A finger would still mean the station from here.
+    await mouse.moveTo(station + const Offset(15, 0));
+    await tester.pump();
+    expect(find.byType(StationTip), findsNothing);
+    expect(cursor(), isNot(SystemMouseCursors.click));
+    await mouse.removePointer();
+
+    await click(station + const Offset(15, 0));
+    expect(rowsOf(window), isEmpty);
+    await click(station);
+    expect(rowsOf(window), isNotEmpty);
+    expect(find.byType(StationTip), findsNothing, reason: 'the mouse is gone');
+
+    // The menu of the second button. The click that closes it is not one on
+    // the station.
+    final rows = rowsOf(window);
+    await click(station + const Offset(15, 0), buttons: kSecondaryButton);
+    expect(find.text(l10n.stationShowMap), findsNothing);
+    await click(station, buttons: kSecondaryButton);
+    expect(find.text(l10n.stationShowMap), findsOneWidget);
+    await click(station);
+    expect(find.text(l10n.stationShowMap), findsNothing);
+    expect(rowsOf(window), rows);
+    await click(station);
     expect(rowsOf(window), isEmpty);
   });
 

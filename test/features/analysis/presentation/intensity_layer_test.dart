@@ -421,14 +421,17 @@ void main() {
         mark: ball,
       );
       final overlay = marks([point('LOW', 0), point('TOP', 6)]);
-      String? hit(double dx) => overlay.hit((
+      String? hit(double dx, {bool mouse = false}) => overlay.hit((
         at: projection.placeAt(Offset(200 + dx, 200)),
         projection: projection,
+        mouse: mouse,
       ))?.code;
       expect(hit(0), 'TOP', reason: 'both are there, and it is drawn on top');
       expect(hit(-10), 'LOW');
       expect(hit(-16), 'LOW', reason: 'beside it, within reach of a finger');
       expect(hit(-20), isNull);
+      expect(hit(-10, mouse: true), 'LOW');
+      expect(hit(-16, mouse: true), isNull);
     });
   });
 

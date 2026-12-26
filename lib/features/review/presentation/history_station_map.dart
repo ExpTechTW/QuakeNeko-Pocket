@@ -13,8 +13,8 @@ import 'package:quakeneko_pocket/features/review/domain/history_targets.dart';
 import 'package:quakeneko_pocket/features/review/domain/picker_stations.dart';
 import 'package:quakeneko_pocket/features/review/presentation/history_query.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
-import 'package:quakeneko_pocket/shared/map/map_box_select.dart';
 import 'package:quakeneko_pocket/shared/map/map_view.dart';
+import 'package:quakeneko_pocket/shared/ui/pointer_input.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
 const _taiwan = MapBounds(south: 21, west: 118.2, north: 26.2, east: 126.2);
@@ -91,6 +91,9 @@ class _HistoryStationMapState extends State<HistoryStationMap> {
 
   /// The station tapped last, which the card at the bottom is about.
   String? _touched;
+
+  /// The one under a mouse, before that.
+  String? _hovered;
   bool _boxing = false;
 
   // ------------------------------------------------------------ the probes
@@ -280,19 +283,29 @@ class _HistoryStationMapState extends State<HistoryStationMap> {
     ];
   }
 
-  void _onTap(MapTouch touch) {
+  PickerStation? _hit(MapTouch touch) {
     final projection = touch.projection;
     final finger = _near(touch.at, projection);
     PickerStation? nearest;
-    var distance = _reach;
+    var distance = touch.mouse ? pointerReachPx : _reach;
     for (final station in _stations) {
       final away = projection.distance(finger, _near(station.at, projection));
       if (away > distance) continue;
       nearest = station;
       distance = away;
     }
-    setState(() => _touched = nearest?.key);
-    if (nearest != null) _query.toggleStation(nearest.key);
+    return nearest;
+  }
+
+  void _onTap(MapTouch touch) {
+    final station = _hit(touch);
+    setState(() => _touched = touch.mouse ? null : station?.key);
+    if (station != null) _query.toggleStation(station.key);
+  }
+
+  void _onHover(MapTouch? touch) {
+    final key = touch == null ? null : _hit(touch)?.key;
+    if (key != _hovered) setState(() => _hovered = key);
   }
 
   void _selectShown() {
@@ -486,10 +499,14 @@ class _HistoryStationMapState extends State<HistoryStationMap> {
               sources: {_available: _availableDots, _selected: _selectedDots},
             ),
             onTap: _onTap,
+            onHover: _onHover,
+            cursor: _hovered == null
+                ? MouseCursor.defer
+                : SystemMouseCursors.click,
+            boxing: _boxing,
+            onBox: (box) => _query.addStations(_inside(box)),
           ),
         ),
-        if (_boxing)
-          MapBoxSelect(onSelect: (box) => _query.addStations(_inside(box))),
         Positioned(
           top: 6,
           left: 6,
@@ -568,7 +585,7 @@ class _HistoryStationMapState extends State<HistoryStationMap> {
     final text = context.qnText;
     PickerStation? touched;
     for (final station in _stations) {
-      if (station.key == _touched) touched = station;
+      if (station.key == (_hovered ?? _touched)) touched = station;
     }
     if (touched != null) {
       final PickerStation(:station, :at, :sourceName) = touched;

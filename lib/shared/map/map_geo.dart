@@ -165,6 +165,21 @@ class MapProjection {
   /// How far apart two places are, px.
   double distance(LatLon a, LatLon b) =>
       Offset(_x(a.lon) - _x(b.lon), _y(a.lat) - _y(b.lat)).distance * _scale;
+
+  /// The camera at [zoom] that keeps the place under [at] where it is.
+  MapCamera zoomedAround(Offset at, double zoom) {
+    final next = MapProjection(MapCamera(camera.center, zoom), size);
+    final moved = next.offsetOf(placeAt(at)) - at;
+    return MapCamera(next.placeAt(size.center(Offset.zero) + moved), zoom);
+  }
+}
+
+/// How much closer the map gets when a wheel turns [delta] px, positive down,
+/// or two fingers on a [trackpad] do. As MapLibre GL has it on the desktop.
+double wheelZoomStep(double delta, {bool trackpad = false}) {
+  final turned = delta.abs() / (trackpad ? 100 : 450);
+  final step = 1 - math.log(1 + math.exp(-turned)) / math.ln2;
+  return delta > 0 ? -step : step;
 }
 
 /// Metres per px at the latitude [lat].

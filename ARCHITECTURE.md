@@ -560,5 +560,9 @@ all of it.
 - A hidden map stays in the tree with `visible: false`. It stops drawing,
   nothing is written to it, and it catches up once when it shows.
 - A second mode is a `MapModeBuilder` that the app layer hands to `MapTab`.
+- The native view drags, taps and pinches, with a mouse too. It knows no wheel,
+  no second button and no pointer that only stands somewhere, so `QnMap` does
+  those and a Shift drag in Flutter, and the native view never gets them. A
+  pinch on a trackpad is left to it: both would zoom twice.
 - The native view does not run in a widget test: call `useFakeMap()` in every
   test that builds a map, and read the sources and the camera from it.

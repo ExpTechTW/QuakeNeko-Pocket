@@ -33,6 +33,7 @@ class IntensityModeView {
     required this.shareReason,
     required this.onShare,
     required this.onTap,
+    required this.onHover,
     required this.tip,
     required this.caption,
     required this.legend,
@@ -62,6 +63,9 @@ class IntensityModeView {
   /// A touch of the map. It opens the tip of the station there, and closes the
   /// one that is open anywhere else.
   final ValueChanged<MapTouch> onTap;
+
+  /// A mouse on the map. The tip is then of the station it stands on.
+  final ValueChanged<MapTouch?> onHover;
 
   /// The open tip, and the station it belongs to.
   final ({LatLon at, Widget child})? tip;
@@ -160,6 +164,9 @@ class _IntensityLayerState extends State<IntensityLayer> {
   /// The station whose tip is open.
   String? _touched;
 
+  /// The station under a mouse.
+  String? _hovered;
+
   /// The marks on the map and what they were made of. The map writes them
   /// again only when they are another object.
   IntensityMarks? _marks;
@@ -190,7 +197,7 @@ class _IntensityLayerState extends State<IntensityLayer> {
     final active = _config.map.value.mode == MapMode.intensity;
     if (!active) {
       _framed = null;
-      _touched = null;
+      _touched = _hovered = null;
     }
     _reader.setShown(shown: active && widget.visible);
     if (!active || !widget.visible) return;
@@ -244,7 +251,7 @@ class _IntensityLayerState extends State<IntensityLayer> {
         error: _reader.error,
       );
       final touched = marks?.points
-          .where((point) => point.code == _touched)
+          .where((point) => point.code == (_hovered ?? _touched))
           .firstOrNull;
       final station = touched == null
           ? null
@@ -272,7 +279,14 @@ class _IntensityLayerState extends State<IntensityLayer> {
                     t1: view.t1,
                   ),
                 ),
-          onTap: (touch) => setState(() => _touched = marks?.hit(touch)?.code),
+          // A mouse has its tip already, and takes it along when it leaves.
+          onTap: (touch) => setState(
+            () => _touched = touch.mouse ? null : marks?.hit(touch)?.code,
+          ),
+          onHover: (touch) {
+            final code = touch == null ? null : marks?.hit(touch)?.code;
+            if (code != _hovered) setState(() => _hovered = code);
+          },
           tip: touched == null || station == null
               ? null
               : (
