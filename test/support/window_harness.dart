@@ -26,9 +26,11 @@ const List<(String, Size)> testSizes = [
 final class FakeWindow {
   /// The monitor wall, or the desk. Disposed at the end of the test.
   /// [stored] is what the store holds beside a new store's values, by section.
+  /// [range] is what the desk opens on.
   FakeWindow({
     WindowMode mode = WindowMode.live,
     bool folded = false,
+    ({double t0, double t1})? range,
     Map<String, Map<String, Object?>> stored = const {},
   }) : engine = FakeEngineWindow(
          label: mode == WindowMode.live ? 'main' : 'manual-1',
@@ -37,7 +39,7 @@ final class FakeWindow {
     stored.forEach(settings.put);
     scope = switch (mode) {
       WindowMode.live => WindowScope.live(engine, folded: folded),
-      WindowMode.desk => WindowScope.desk(engine),
+      WindowMode.desk => WindowScope.desk(engine, range: range),
     };
     settings.notify();
     addTearDown(scope.dispose);
