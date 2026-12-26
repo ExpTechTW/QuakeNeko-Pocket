@@ -12,8 +12,12 @@ environment:
   sdk: ^3.13.0
 
 dependencies:
+  # The system's file picker: waveform and response files, settings backups.
+  file_selector: ^1.1.0
   flutter:
     sdk: flutter
+  # Automatic events. Shown by the app itself; there is no push service.
+  flutter_local_notifications: ^23.2.0
   flutter_localizations:
     sdk: flutter
   # Exact: the same 2.13.0 as flutter_rust_bridge_codegen and the crate
@@ -24,12 +28,21 @@ dependencies:
   go_router: ^17.3.0
   intl: ^0.20.2
   json_annotation: ^4.12.0
+  # The fork and commit DPIP uses. The three packages come from one commit, and
+  # the override below keeps the app facing one from pulling the published two.
+  maplibre_gl:
+    git:
+      url: https://github.com/ExpTechTW/flutter-maplibre-gl.git
+      path: maplibre_gl
+      ref: 815501ab42de81edf02c6c00c72663aa0e7fca44
   # Floor matches DPIP. The template's ^1.1.0 also resolved 1.14.0; the
   # higher floor keeps an older 1.x from being a legal resolution.
   material_ui: ^1.11.0
   # Application-support directory for the settings database.
   path_provider: ^2.1.6
   provider: ^6.1.5+1
+  # The system's share sheet: exports, share images, logs.
+  share_plus: ^13.3.0
   # Settings live in SQLite, same packages and versions as DPIP. The pool and
   # sqlite3 pins are the memory-safety fixes those releases call out.
   # shared_preferences is not a dependency.
@@ -38,6 +51,8 @@ dependencies:
   sqlite3_connection_pool: ^0.2.17
   # Plain-text lines so tool/internal/colorize_logs.sh can colour the tag.
   talker_flutter: ^5.1.9
+  # Links of the about page and of the data attributions.
+  url_launcher: ^6.3.2
   qnp_bridge:
     path: rust_builder
 
@@ -48,6 +63,18 @@ dev_dependencies:
     sdk: flutter
   freezed: ^4.0.0
   json_serializable: ^6.14.1
+
+dependency_overrides:
+  maplibre_gl_platform_interface:
+    git:
+      url: https://github.com/ExpTechTW/flutter-maplibre-gl.git
+      path: maplibre_gl_platform_interface
+      ref: 815501ab42de81edf02c6c00c72663aa0e7fca44
+  maplibre_gl_web:
+    git:
+      url: https://github.com/ExpTechTW/flutter-maplibre-gl.git
+      path: maplibre_gl_web
+      ref: 815501ab42de81edf02c6c00c72663aa0e7fca44
 
 flutter:
   generate: true
