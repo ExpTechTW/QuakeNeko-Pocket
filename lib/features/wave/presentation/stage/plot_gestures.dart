@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
+import 'package:quakeneko_pocket/shared/ui/pointer_input.dart';
 
 /// What the first finger landed on.
 enum PressKind {
@@ -93,10 +94,12 @@ enum _Phase { idle, pressed, long, box, pan, pinch, marker, arm }
 /// One recognizer for all of them, because they turn into each other under the
 /// same fingers: a second finger makes a pan a pinch, and lifting one makes it
 /// a pan again. Rows scroll with the list's own recognizer, which wins when the
-/// finger moves up or down first.
+/// finger moves up or down first. A mouse has rules of its own
+/// (`StageMouseRecognizer`).
 final class PlotGestureRecognizer extends OneSequenceGestureRecognizer {
   /// A recognizer that tells [touch].
-  PlotGestureRecognizer({this.touch, super.debugOwner});
+  PlotGestureRecognizer({this.touch, super.debugOwner})
+    : super(supportedDevices: touchKinds);
 
   /// Who is told.
   PlotTouch? touch;

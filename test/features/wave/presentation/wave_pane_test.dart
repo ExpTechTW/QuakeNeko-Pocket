@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/core/engine/model/pick.dart';
@@ -16,6 +17,7 @@ import 'package:quakeneko_pocket/features/wave/presentation/wave_pane_controller
 import 'package:quakeneko_pocket/l10n/app_language.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
+import 'package:quakeneko_pocket/shared/wave/wave_plot.dart';
 
 import '../../../core/engine/notices.dart';
 import '../../../support/window_harness.dart';
@@ -469,6 +471,28 @@ void main() {
       final monitor = WavePaneController(FakeWindow().scope);
       expect(monitor.deletePick(), isFalse);
       expect(monitor.placePick(PickPhase.p), isFalse);
+    });
+
+    testWidgets('act on the pick a mouse points at before the selected one', (
+      tester,
+    ) async {
+      final window = await desk(tester);
+      final keys = WavePaneController(window.scope);
+      await pump(
+        tester,
+        window,
+        pane: WavePane(links: _links, onImport: () {}, controller: keys),
+      );
+      final plot = tester.getRect(find.byType(WavePlot));
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: plot.center);
+      addTearDown(mouse.removePointer);
+      expect(keys.deletePick(), isFalse);
+      // The pick is at 30 s of 120.
+      await mouse.moveTo(plot.topLeft + Offset(plot.width / 4, 20));
+      await tester.pump();
+      expect(keys.deletePick(), isTrue);
+      expect(commands(window).last, {'type': 'delete_pick', 'id': 'p1'});
     });
 
     testWidgets('place at the crosshair, on a row with a time axis', (

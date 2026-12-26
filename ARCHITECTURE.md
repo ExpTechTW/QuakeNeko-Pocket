@@ -521,8 +521,8 @@ Nothing is rebuilt between two frames:
   laid-out labels it keeps. Only the row labels are widgets.
 - A finger moves a `ValueNotifier`, not the page.
 
-`PlotGestureRecognizer` decides what a touch is, `StageController` what it does, and
-neither draws. The rules themselves (which marker a tap means, how the rows are
+`PlotGestureRecognizer` decides what a touch is, `StageMouse` what a mouse or a
+trackpad means, `StageController` what it does, and none of them draws. The rules themselves (which marker a tap means, how the rows are
 ordered, what a cell of a spectrogram reads) are in `domain/`, without Flutter.
 
 ## Inspector

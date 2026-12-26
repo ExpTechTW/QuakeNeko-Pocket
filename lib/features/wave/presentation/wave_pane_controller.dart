@@ -24,6 +24,9 @@ final class WavePaneController {
   /// Set by the pane while it is on screen.
   bool Function()? cancelStageTouch;
 
+  /// The pick a mouse points at. Set by the pane too.
+  String? Function()? pointedPick;
+
   /// Ends the touch in progress and undoes it.
   bool cancelTouch() => cancelStageTouch?.call() ?? false;
 
@@ -100,9 +103,10 @@ final class WavePaneController {
   bool nudgePick(double seconds) =>
       _withPick((pick) => _picks.move(pick.id, pick.time + seconds));
 
+  /// On the pick under the pointer, or else on the selected one.
   bool _withPick(void Function(PickItem pick) change) {
     if (!_picks.editable) return false;
-    final id = scope.workspace.state.selectedPick;
+    final id = pointedPick?.call() ?? scope.workspace.state.selectedPick;
     final event = scope.session.event.value;
     if (id == null || event == null) return false;
     final pick = [

@@ -62,7 +62,7 @@ class _WavePaneState extends State<WavePane> {
   @override
   void initState() {
     super.initState();
-    widget.controller?.cancelStageTouch = _cancelTouch;
+    _attach(widget.controller);
   }
 
   @override
@@ -70,8 +70,12 @@ class _WavePaneState extends State<WavePane> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller == widget.controller) return;
     _detach(oldWidget.controller);
-    widget.controller?.cancelStageTouch = _cancelTouch;
+    _attach(widget.controller);
   }
+
+  void _attach(WavePaneController? controller) => controller
+    ?..cancelStageTouch = _cancelTouch
+    ..pointedPick = _pointedPick;
 
   @override
   void dispose() {
@@ -82,9 +86,13 @@ class _WavePaneState extends State<WavePane> {
   void _detach(WavePaneController? controller) {
     // The pane that replaced this one may have it already.
     if (controller?.cancelStageTouch == _cancelTouch) {
-      controller?.cancelStageTouch = null;
+      controller
+        ?..cancelStageTouch = null
+        ..pointedPick = null;
     }
   }
+
+  String? _pointedPick() => _stage.currentState?.pointedPick;
 
   bool _cancelTouch() => _stage.currentState?.cancelTouch() ?? false;
 

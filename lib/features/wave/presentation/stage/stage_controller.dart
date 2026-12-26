@@ -60,8 +60,14 @@ typedef StageLayout = ({
   double rowPx,
 });
 
-/// A place on the plot.
-typedef _Place = ({double x, double y, double time, int index, QnfrRow row});
+/// A place on the rows: [x] in the plot, below 0 on a label, and [y] in the row.
+typedef StagePlace = ({
+  double x,
+  double y,
+  double time,
+  int index,
+  QnfrRow row,
+});
 
 /// Turns touches into changes of the page: the time window, the selection, the
 /// crosshair, the picks and the order and height of the rows.
@@ -124,7 +130,7 @@ final class StageController implements PlotTouch, RowLabelActions {
   RenderBox? Function() box = () => null;
 
   WindowGesture? _gesture;
-  _Place? _from;
+  StagePlace? _from;
   double _grab = 0;
   ({double rowPx, double offset, double at})? _heights;
   bool _ignore = false;
@@ -148,47 +154,55 @@ final class StageController implements PlotTouch, RowLabelActions {
 
   double _x(Offset at) => at.dx - layout.labelWidth;
 
-  double _fraction(Offset at) =>
+  /// Where [at] is across the plot, 0 to 1 from its left edge.
+  double fractionAt(Offset at) =>
       layout.plotWidth > 0 ? _x(at) / layout.plotWidth : 0;
 
-  double _clampX(double x) => x.clamp(0, math.max(0, layout.plotWidth));
+  /// [x] inside the plot.
+  double clampX(double x) => x.clamp(0, math.max(0, layout.plotWidth));
 
-  double _timeAt(double x) => clock.value.timeAt(x, layout.plotWidth);
+  /// The time at [x] of the plot.
+  double timeAt(double x) => clock.value.timeAt(x, layout.plotWidth);
 
-  double get _scrolled => scroll.hasClients ? scroll.offset : 0;
+  /// How far the rows are scrolled now.
+  double get scrolled => scroll.hasClients ? scroll.offset : 0;
 
-  _Place? _place(Offset at) {
+  /// What is at [at], a place of the stage; null under the last row.
+  StagePlace? placeAt(Offset at) {
     final rows = _frame?.rows;
     if (rows == null || !(layout.plotWidth > 0) || !clock.value.isValid) {
       return null;
     }
-    final index = rowAtY(at.dy + _scrolled, layout.rowPx, rows.length);
+    final index = rowAtY(at.dy + scrolled, layout.rowPx, rows.length);
     if (index == null) return null;
     final x = _x(at);
     return (
       x: x,
-      y: at.dy + _scrolled - index * layout.rowPx,
-      time: _timeAt(x),
+      y: at.dy + scrolled - index * layout.rowPx,
+      time: timeAt(x),
       index: index,
       row: rows[index],
     );
   }
 
-  bool _hasTime(_Place place) => place.row.mode != QnfrMode.xy;
+  /// Whether [place] is on a row with a time axis.
+  bool hasTime(StagePlace place) => place.row.mode != QnfrMode.xy;
 
-  WaveMark? _hit(_Place place) => _hasTime(place)
+  /// The marker within [reach] of [place].
+  WaveMark? markAt(StagePlace place, {double reach = markReachPx}) =>
+      hasTime(place)
       ? hitMark(
           marks[stationOf(place.row.label)] ?? const [],
           place.time,
           pixelsPerSecond: layout.plotWidth / clock.value.span,
-          reach: markReachPx,
+          reach: reach,
         )
       : null;
 
   /// The selected pick, when [place] is near enough to its marker to take it.
-  WaveMark? _grabbed(_Place place) {
+  WaveMark? _grabbed(StagePlace place) {
     final id = _workspace.state.selectedPick;
-    if (id == null || !picks.editable || picks.locked || !_hasTime(place)) {
+    if (id == null || !picks.editable || picks.locked || !hasTime(place)) {
       return null;
     }
     for (final mark
@@ -200,11 +214,11 @@ final class StageController implements PlotTouch, RowLabelActions {
     return null;
   }
 
-  /// Leaves the crosshair at [place].
-  void _point(_Place place) {
+  /// Puts the crosshair at [place].
+  void pointAt(StagePlace place) {
     _workspace.setCursor(
       Cursor(
-        t: _hasTime(place) ? place.time : double.nan,
+        t: hasTime(place) ? place.time : double.nan,
         nslc: place.row.label,
       ),
     );
@@ -217,7 +231,7 @@ final class StageController implements PlotTouch, RowLabelActions {
   PressKind pressAt(Offset at) {
     _ignore = false;
     if (at.dx < layout.labelWidth) return PressKind.labels;
-    final place = _place(at);
+    final place = placeAt(at);
     if (place == null) return PressKind.plot;
     if (picks.editable && _workspace.state.armed != null) return PressKind.arm;
     return _grabbed(place) == null ? PressKind.plot : PressKind.marker;
@@ -225,19 +239,19 @@ final class StageController implements PlotTouch, RowLabelActions {
 
   @override
   void onHold(Offset at) {
-    final place = _place(at);
+    final place = placeAt(at);
     if (_ignore || place == null) return;
-    _point(place);
+    pointAt(place);
     touch.value = HoldTouch(at: at, nslc: place.row.label);
   }
 
   @override
   void onTap(Offset at) {
     touch.value = null;
-    final place = _place(at);
+    final place = placeAt(at);
     if (_ignore || place == null) return;
-    _point(place);
-    final mark = _hit(place);
+    pointAt(place);
+    final mark = markAt(place);
     _workspace
       ..select(place.row.label)
       ..setSelectedPick(mark?.id);
@@ -246,11 +260,11 @@ final class StageController implements PlotTouch, RowLabelActions {
   @override
   void onPanStart(Offset at) {
     touch.value = null;
-    if (!_ignore) _gesture = _workspace.beginGesture(focal: _fraction(at));
+    if (!_ignore) _gesture = _workspace.beginGesture(focal: fractionAt(at));
   }
 
   @override
-  void onPanUpdate(Offset at) => _gesture?.dragTo(_fraction(at));
+  void onPanUpdate(Offset at) => _gesture?.dragTo(fractionAt(at));
 
   @override
   void onPanEnd() {
@@ -263,7 +277,7 @@ final class StageController implements PlotTouch, RowLabelActions {
     touch.value = null;
     if (_ignore) return;
     if (!labels) {
-      _gesture = _workspace.beginGesture(focal: _fraction(focal));
+      _gesture = _workspace.beginGesture(focal: fractionAt(focal));
       return;
     }
     final rowPx = layout.rowPx;
@@ -271,14 +285,14 @@ final class StageController implements PlotTouch, RowLabelActions {
     _heights = (
       rowPx: rowPx,
       // The row under the fingers stays under them.
-      offset: (focal.dy + _scrolled) / rowPx,
+      offset: (focal.dy + scrolled) / rowPx,
       at: focal.dy,
     );
   }
 
   @override
   void onPinchUpdate(Offset focal, double scale) {
-    _gesture?.scaleTo(scale, _fraction(focal));
+    _gesture?.scaleTo(scale, fractionAt(focal));
     final heights = _heights;
     if (heights == null) return;
     final next = clampRowHeightPx(heights.rowPx * scale);
@@ -303,11 +317,12 @@ final class StageController implements PlotTouch, RowLabelActions {
     if (_heights == null) return;
     _heights = null;
     final next = rowHeight.value;
-    if (next != null) unawaited(_saveHeight(next));
+    if (next != null) unawaited(saveHeight(next));
   }
 
-  /// The height as drawn stays until the settings hold it.
-  Future<void> _saveHeight(int px) async {
+  /// Saves the rows' height, null to share the pane between them. The height as
+  /// drawn stays until the settings hold it.
+  Future<void> saveHeight(int? px) async {
     await saveDisplay(
       scope.config,
       (display) => display.copyWith(rowHeightPx: px),
@@ -320,14 +335,14 @@ final class StageController implements PlotTouch, RowLabelActions {
   void onLongPress(Offset at) {
     unawaited(HapticFeedback.mediumImpact());
     onHold(at);
-    _from = _place(at);
+    _from = placeAt(at);
   }
 
   @override
   void onBoxUpdate(Offset at) {
     final from = _from;
-    if (_ignore || from == null || !_hasTime(from)) return;
-    touch.value = BoxTouch(at: at, from: from.x, to: _clampX(_x(at)));
+    if (_ignore || from == null || !hasTime(from)) return;
+    touch.value = BoxTouch(at: at, from: from.x, to: clampX(_x(at)));
   }
 
   @override
@@ -335,25 +350,25 @@ final class StageController implements PlotTouch, RowLabelActions {
     final from = _from;
     _from = null;
     touch.value = null;
-    if (_ignore || from == null || !_hasTime(from)) return;
-    _workspace.boxZoom(from.time, _timeAt(_clampX(_x(at))));
+    if (_ignore || from == null || !hasTime(from)) return;
+    _workspace.boxZoom(from.time, timeAt(clampX(_x(at))));
   }
 
   @override
   void onMenu(Offset at) {
     _from = null;
     touch.value = null;
-    final place = _place(at);
+    final place = placeAt(at);
     if (_ignore || place == null) return;
     if (picks.editable) {
-      if (_hit(place) case final mark?) {
+      if (markAt(place) case final mark?) {
         _workspace.setSelectedPick(mark.id);
         openMenu(PickMenuTarget(mark), at);
         return;
       }
     }
     openMenu(
-      RowMenuTarget(place.row.label, time: _hasTime(place) ? place.time : null),
+      RowMenuTarget(place.row.label, time: hasTime(place) ? place.time : null),
       at,
     );
   }
@@ -362,7 +377,7 @@ final class StageController implements PlotTouch, RowLabelActions {
 
   @override
   void onMarkerStart(Offset at) {
-    final place = _place(at);
+    final place = placeAt(at);
     final mark = place == null ? null : _grabbed(place);
     if (mark == null) return;
     unawaited(HapticFeedback.selectionClick());
@@ -376,7 +391,7 @@ final class StageController implements PlotTouch, RowLabelActions {
       touch.value = MoveTouch(
         at: at,
         mark: mark,
-        time: _timeAt(_clampX(_x(at) + _grab)),
+        time: timeAt(clampX(_x(at) + _grab)),
       );
     }
   }
@@ -395,19 +410,19 @@ final class StageController implements PlotTouch, RowLabelActions {
   @override
   void onArmUpdate(Offset at) {
     final phase = _workspace.state.armed;
-    final place = _place(at);
+    final place = placeAt(at);
     if (_ignore || phase == null) return;
     if (place == null || place.x < 0) {
       // Off the rows: letting go there places nothing.
       touch.value = null;
       return;
     }
-    _point(place);
+    pointAt(place);
     touch.value = ArmTouch(
       at: at,
       nslc: place.row.label,
       phase: phase,
-      time: _hasTime(place) && !picks.locked ? place.time : null,
+      time: hasTime(place) && !picks.locked ? place.time : null,
     );
   }
 
@@ -452,14 +467,14 @@ final class StageController implements PlotTouch, RowLabelActions {
 
   // --------------------------------------------------------------- the labels
 
-  /// A second tap this soon after the first is a double one.
-  static const Duration _doubleTap = Duration(milliseconds: 300);
+  /// A second tap or click this soon after the first is a double one.
+  static const Duration doubleTap = Duration(milliseconds: 300);
 
   @override
   void tapLabel(String nslc) {
     final now = _watch.elapsed;
     final last = _lastTap;
-    if (last != null && last.nslc == nslc && now - last.at < _doubleTap) {
+    if (last != null && last.nslc == nslc && now - last.at < doubleTap) {
       _lastTap = null;
       // The first tap did not wait for this one; take it back.
       _toggle(nslc);
@@ -478,6 +493,20 @@ final class StageController implements PlotTouch, RowLabelActions {
     } else if (selection.contains(nslc)) {
       if (coordsOf(nslc) case final at?) _workspace.focusMap(at);
     }
+  }
+
+  /// A click on a row: it is the selected one from then on, and no row is when
+  /// it was the only one. With a modifier it joins or leaves the others.
+  void clickRow(String nslc, SelectMode mode) {
+    if (mode != SelectMode.only) return _workspace.select(nslc, mode);
+    if (_workspace.state.selection case [final only] when only == nslc) {
+      _workspace
+        ..clearSelection()
+        ..resetMapFocus();
+      return;
+    }
+    _workspace.select(nslc);
+    if (coordsOf(nslc) case final at?) _workspace.focusMap(at);
   }
 
   /// Where the station of [nslc] stands, when that is known.
@@ -505,7 +534,7 @@ final class StageController implements PlotTouch, RowLabelActions {
     final from = rows.indexWhere((row) => row.label == nslc);
     if (from < 0 || _workspace.state.rows.length < 2) return;
     void follow() {
-      final to = ((local.dy + _scrolled) / layout.rowPx).floor();
+      final to = ((local.dy + scrolled) / layout.rowPx).floor();
       drag.value = (nslc: nslc, from: from, to: to.clamp(0, rows.length - 1));
     }
 

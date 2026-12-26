@@ -3,6 +3,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:quakeneko_pocket/core/display/channel_status.dart';
@@ -29,10 +30,12 @@ import 'package:quakeneko_pocket/features/wave/domain/wave_rows.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/pick_bar.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/plot_clock.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/plot_gestures.dart';
+import 'package:quakeneko_pocket/features/wave/presentation/stage/pointer_tips.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/read_progress.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/row_label.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/stage_controller.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/stage_menus.dart';
+import 'package:quakeneko_pocket/features/wave/presentation/stage/stage_mouse.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/stage_overlay.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/touch_bubble.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/viewport_sender.dart';
@@ -64,7 +67,8 @@ class WaveStage extends StatefulWidget {
   State<WaveStage> createState() => WaveStageState();
 }
 
-/// The state of a [WaveStage]; its owner cancels a touch through it.
+/// The state of a [WaveStage]; its owner cancels a drag through it, and asks for
+/// the pick under the pointer.
 class WaveStageState extends State<WaveStage> with TickerProviderStateMixin {
   late final WindowScope _scope = context.read<WindowScope>();
   late final PlotClock _clock = PlotClock(scope: _scope, vsync: this);
@@ -82,6 +86,7 @@ class WaveStageState extends State<WaveStage> with TickerProviderStateMixin {
     readoutAt: _readoutAt,
     onOpenHelicorder: (nslc) => widget.links.onOpenHelicorder(nslc),
   )..box = () => _box.currentContext?.findRenderObject() as RenderBox?;
+  late final StageMouse _mouse = StageMouse(_stage);
 
   late final Listenable _changes = Listenable.merge([
     _scope.frames.wave,
@@ -149,6 +154,7 @@ class WaveStageState extends State<WaveStage> with TickerProviderStateMixin {
   void dispose() {
     _lifecycle.dispose();
     _sender.dispose();
+    _mouse.dispose();
     _stage.dispose();
     _reads.dispose();
     _clock.dispose();
@@ -157,8 +163,11 @@ class WaveStageState extends State<WaveStage> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  /// Ends the touch in progress and undoes it; false when there is none.
-  bool cancelTouch() => _stage.cancelTouch();
+  /// Ends the drag in progress and undoes it; false when there is none.
+  bool cancelTouch() => _mouse.cancel() || _stage.cancelTouch();
+
+  /// The pick a mouse points at, for the keys.
+  String? get pointedPick => _mouse.pointedPick;
 
   /// The height a row is drawn with; null while there is none.
   double? get rowPx =>
@@ -345,91 +354,137 @@ class WaveStageState extends State<WaveStage> with TickerProviderStateMixin {
     final selection = state.selection.toSet();
     _kept.removeWhere((label, _) => !rows.any((row) => row.label == label));
 
+    // P, a job or a new frame may change what is under a pointer that rests.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _mouse.refresh();
+    });
+
     return QnMenu(
       controller: _menu,
       entries: _entries,
+      onClose: _mouse.menuClosed,
       anchor: (context, _) => Stack(
         key: _box,
         children: [
           Positioned.fill(
-            child: RawGestureDetector(
-              behavior: HitTestBehavior.opaque,
-              gestures: {
-                PlotGestureRecognizer:
-                    GestureRecognizerFactoryWithHandlers<PlotGestureRecognizer>(
-                      () => PlotGestureRecognizer(debugOwner: this),
-                      (recognizer) => recognizer.touch = _stage,
-                    ),
-              },
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    left: labelWidth,
-                    child: WavePlot(
-                      frame: frame,
-                      edges: _clock,
-                      rowHeight: rowPx,
-                      scroll: _scroll,
-                      palette: display.spectroPalette,
-                      spectroDb: display.spectroDb,
-                      channelSpectroDb: overrides.spectroDb,
-                    ),
-                  ),
-                  if (frame != null)
+            child: ValueListenableBuilder(
+              valueListenable: _mouse.cursor,
+              builder: (context, cursor, child) => MouseRegion(
+                cursor: cursor,
+                // Only a mouse: a pencil in the air is about to touch.
+                onHover: (event) {
+                  if (event.kind == PointerDeviceKind.mouse) {
+                    _mouse.hover(event.localPosition);
+                  }
+                },
+                onExit: (event) {
+                  if (event.kind == PointerDeviceKind.mouse) _mouse.leave();
+                },
+                child: child,
+              ),
+              child: RawGestureDetector(
+                behavior: HitTestBehavior.opaque,
+                gestures: {
+                  PlotGestureRecognizer:
+                      GestureRecognizerFactoryWithHandlers<
+                        PlotGestureRecognizer
+                      >(
+                        () => PlotGestureRecognizer(debugOwner: this),
+                        (recognizer) => recognizer.touch = _stage,
+                      ),
+                  StageMouseRecognizer:
+                      GestureRecognizerFactoryWithHandlers<
+                        StageMouseRecognizer
+                      >(
+                        () => StageMouseRecognizer(debugOwner: this),
+                        (recognizer) => recognizer.mouse = _mouse,
+                      ),
+                  StageTrackpadRecognizer:
+                      GestureRecognizerFactoryWithHandlers<
+                        StageTrackpadRecognizer
+                      >(
+                        () => StageTrackpadRecognizer(debugOwner: this),
+                        (recognizer) => recognizer.mouse = _mouse,
+                      ),
+                },
+                child: Stack(
+                  children: [
                     Positioned.fill(
                       left: labelWidth,
-                      child: RepaintBoundary(
-                        child: CustomPaint(
-                          painter: StageOverlayPainter(
-                            scene: StageScene(
-                              frame: frame,
-                              rowPx: rowPx,
-                              marks: _marks,
-                              autoMarks: _autoMarks,
-                              selectedPick: state.selectedPick,
-                              stale: event?.originStale ?? false,
-                              live: live,
+                      child: WavePlot(
+                        frame: frame,
+                        edges: _clock,
+                        rowHeight: rowPx,
+                        scroll: _scroll,
+                        palette: display.spectroPalette,
+                        spectroDb: display.spectroDb,
+                        channelSpectroDb: overrides.spectroDb,
+                      ),
+                    ),
+                    if (frame != null)
+                      Positioned.fill(
+                        left: labelWidth,
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            painter: StageOverlayPainter(
+                              scene: StageScene(
+                                frame: frame,
+                                rowPx: rowPx,
+                                marks: _marks,
+                                autoMarks: _autoMarks,
+                                selectedPick: state.selectedPick,
+                                stale: event?.originStale ?? false,
+                                live: live,
+                              ),
+                              look: look,
+                              labels: _labels,
+                              edges: _clock,
+                              scroll: _scroll,
+                              scan: _reads,
+                              cursor: _cursor,
+                              touch: _stage.touch,
+                              hovered: _mouse.hovered,
                             ),
-                            look: look,
-                            labels: _labels,
-                            edges: _clock,
-                            scroll: _scroll,
-                            scan: _reads,
-                            cursor: _cursor,
-                            touch: _stage.touch,
+                          ),
+                        ),
+                      ),
+                    Positioned.fill(
+                      // It stays itself when the overlay before it appears.
+                      key: const ValueKey('rows'),
+                      child: ScrollConfiguration(
+                        // The traces under the list cannot stretch with it.
+                        behavior: ScrollConfiguration.of(context)
+                            .copyWith(overscroll: false),
+                        child: ListView.builder(
+                          controller: _scroll,
+                          padding: EdgeInsets.zero,
+                          physics: const ClampingScrollPhysics(),
+                          itemExtent: rowPx,
+                          itemCount: rows.length,
+                          itemBuilder: (context, index) => _row(
+                            l10n,
+                            look,
+                            rows[index],
+                            rowPx: rowPx,
+                            labelWidth: labelWidth,
+                            plotWidth: plotWidth,
+                            selected: selection.contains(rows[index].label),
+                            display: display,
+                            overrides: overrides,
+                            event: event,
                           ),
                         ),
                       ),
                     ),
-                  Positioned.fill(
-                    // It stays itself when the overlay before it appears.
-                    key: const ValueKey('rows'),
-                    child: ScrollConfiguration(
-                      // The traces under the list cannot stretch with it.
-                      behavior: ScrollConfiguration.of(context)
-                          .copyWith(overscroll: false),
-                      child: ListView.builder(
-                        controller: _scroll,
-                        padding: EdgeInsets.zero,
-                        physics: const ClampingScrollPhysics(),
-                        itemExtent: rowPx,
-                        itemCount: rows.length,
-                        itemBuilder: (context, index) => _row(
-                          l10n,
-                          look,
-                          rows[index],
-                          rowPx: rowPx,
-                          labelWidth: labelWidth,
-                          plotWidth: plotWidth,
-                          selected: selection.contains(rows[index].label),
-                          display: display,
-                          overrides: overrides,
-                          event: event,
-                        ),
+                    // Over the list, to hear a wheel before it does.
+                    Positioned.fill(
+                      child: Listener(
+                        behavior: HitTestBehavior.translucent,
+                        onPointerSignal: _mouse.onSignal,
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -465,6 +520,11 @@ class WaveStageState extends State<WaveStage> with TickerProviderStateMixin {
                 ),
               ),
             ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: PointerTips(mouse: _mouse, offsetSeconds: _offset),
+            ),
+          ),
         ],
       ),
     );

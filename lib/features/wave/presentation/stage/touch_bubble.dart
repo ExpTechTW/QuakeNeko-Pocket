@@ -44,7 +44,7 @@ class TouchBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<StageTouch?>(
     valueListenable: controller.touch,
-    builder: (context, touch, _) => touch == null
+    builder: (context, touch, _) => touch == null || touch.byMouse
         ? const SizedBox.shrink()
         : LayoutBuilder(
             builder: (context, constraints) =>

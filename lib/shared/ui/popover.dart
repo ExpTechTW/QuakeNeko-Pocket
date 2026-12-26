@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/app/theme/qn_theme.dart';
+import 'package:quakeneko_pocket/shared/ui/pointer_input.dart';
 
 /// Builds the control that opens a popover.
 typedef QnAnchorBuilder = Widget Function(
@@ -63,6 +64,9 @@ class QnPopover extends StatefulWidget {
 class _QnPopoverState extends State<QnPopover> {
   final MenuController _own = MenuController();
 
+  /// Whether it stands at a point of the anchor rather than beside it.
+  bool _atPoint = false;
+
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller ?? _own;
@@ -72,15 +76,34 @@ class _QnPopoverState extends State<QnPopover> {
       consumeOutsideTaps: true,
       onOpen: widget.onOpen,
       onClose: widget.onClose,
-      builder: (context, controller, _) => widget.anchor(context, controller),
-      overlayBuilder: (context, info) => _Floating(
-        info: info,
-        onDismiss: controller.close,
-        width: widget.width,
-        padding: widget.padding,
-        semanticLabel: widget.semanticLabel,
-        child: widget.content(context, info.position),
+      // The anchor counts as inside, so a menu of a point in it would stay open
+      // when a mouse clicks beside it.
+      builder: (context, controller, _) => RawGestureDetector(
+        excludeFromSemantics: true,
+        gestures: {
+          MousePressRecognizer:
+              GestureRecognizerFactoryWithHandlers<MousePressRecognizer>(
+                () => MousePressRecognizer(debugOwner: this),
+                (recognizer) => recognizer
+                  // The second button opens the menu of another point.
+                  ..wants = ((event) =>
+                      _atPoint && controller.isOpen && !isMenuClick(event))
+                  ..onDown = ((_) => controller.close()),
+              ),
+        },
+        child: widget.anchor(context, controller),
       ),
+      overlayBuilder: (context, info) {
+        _atPoint = info.position != null;
+        return _Floating(
+          info: info,
+          onDismiss: controller.close,
+          width: widget.width,
+          padding: widget.padding,
+          semanticLabel: widget.semanticLabel,
+          child: widget.content(context, info.position),
+        );
+      },
     );
   }
 }

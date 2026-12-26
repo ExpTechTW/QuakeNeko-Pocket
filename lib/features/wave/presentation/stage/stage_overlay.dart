@@ -218,7 +218,17 @@ class StageOverlayPainter extends CustomPainter {
     required this.scan,
     required this.cursor,
     required this.touch,
-  }) : super(repaint: Listenable.merge([edges, scroll, scan, cursor, touch]));
+    required this.hovered,
+  }) : super(
+         repaint: Listenable.merge([
+           edges,
+           scroll,
+           scan,
+           cursor,
+           touch,
+           hovered,
+         ]),
+       );
 
   /// The rows.
   final StageScene scene;
@@ -241,8 +251,11 @@ class StageOverlayPainter extends CustomPainter {
   /// The crosshair.
   final ValueListenable<Cursor?> cursor;
 
-  /// The fingers.
+  /// The drag in progress.
   final ValueListenable<StageTouch?> touch;
+
+  /// The pick under a mouse pointer.
+  final ValueListenable<String?> hovered;
 
   QnColors get _colors => look.colors;
 
@@ -430,7 +443,9 @@ class StageOverlayPainter extends CustomPainter {
           box,
           at,
           own: mark.nslc == row.label,
-          moving: moving is MoveTouch && moving.mark.id == mark.id,
+          strong:
+              mark.id == hovered.value ||
+              moving is MoveTouch && moving.mark.id == mark.id,
         );
       }
     }
@@ -478,20 +493,20 @@ class StageOverlayPainter extends CustomPainter {
   }
 
   /// The label is filled on the channel the pick was made on, and only framed
-  /// on the station's other rows.
+  /// on the station's other rows. [strong] is one that is moved or pointed at.
   void _paintPick(
     Canvas canvas,
     WaveMark mark,
     Rect box,
     PlotEdges at, {
     required bool own,
-    required bool moving,
+    required bool strong,
   }) {
     final faded = mark.owner == MarkOwner.other ? 0.45 : 1.0;
     final ink = look.markColor(mark).withValues(alpha: faded);
     final selected = mark.id == scene.selectedPick;
-    final width = moving ? 3.0 : 1.0;
-    final x = _snap(at.xOf(mark.time, box.width)) - (moving ? 1 : 0);
+    final width = strong ? 3.0 : 1.0;
+    final x = _snap(at.xOf(mark.time, box.width)) - (strong ? 1 : 0);
     if (mark.owner == MarkOwner.unassociated) {
       _paintDashes(canvas, x, width, box, Paint()..color = ink);
     } else {
@@ -500,7 +515,7 @@ class StageOverlayPainter extends CustomPainter {
         Paint()..color = ink,
       );
     }
-    final filled = own || moving;
+    final filled = own || strong;
     final style = look.mono.copyWith(
       color: filled ? _colors.background.withValues(alpha: faded) : ink,
       height: 1.1,

@@ -199,6 +199,36 @@ class WorkspaceController extends ChangeNotifier {
   WindowGesture beginGesture({required double focal}) =>
       WindowGesture._(this, focal);
 
+  /// A wheel or a trackpad moves the window by [fraction] of its span, on when
+  /// positive. [drawnT0] is the left edge on screen, which a live window takes
+  /// into the past with it. Live, there is nothing later to move to.
+  void wheelPan(double fraction, {required double drawnT0}) {
+    final window = _state.window;
+    final shift = fraction * window.span;
+    if (!shift.isFinite || shift == 0) return;
+    if (window is LiveWindow && shift > 0) return;
+    final t0 = (window is FixedWindow ? window.t0 : drawnT0) + shift;
+    _wheel(FixedWindow(t0, t0 + window.span));
+  }
+
+  /// A wheel or a trackpad makes the span [factor] times as long around
+  /// [focal], a fraction of the width. A live window stays live.
+  void wheelZoom(double factor, {required double focal}) {
+    final window = _state.window;
+    final span = clampSpan(window.span * factor);
+    if (!factor.isFinite || (span - window.span).abs() < 1e-6) return;
+    switch (window) {
+      case LiveWindow():
+        _wheel(LiveWindow(span));
+      case FixedWindow(:final t0):
+        final from = t0 + focal.clamp(0, 1) * (window.span - span);
+        _wheel(FixedWindow(from, from + span));
+    }
+  }
+
+  /// One burst of a wheel is one step for [back].
+  void _wheel(TimeWindow window) => setWindow(window, push: _pushesWindow());
+
   bool _pushesWindow() {
     final at = _elapsed();
     final last = _lastWindowMove;

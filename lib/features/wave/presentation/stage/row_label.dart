@@ -1,6 +1,7 @@
 /// The label column of the wave stage.
 library;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/core/display/channel_status.dart';
@@ -10,6 +11,7 @@ import 'package:quakeneko_pocket/core/engine/model/stations.dart';
 import 'package:quakeneko_pocket/features/wave/domain/wave_rows.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/l10n/gen/desktop_text.dart';
+import 'package:quakeneko_pocket/shared/ui/pointer_input.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 import 'package:quakeneko_pocket/shared/wave/spectro_db_control.dart';
 
@@ -49,6 +51,9 @@ typedef RowLabelData = ({
   /// The colours of a spectrogram row.
   SpectroPalette? palette,
 });
+
+/// How much of a label's foot a mouse takes to change the height of the rows.
+const double rowEdgePx = 5;
 
 /// What a finger on a label does. Positions are global.
 abstract interface class RowLabelActions {
@@ -93,6 +98,20 @@ class _RowLabelState extends State<RowLabel> {
   static const double _dragSlop = 8;
 
   bool _dragging = false;
+
+  /// Whether a mouse is over the label, and over its lower edge.
+  bool _hovered = false;
+  bool _onEdge = false;
+
+  void _hover(PointerEvent event, {bool over = true}) {
+    if (event.kind != PointerDeviceKind.mouse) return;
+    final onEdge = over && event.localPosition.dy >= widget.height - rowEdgePx;
+    if (over == _hovered && onEdge == _onEdge) return;
+    setState(() {
+      _hovered = over;
+      _onEdge = onEdge;
+    });
+  }
 
   void _move(LongPressMoveUpdateDetails details) {
     if (!_dragging && details.localOffsetFromOrigin.dy.abs() < _dragSlop) {
@@ -144,52 +163,80 @@ class _RowLabelState extends State<RowLabel> {
       onTap: () => widget.actions.tapLabel(data.nslc),
       onLongPress: openMenu,
       excludeSemantics: true,
-      child: Listener(
-        onPointerCancel: (_) => _drop(commit: false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => widget.actions.tapLabel(data.nslc),
-          onLongPressStart: (_) => HapticFeedback.mediumImpact(),
-          onLongPressMoveUpdate: _move,
-          onLongPressEnd: _end,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: data.selected ? colors.raised : null,
-              border: Border(
-                left: BorderSide(
-                  width: 2,
-                  color: data.selected
-                      ? colors.accent
-                      : colors.background.withValues(alpha: 0),
-                ),
-                bottom: BorderSide(color: colors.border.withValues(alpha: 0.6)),
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(5, 0, 3, 1),
-              child: Row(
-                children: [
-                  Container(
-                    width: 2,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: data.status.level.colorOf(colors),
-                      borderRadius: QnRadius.allSmall,
-                    ),
-                  ),
-                  const SizedBox(width: 5),
-                  Expanded(child: _lines(context, l10n, reason, caption)),
-                  if (data.palette case final palette?)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(3, 6, 0, 6),
-                      child: SpectroGradientBar(
-                        palette: palette,
-                        axis: Axis.vertical,
-                        thickness: 5,
+      child: MouseRegion(
+        // The stage says how the pointer looks, here as over the plot.
+        cursor: MouseCursor.defer,
+        onHover: _hover,
+        onExit: (event) => _hover(event, over: false),
+        child: Listener(
+          onPointerCancel: (_) => _drop(commit: false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            supportedDevices: touchKinds,
+            onTap: () => widget.actions.tapLabel(data.nslc),
+            onLongPressStart: (_) => HapticFeedback.mediumImpact(),
+            onLongPressMoveUpdate: _move,
+            onLongPressEnd: _end,
+            child: Stack(
+              fit: StackFit.passthrough,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: data.selected
+                        ? colors.raised
+                        : _hovered
+                        ? colors.raised.withValues(alpha: 0.4)
+                        : null,
+                    border: Border(
+                      left: BorderSide(
+                        width: 2,
+                        color: data.selected
+                            ? colors.accent
+                            : colors.background.withValues(alpha: 0),
+                      ),
+                      bottom: BorderSide(
+                        color: colors.border.withValues(alpha: 0.6),
                       ),
                     ),
-                ],
-              ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(5, 0, 3, 1),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 2,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: data.status.level.colorOf(colors),
+                            borderRadius: QnRadius.allSmall,
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(child: _lines(context, l10n, reason, caption)),
+                        if (data.palette case final palette?)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(3, 6, 0, 6),
+                            child: SpectroGradientBar(
+                              palette: palette,
+                              axis: Axis.vertical,
+                              thickness: 5,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (_onEdge)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: rowEdgePx,
+                    child: ColoredBox(
+                      color: colors.accent.withValues(alpha: 0.55),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),

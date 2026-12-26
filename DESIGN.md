@@ -23,8 +23,8 @@ desktop's code differ, the code does.
   that holds their result.
 - **Status is an icon and a colour, never a colour alone.** Red means failed
   and nothing else.
-- **A disabled control says why.** There is no hover to explain it, so a tap or
-  a long press shows the reason.
+- **A disabled control says why.** A finger cannot hover over it, so a tap
+  or a long press shows the reason.
 - **Progress is measured or absent.** A bar is as long as a fraction the engine
   reported. An unknown total breathes; it never creeps forward.
 - **A trace that stopped is not drawn as live.** See
@@ -216,6 +216,11 @@ between the fingers.
 
 On the labels a pinch sets the height of the rows, which the desktop does with
 the edge of a label, and a long press that moves carries the row to another place.
+
+**A mouse or a trackpad does what the left column says**, also beside a finger.
+The same drag moves the time for a finger and draws a box for a mouse, so a plot
+has a recognizer for each, told apart by `shared/ui/pointer_input.dart`; a pencil
+is a finger. What a long press opens, the second button opens too.
 
 ## Components
 

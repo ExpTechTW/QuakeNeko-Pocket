@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -228,5 +229,42 @@ void main() {
     await tester.tap(find.text('Delete'));
     await tester.pump();
     expect(done, ['delete']);
+  });
+
+  testWidgets('a mouse opens a menu with the second button, and a click beside '
+      'it only closes it', (tester) async {
+    await pumpUi(
+      tester,
+      SizedBox(
+        width: 400,
+        height: 200,
+        child: QnContextMenu(
+          entries: (_, _) => [QnMenuItem(label: 'Delete', onPressed: () {})],
+          child: GestureDetector(
+            onTap: () => done.add('row'),
+            child: const ColoredBox(color: Color(0xFF000000)),
+          ),
+        ),
+      ),
+    );
+    final area = tester.getRect(find.byType(QnContextMenu));
+    Future<void> click(Offset at, {int buttons = kPrimaryButton}) async {
+      await tester.tapAt(
+        area.topLeft + at,
+        kind: PointerDeviceKind.mouse,
+        buttons: buttons,
+      );
+      await tester.pump();
+    }
+
+    await click(const Offset(100, 50), buttons: kSecondaryButton);
+    final first = tester.getTopLeft(find.byType(QnMenuList));
+    await click(const Offset(20, 100), buttons: kSecondaryButton);
+    expect(tester.getTopLeft(find.byType(QnMenuList)).dx, lessThan(first.dx));
+    await click(const Offset(300, 20));
+    expect(find.byType(QnMenuList), findsNothing);
+    expect(done, isEmpty);
+    await click(const Offset(300, 20));
+    expect(done, ['row']);
   });
 }

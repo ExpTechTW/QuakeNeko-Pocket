@@ -1,4 +1,4 @@
-/// What the fingers on the wave stage show while they are down.
+/// What a drag on the wave stage shows while it lasts.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -7,7 +7,11 @@ import 'package:quakeneko_pocket/features/wave/domain/wave_marks.dart';
 
 /// What a touch in progress draws over the plot. Positions are in the plot.
 sealed class StageTouch {
-  const StageTouch();
+  const StageTouch({this.byMouse = false});
+
+  /// Whether a mouse does it. A pointer covers nothing, so nothing is
+  /// magnified for it.
+  final bool byMouse;
 }
 
 /// A finger rests, or moves the time: the crosshair is under it.
@@ -51,7 +55,12 @@ final class ArmTouch extends StageTouch {
 @immutable
 final class MoveTouch extends StageTouch {
   /// [mark] is now at [time].
-  const MoveTouch({required this.at, required this.mark, required this.time});
+  const MoveTouch({
+    required this.at,
+    required this.mark,
+    required this.time,
+    super.byMouse,
+  });
 
   /// Where the finger is.
   final Offset at;
@@ -67,7 +76,12 @@ final class MoveTouch extends StageTouch {
 @immutable
 final class BoxTouch extends StageTouch {
   /// From [from] to [to] across the plot.
-  const BoxTouch({required this.at, required this.from, required this.to});
+  const BoxTouch({
+    required this.at,
+    required this.from,
+    required this.to,
+    super.byMouse,
+  });
 
   /// Where the finger is.
   final Offset at;
