@@ -1076,7 +1076,6 @@
   "reviewDeskOpening": "正在開啟審閱台…",
   "reviewDeskProbeFailed": "沒有任何資料來源回應，請檢查網路後重試。",
   "reviewDeskUnsavedClose": "關閉審閱台會失去這些變更。",
-  "reviewDeskUnsavedReplace": "載入其他資料會取代審閱台目前的內容，這些變更會不見。",
   "reviewDeskWindowAtNow": "時間窗已到現在",
   "settingsAboutCommit": "提交版本",
   "settingsAboutData": "資料、模型與字型",

@@ -78,7 +78,6 @@
     "review_desk.failed_title": "審閱台無法使用",
     "review_desk.failed": "引擎拒絕了要求：{error}",
     "review_desk.unsaved_close": "關閉審閱台會失去這些變更。",
-    "review_desk.unsaved_replace": "載入其他資料會取代審閱台目前的內容，這些變更會不見。",
     "review_desk.window_at_now": "時間窗已到現在",
     "review_desk.probe_failed": "沒有任何資料來源回應，請檢查網路後重試。",
     "review_desk.map_hint": "點一下測站即可選取，再點一下取消",

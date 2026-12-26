@@ -78,7 +78,6 @@
     "review_desk.failed_title": "Review desk not available",
     "review_desk.failed": "The engine refused: {error}",
     "review_desk.unsaved_close": "Closing the review desk loses these changes.",
-    "review_desk.unsaved_replace": "Loading something else replaces what is on the review desk, and these changes are lost.",
     "review_desk.window_at_now": "The window already ends now",
     "review_desk.probe_failed": "No archive answered. Check the connection and try again.",
     "review_desk.map_hint": "Tap a station to select it, tap again to take it back",

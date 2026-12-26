@@ -4024,10 +4024,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reviewDeskUnsavedClose => '검토 창을 닫으면 이 변경 사항이 사라집니다.';
 
   @override
-  String get reviewDeskUnsavedReplace =>
-      '다른 데이터를 불러오면 검토 창의 내용이 바뀌고 이 변경 사항이 사라집니다.';
-
-  @override
   String get reviewDeskWindowAtNow => '시간 창이 이미 현재까지입니다';
 
   @override

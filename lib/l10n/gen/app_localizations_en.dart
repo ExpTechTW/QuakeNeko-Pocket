@@ -4121,10 +4121,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Closing the review desk loses these changes.';
 
   @override
-  String get reviewDeskUnsavedReplace =>
-      'Loading something else replaces what is on the review desk, and these changes are lost.';
-
-  @override
   String get reviewDeskWindowAtNow => 'The window already ends now';
 
   @override

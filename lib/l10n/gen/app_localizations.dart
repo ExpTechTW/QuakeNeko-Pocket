@@ -6809,12 +6809,6 @@ abstract class AppLocalizations {
   /// **'Closing the review desk loses these changes.'**
   String get reviewDeskUnsavedClose;
 
-  /// review_desk.unsaved_replace (Pocket only)
-  ///
-  /// In en, this message translates to:
-  /// **'Loading something else replaces what is on the review desk, and these changes are lost.'**
-  String get reviewDeskUnsavedReplace;
-
   /// review_desk.window_at_now (Pocket only)
   ///
   /// In en, this message translates to:

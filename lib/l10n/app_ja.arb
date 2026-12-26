@@ -1076,7 +1076,6 @@
   "reviewDeskOpening": "レビューデスクを開いています…",
   "reviewDeskProbeFailed": "どのデータソースからも応答がありません。接続を確認して再試行してください。",
   "reviewDeskUnsavedClose": "レビューデスクを閉じると、これらの変更は失われます。",
-  "reviewDeskUnsavedReplace": "別のデータを読み込むとレビューデスクの内容が置き換わり、これらの変更は失われます。",
   "reviewDeskWindowAtNow": "時間範囲の終わりは現在です",
   "settingsAboutCommit": "コミット",
   "settingsAboutData": "データ・モデル・フォント",

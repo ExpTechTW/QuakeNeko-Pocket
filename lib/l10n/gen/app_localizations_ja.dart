@@ -4013,10 +4013,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reviewDeskUnsavedClose => 'レビューデスクを閉じると、これらの変更は失われます。';
 
   @override
-  String get reviewDeskUnsavedReplace =>
-      '別のデータを読み込むとレビューデスクの内容が置き換わり、これらの変更は失われます。';
-
-  @override
   String get reviewDeskWindowAtNow => '時間範囲の終わりは現在です';
 
   @override

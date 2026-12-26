@@ -78,7 +78,6 @@
     "review_desk.failed_title": "レビューデスクを使用できません",
     "review_desk.failed": "エンジンに拒否されました：{error}",
     "review_desk.unsaved_close": "レビューデスクを閉じると、これらの変更は失われます。",
-    "review_desk.unsaved_replace": "別のデータを読み込むとレビューデスクの内容が置き換わり、これらの変更は失われます。",
     "review_desk.window_at_now": "時間範囲の終わりは現在です",
     "review_desk.probe_failed": "どのデータソースからも応答がありません。接続を確認して再試行してください。",
     "review_desk.map_hint": "観測点をタップして選択、もう一度タップで解除",
