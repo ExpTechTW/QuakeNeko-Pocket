@@ -17,11 +17,14 @@ void main() {
   late FakeWindow window;
   late MonitorAlerts alerts;
   late List<ReviewRef> reviewed;
-  late Future<void> Function(ReviewRef event) review;
+  late Future<bool> Function(ReviewRef event) review;
 
   setUp(() {
     reviewed = [];
-    review = (event) async => reviewed.add(event);
+    review = (event) async {
+      reviewed.add(event);
+      return true;
+    };
   });
 
   Future<AppLocalizations> open(
@@ -86,7 +89,7 @@ void main() {
     tester,
   ) async {
     final l10n = await open(tester);
-    final done = Completer<void>();
+    final done = Completer<bool>();
     review = (event) {
       reviewed.add(event);
       return done.future;
@@ -98,7 +101,7 @@ void main() {
     expect(reviewed.single.id, 'qn1');
     expect(reviewed.single.kind, ReviewKind.auto);
     expect(alerts.queue, isNotEmpty);
-    done.complete();
+    done.complete(true);
     await tester.pump();
     expect(alerts.queue, isEmpty);
   });
@@ -111,7 +114,10 @@ void main() {
     await tester.pump();
     expect(alerts.queue, hasLength(1));
     // And it can be tried again.
-    review = (event) async => reviewed.add(event);
+    review = (event) async {
+      reviewed.add(event);
+      return true;
+    };
     await tester.tap(find.text(l10n.liveAlertReview));
     await tester.pump();
     expect(reviewed, hasLength(1));

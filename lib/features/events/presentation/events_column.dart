@@ -13,7 +13,6 @@ import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
 import 'package:quakeneko_pocket/features/events/domain/event_summary.dart';
 import 'package:quakeneko_pocket/features/events/presentation/auto_events_list.dart';
 import 'package:quakeneko_pocket/features/events/presentation/catalog_list.dart';
-import 'package:quakeneko_pocket/features/events/presentation/event_menu.dart';
 import 'package:quakeneko_pocket/features/events/presentation/event_parts.dart';
 import 'package:quakeneko_pocket/features/events/presentation/event_summary_card.dart';
 import 'package:quakeneko_pocket/features/events/presentation/events_column_controller.dart';
@@ -22,8 +21,6 @@ import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/shell/workspace_shell.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
-export 'package:quakeneko_pocket/features/events/presentation/event_menu.dart'
-    show OnExportEvent;
 export 'package:quakeneko_pocket/features/events/presentation/event_parts.dart'
     show OnReviewEvent;
 export 'package:quakeneko_pocket/features/events/presentation/events_column_controller.dart';
@@ -35,7 +32,6 @@ ShellTab<RightTab> eventsShellTab({
   required EventsColumnController controller,
   required OnReviewEvent onReview,
   required WidgetBuilder detailsBuilder,
-  OnExportEvent? onExport,
 }) => ShellTab(
   id: RightTab.event,
   label: l10n.eventpanelTitle,
@@ -45,7 +41,6 @@ ShellTab<RightTab> eventsShellTab({
     controller: controller,
     onReview: onReview,
     detailsBuilder: detailsBuilder,
-    onExport: onExport,
   ),
 );
 
@@ -275,7 +270,6 @@ class EventsColumn extends StatelessWidget {
     required this.controller,
     required this.onReview,
     required this.detailsBuilder,
-    this.onExport,
     super.key,
   });
 
@@ -288,9 +282,6 @@ class EventsColumn extends StatelessWidget {
   /// The open event's read-only cards, built while its details are unfolded.
   /// They stand in this column's own scroll region.
   final WidgetBuilder detailsBuilder;
-
-  /// See [EventSummaryCard.onExport].
-  final OnExportEvent? onExport;
 
   /// Below this height, unfolded details take the place of the list: the two
   /// together would leave neither a readable height.
@@ -324,7 +315,6 @@ class EventsColumn extends StatelessWidget {
               onDetails: (open) => controller.details = open,
               onReview: onReview,
               onOpenSaved: () => controller.group = EventGroup.saved,
-              onExport: onExport,
             );
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

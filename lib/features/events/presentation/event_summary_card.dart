@@ -12,9 +12,9 @@ import 'package:quakeneko_pocket/core/engine/session/engine_session.dart';
 import 'package:quakeneko_pocket/core/window/event_actions.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_controller.dart';
 import 'package:quakeneko_pocket/features/events/domain/event_summary.dart';
-import 'package:quakeneko_pocket/features/events/presentation/event_menu.dart';
 import 'package:quakeneko_pocket/features/events/presentation/event_parts.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
+import 'package:quakeneko_pocket/shared/event/event_menu.dart';
 import 'package:quakeneko_pocket/shared/event/magnitude_warning.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
@@ -32,7 +32,6 @@ class EventSummaryCard extends StatelessWidget {
     required this.onDetails,
     required this.onReview,
     required this.onOpenSaved,
-    this.onExport,
     super.key,
   });
 
@@ -50,9 +49,6 @@ class EventSummaryCard extends StatelessWidget {
 
   /// Shows the saved list.
   final VoidCallback onOpenSaved;
-
-  /// See [LiveEventMenu.onExport].
-  final OnExportEvent? onExport;
 
   @override
   Widget build(BuildContext context) {
@@ -142,11 +138,10 @@ class EventSummaryCard extends StatelessWidget {
               },
             ),
           ),
-          LiveEventMenu(
+          EventMenu(
             event: event,
-            onReview: () => onReview(event),
+            onOpenManual: () => onReview(event),
             onOpenSaved: onOpenSaved,
-            onExport: onExport,
           ),
           if (canExit)
             QnButton.icon(

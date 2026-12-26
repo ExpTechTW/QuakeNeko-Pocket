@@ -19,8 +19,9 @@ import 'package:quakeneko_pocket/features/events/presentation/monitor_alerts.dar
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
-/// Hands an alert's event to the review desk, and ends once the desk has it.
-typedef OnReviewAlert = Future<void> Function(ReviewRef event);
+/// Hands an alert's event to the review desk, and ends once the desk has it: true,
+/// or false when the user or the engine refused.
+typedef OnReviewAlert = Future<bool> Function(ReviewRef event);
 
 /// The newest waiting alert, `ML 3.4 自動定位 花蓮秀林 深 12 km 03:43:20`, with
 /// `+n` for the ones behind it; nothing while none waits.
@@ -85,10 +86,10 @@ class _BannerState extends State<_Banner> {
     setState(() => _handing = item.id);
     final alerts = widget.alerts;
     try {
-      await widget.onReview(
+      final taken = await widget.onReview(
         alertReviewRef(item, context.read<EngineSession>().monitorPicks.value),
       );
-      alerts.dismiss(item.id);
+      if (taken) alerts.dismiss(item.id);
     } on Object catch (error, stackTrace) {
       Log.handle(error, stackTrace, 'alert hand-off');
     }

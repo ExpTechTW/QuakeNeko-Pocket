@@ -124,91 +124,112 @@ class WindowTopBar extends StatelessWidget {
   final MenuController? gotoTime;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final unread = unreadProblems(
-      context.select((EngineSession session) => session.problems.value.count),
-      context.select((WorkspaceController page) => page.state.logSeen),
-    );
-    void openLog() {
-      context.read<WorkspaceController>().setLogSeen(
-        context.read<EngineSession>().problems.value.count,
-      );
-      onOpenLog();
-    }
+  Widget build(BuildContext context) => TopBarFrame(
+    brand: const Brand(),
+    role: role,
+    data: data,
+    monitor: monitor,
+    time: gotoTimeGroup(controller: gotoTime),
+    problems: problemsGroup(context, onOpenLog: onOpenLog),
+    actions: actions,
+    tools: toolsGroup(
+      context,
+      onOpenLog: onOpenLog,
+      onOpenSettings: onOpenSettings,
+    ),
+  );
+}
 
-    final problems = l10n.topProblems(n: unread);
-    return TopBarFrame(
-      brand: const Brand(),
-      role: role,
-      data: data,
-      monitor: monitor,
-      time: gotoTimeGroup(controller: gotoTime),
-      problems: unread == 0
-          ? null
-          : FittingGroup(
-              id: TopBarGroup.problems,
-              child: ProblemCount(
-                unread,
-                semanticLabel: problems,
-                onPressed: openLog,
-              ),
-              entries: (_) => [
-                QnMenuItem(
-                  label: problems,
-                  icon: Icons.warning_amber_rounded,
-                  onPressed: openLog,
-                ),
-              ],
-            ),
-      actions: actions,
-      tools: FittingGroup(
-        id: TopBarGroup.tools,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+int _unreadProblems(BuildContext context) => unreadProblems(
+  context.select((EngineSession session) => session.problems.value.count),
+  context.select((WorkspaceController page) => page.state.logSeen),
+);
+
+/// Opening the log counts as reading its problems.
+void _openLog(BuildContext context, VoidCallback onOpenLog) {
+  context.read<WorkspaceController>().setLogSeen(
+    context.read<EngineSession>().problems.value.count,
+  );
+  onOpenLog();
+}
+
+/// The problems nobody has read, for the top bar of the window of [context];
+/// null when there are none. The caller's build is run again when they change.
+FittingGroup<TopBarGroup>? problemsGroup(
+  BuildContext context, {
+  required VoidCallback onOpenLog,
+}) {
+  final unread = _unreadProblems(context);
+  if (unread == 0) return null;
+  final label = AppLocalizations.of(context).topProblems(n: unread);
+  void open() => _openLog(context, onOpenLog);
+  return FittingGroup(
+    id: TopBarGroup.problems,
+    child: ProblemCount(unread, semanticLabel: label, onPressed: open),
+    entries: (_) => [
+      QnMenuItem(
+        label: label,
+        icon: Icons.warning_amber_rounded,
+        onPressed: open,
+      ),
+    ],
+  );
+}
+
+/// The log and the settings, for the top bar of the window of [context].
+FittingGroup<TopBarGroup> toolsGroup(
+  BuildContext context, {
+  required VoidCallback onOpenLog,
+  required VoidCallback onOpenSettings,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final unread = _unreadProblems(context);
+  void openLog() => _openLog(context, onOpenLog);
+  return FittingGroup(
+    id: TopBarGroup.tools,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Stack(
           children: [
-            Stack(
-              children: [
-                QnButton.icon(
-                  icon: Icons.article_outlined,
-                  tooltip: l10n.panelLog,
-                  onPressed: openLog,
-                ),
-                if (unread > 0)
-                  PositionedDirectional(
-                    top: 6,
-                    end: 6,
-                    child: IgnorePointer(
-                      child: QnDot(
-                        semanticLabel: l10n.a11yUnread(n: unread),
-                        color: context.qnColors.danger,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
             QnButton.icon(
-              icon: Icons.settings_outlined,
-              tooltip: l10n.actionSettings,
-              onPressed: onOpenSettings,
+              icon: Icons.article_outlined,
+              tooltip: l10n.panelLog,
+              onPressed: openLog,
             ),
+            if (unread > 0)
+              PositionedDirectional(
+                top: 6,
+                end: 6,
+                child: IgnorePointer(
+                  child: QnDot(
+                    semanticLabel: l10n.a11yUnread(n: unread),
+                    color: context.qnColors.danger,
+                  ),
+                ),
+              ),
           ],
         ),
-        entries: (_) => [
-          QnMenuItem(
-            label: l10n.panelLog,
-            icon: Icons.article_outlined,
-            onPressed: openLog,
-          ),
-          QnMenuItem(
-            label: l10n.actionSettings,
-            icon: Icons.settings_outlined,
-            onPressed: onOpenSettings,
-          ),
-        ],
+        QnButton.icon(
+          icon: Icons.settings_outlined,
+          tooltip: l10n.actionSettings,
+          onPressed: onOpenSettings,
+        ),
+      ],
+    ),
+    entries: (_) => [
+      QnMenuItem(
+        label: l10n.panelLog,
+        icon: Icons.article_outlined,
+        onPressed: openLog,
       ),
-    );
-  }
+      QnMenuItem(
+        label: l10n.actionSettings,
+        icon: Icons.settings_outlined,
+        onPressed: onOpenSettings,
+      ),
+    ],
+  );
 }
 
 /// The mark, and on a wide window the name and the version of the engine.

@@ -168,7 +168,7 @@ class CatalogStatus extends StatelessWidget {
 /// the map looks at its epicentre.
 class CatalogRow extends StatelessWidget {
   /// The row of [item]. Without [onReview], Enter does what a tap does.
-  const CatalogRow(this.item, {this.onReview, super.key});
+  const CatalogRow(this.item, {this.onReview, this.onPickTime, super.key});
 
   /// The earthquake.
   final CatalogItem item;
@@ -176,14 +176,18 @@ class CatalogRow extends StatelessWidget {
   /// See [OnReviewEvent].
   final OnReviewEvent? onReview;
 
+  /// Takes the time around it, `t0`–`t1`, for the desk's history query. With
+  /// it a tap opens nothing.
+  final void Function(double t0, double t1)? onPickTime;
+
   void _open(BuildContext context) {
     context.read<WorkspaceController>().focusMap((
       lat: item.lat,
       lon: item.lon,
     ));
-    if (context.read<WindowScope>().desk case final desk?) {
+    if (onPickTime case final onPickTime?) {
       final (:t0, :t1) = reviewWindow(item.time);
-      desk.setPickTime(t0, t1);
+      onPickTime(t0, t1);
     } else {
       context.read<EventActions>().open(OpenAction.catalogEvent(item.id));
     }

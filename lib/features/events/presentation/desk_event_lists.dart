@@ -26,7 +26,10 @@ import 'package:quakeneko_pocket/shared/ui/ui.dart';
 /// long list scrolls inside a part of the screen of its own.
 class DeskEventLists extends StatefulWidget {
   /// The three lists.
-  const DeskEventLists({super.key});
+  const DeskEventLists({required this.onPickTime, super.key});
+
+  /// See [CatalogRow.onPickTime].
+  final void Function(double t0, double t1) onPickTime;
 
   @override
   State<DeskEventLists> createState() => _DeskEventListsState();
@@ -99,7 +102,10 @@ class _DeskEventListsState extends State<DeskEventLists> {
                   empty: isEmptyCatalog(catalog)
                       ? QnEmptyState(message: l10n.catalogNone)
                       : null,
-                  builder: (context, index) => CatalogRow(earthquakes[index]),
+                  builder: (context, index) => CatalogRow(
+                    earthquakes[index],
+                    onPickTime: widget.onPickTime,
+                  ),
                 ),
               ],
               QnSectionHeader(

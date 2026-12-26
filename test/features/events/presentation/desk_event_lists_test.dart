@@ -27,6 +27,10 @@ Map<String, Object?> _twoEvents([Map<String, Object?> over = const {}]) {
 }
 
 void main() {
+  late List<(double, double)> picked;
+
+  setUp(() => picked = []);
+
   Future<(FakeWindow, AppLocalizations)> open(
     WidgetTester tester, {
     Size size = const Size(844, 390),
@@ -39,7 +43,11 @@ void main() {
       window,
       size: size,
       language: language,
-      const Scaffold(body: SingleChildScrollView(child: DeskEventLists())),
+      Scaffold(
+        body: SingleChildScrollView(
+          child: DeskEventLists(onPickTime: (t0, t1) => picked.add((t0, t1))),
+        ),
+      ),
     );
     listNotices().forEach(window.engine.addNotice);
     window.engine.addNotice(notice('event', {'event': event ?? _twoEvents()}));
@@ -88,8 +96,7 @@ void main() {
     await tester.ensureVisible(find.text('mb 4.2'));
     await tester.tap(find.text('mb 4.2'));
     final (:t0, :t1) = reviewWindow(at);
-    final wanted = window.scope.desk!.pickTime;
-    expect((wanted?.t0, wanted?.t1), (t0, t1));
+    expect(picked, [(t0, t1)]);
     // Nothing after the list it asked for when it opened.
     expect(window.engine.lastArgs('event_command'), {
       'cmd': const EventCommand.listSavedEvents().toJson(),
