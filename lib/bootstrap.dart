@@ -1,6 +1,7 @@
 /// Initializes logging, orientation, and settings, then launches the app.
 library;
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -9,8 +10,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:quakeneko_pocket/app/app.dart';
 import 'package:quakeneko_pocket/core/di/shared_deps.dart';
+import 'package:quakeneko_pocket/core/display/secret_text.dart';
 import 'package:quakeneko_pocket/core/engine/bridge/api/engine.dart';
 import 'package:quakeneko_pocket/core/engine/bridge/frb_generated.dart';
+import 'package:quakeneko_pocket/core/engine/engine_commands.dart';
 import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
 import 'package:quakeneko_pocket/core/engine/engine_info.dart';
 import 'package:quakeneko_pocket/core/engine/rust_engine_hub.dart';
@@ -85,6 +88,18 @@ Future<EngineHub> _openEngine() async {
   );
 }
 
+/// Puts the app's warnings and errors into the engine's log, as the desktop
+/// does with those of its web view. That log hides secrets when it is shown
+/// and shared; what is sent is masked already, because it is also a file.
+void _forwardLog(EngineWindow engine) => Log.forwardTo(
+  (level, message) => unawaited(
+    // A failure here must not be logged: it would be sent here again.
+    engine
+        .frontendLog(level, maskSecrets(message))
+        .then<void>((_) {}, onError: (Object _) {}),
+  ),
+);
+
 /// Wires process-wide services and runs [QnpApp].
 Future<void> bootstrap() async {
   // First statement, and it has to stay first — see [Log.startClock].
@@ -115,6 +130,7 @@ Future<void> bootstrap() async {
       engineVersion: engineVersion(),
     );
     hub = await _openEngine();
+    _forwardLog(hub.live);
   } catch (error, stackTrace) {
     // The app still runs, and says that the engine is missing.
     Log.handle(error, stackTrace, 'engine unavailable');

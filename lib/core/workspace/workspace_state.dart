@@ -67,13 +67,13 @@ enum EventSection {
   /// The event lists.
   events,
 
-  /// 2, picks.
+  /// 3, picks.
   picks,
 
   /// 4, location.
   locate,
 
-  /// 3, magnitude.
+  /// 2, magnitude.
   magnitude,
 }
 

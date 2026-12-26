@@ -3,6 +3,8 @@
 /// The only file that imports page widgets. Navigate with [AppRoutes].
 library;
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +14,7 @@ import 'package:quakeneko_pocket/app/router/window_nav.dart';
 import 'package:quakeneko_pocket/app/window/app_windows.dart';
 import 'package:quakeneko_pocket/app/window/desk_window.dart';
 import 'package:quakeneko_pocket/app/window/helicorder_route.dart';
+import 'package:quakeneko_pocket/app/window/window_modals.dart';
 import 'package:quakeneko_pocket/app/window/window_page.dart';
 import 'package:quakeneko_pocket/core/window/window_scope.dart';
 import 'package:quakeneko_pocket/features/analysis/presentation/analysis_page.dart';
@@ -78,6 +81,7 @@ List<GoRoute> _pagesOver(WindowMode window) {
         onBack: context.pop,
         onOpenResponses: () =>
             WindowNav(context, window).settings(SettingsSection.responses),
+        onImportResponses: (paths) => unawaited(askResponses(context, paths)),
       );
     }),
     page(AppRoutes.logSegment, (_, _) => const LogPage()),

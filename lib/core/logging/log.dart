@@ -6,6 +6,7 @@
 ///     [5:32:38][WARN]    : message
 library;
 
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -14,8 +15,9 @@ import 'package:talker_flutter/talker_flutter.dart';
 /// Application-wide logging facade.
 ///
 /// Uncaught Flutter and async errors are captured by [installErrorHandlers].
-/// There is no on-disk log and no crash reporter: a line lives in memory and
-/// on the console.
+/// There is no crash reporter: a line lives in memory and on the console.
+/// Warnings and errors also go to the engine's log once it runs ([forwardTo]),
+/// which is the one on disk and on the log page.
 abstract final class Log {
   /// Monotonic stopwatch for "how long after launch" markers.
   ///
@@ -78,6 +80,45 @@ abstract final class Log {
   /// Records a caught exception.
   static void handle(Object error, [StackTrace? stackTrace, String? message]) {
     talker.handle(error, stackTrace, message);
+  }
+
+  /// Sends every warning and error to [sink] as well, from the first one of
+  /// this run on.
+  ///
+  /// [sink] gets `warn` or `error` and one line of text. It must not log: that
+  /// line would come back to it.
+  static StreamSubscription<void> forwardTo(
+    void Function(String level, String message) sink,
+  ) {
+    void forward(TalkerData data) {
+      final level = switch (data.logLevel) {
+        LogLevel.warning => 'warn',
+        LogLevel.error || LogLevel.critical => 'error',
+        // An exception that was caught carries no level.
+        null when (data.exception ?? data.error) != null => 'error',
+        _ => null,
+      };
+      if (level != null) sink(level, _oneLine(data));
+    }
+
+    talker.history.toList().forEach(forward);
+    return talker.stream.listen(forward);
+  }
+
+  /// The message, the error, and where it was thrown.
+  static String _oneLine(TalkerData data) {
+    final where = '${data.stackTrace ?? ''}'
+        .split('\n')
+        .where((frame) => frame.contains('package:quakeneko_pocket/'))
+        .map((frame) => frame.replaceFirst(RegExp(r'^#\d+\s+'), '').trim())
+        .firstOrNull;
+    return [
+      [
+        if (data.message case final message? when message.isNotEmpty) message,
+        if (data.exception ?? data.error case final error?) '$error',
+      ].join(': ').replaceAll(RegExp(r'\s+'), ' '),
+      if (where != null) 'at $where',
+    ].join(' ');
   }
 
   static const _repeatLimit = 8;
