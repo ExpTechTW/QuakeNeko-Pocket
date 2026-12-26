@@ -404,7 +404,12 @@ class HelicorderPageState extends State<HelicorderPage> {
           onSelected: setKind,
           segments: [
             for (final (kind, letter) in _kinds)
-              QnSegment(value: kind, label: letter),
+              QnSegment(
+                value: kind,
+                label: letter,
+                semanticLabel: _kindName(l10n, kind),
+                tooltip: _kindName(l10n, kind),
+              ),
           ],
         ),
         entries: (_) => [
