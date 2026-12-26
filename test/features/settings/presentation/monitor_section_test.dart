@@ -170,6 +170,31 @@ void main() {
     expect(find.text(l10n.settingsNotificationsDenied), findsNothing);
   });
 
+  testWidgets('a permission given elsewhere is seen on the way back', (
+    tester,
+  ) async {
+    var allowed = false;
+    final l10n = await show(
+      tester,
+      FakeWindow(),
+      page: SettingsPage(
+        initialSection: SettingsSection.monitor,
+        notifications: (
+          granted: () async => allowed,
+          request: () async => allowed,
+        ),
+      ),
+    );
+    expect(find.text(l10n.settingsNotificationsDenied), findsOneWidget);
+
+    // The system's own question and its settings both take the focus.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    allowed = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.settingsNotificationsDenied), findsNothing);
+  });
+
   testWidgets('the sound can be heard where the app can play it', (
     tester,
   ) async {

@@ -83,8 +83,12 @@ class _MonitorSectionState extends State<MonitorSection> {
     _window = FollowedText(texts.window);
     _exclude = FollowedText(texts.exclude);
     _config.monitor.addListener(_follow);
-    // The system may end the app once it is hidden, with a field still open.
-    _lifecycle = AppLifecycleListener(onHide: _commit);
+    _lifecycle = AppLifecycleListener(
+      // The system may end the app once it is hidden, with a field still open.
+      onHide: _commit,
+      // The user may come from the system's settings.
+      onResume: () => unawaited(_look()),
+    );
     unawaited(_look());
   }
 
