@@ -1,6 +1,7 @@
 /// Events for this feature's tests, read from the engine's own JSON.
 library;
 
+import 'package:quakeneko_pocket/core/engine/engine_notice.dart';
 import 'package:quakeneko_pocket/core/engine/model/event.dart';
 import 'package:quakeneko_pocket/core/engine/model/monitor.dart';
 
@@ -99,3 +100,89 @@ const Map<String, Object?> fewStations = {
   'key': 'event.mag_warning.few_stations',
   'args': {'n': '2'},
 };
+
+/// The `auto_events` notice's items for [auto].
+Map<String, Object?> autoJson(
+  String id, [
+  Map<String, Object?> over = const {},
+]) => autoItem(id, {'origin': autoOrigin(), ...over});
+
+/// Everything the event column lists: two automatic events, two earthquakes,
+/// one saved event reviewed from the first.
+List<EngineNotice> listNotices() => [
+  notice('monitor', {'monitor': runningMonitor}),
+  notice('auto_events', {
+    'items': [
+      autoJson('qn2', {
+        'revision': 3,
+        'place': '花蓮縣秀林鄉近海東方 12 公里',
+        'magnitude': {
+          'value': 6.3,
+          'type': 'Mw',
+          'lower_bound': true,
+          'warnings': [fewStations],
+        },
+      }),
+      autoJson('qn1', {'status': 'final'}),
+    ],
+  }),
+  notice('catalog', {
+    'catalog': {
+      'state': 'ready',
+      'fetched_at': at,
+      'message': null,
+      'items': [
+        {
+          'id': 'us1',
+          'time': at,
+          'lat': 23.5,
+          'lon': 121.4,
+          'depth_km': 12.5,
+          'magnitude': 4.2,
+          'mag_type': 'mb',
+          'place': '18 km SSE of Hualien City, Taiwan',
+        },
+        {
+          'id': 'us2',
+          'time': at - 3600,
+          'lat': 22.5,
+          'lon': 120.4,
+          'depth_km': null,
+          'magnitude': null,
+          'mag_type': null,
+          'place': 'Taiwan region',
+        },
+      ],
+    },
+  }),
+  notice('saved_events', {
+    'dir': '/events',
+    'items': [savedJson()],
+  }),
+];
+
+/// A saved event reviewed from the automatic event `qn1`.
+Map<String, Object?> savedJson() => {
+  'path': '/events/20261109T194320Z_ML34.json',
+  'name': '20261109T194320Z_ML34.json',
+  'time': at,
+  'magnitude': 3.4,
+  'mag_type': 'ML',
+  'n_picks': 14,
+  'located': true,
+  'lat': 23.9,
+  'lon': 121.6,
+  'source': {'kind': 'auto', 'id': 'qn1'},
+};
+
+/// An `event` notice of a view with [over].
+EngineNotice eventNotice([Map<String, Object?> over = const {}]) =>
+    notice('event', {
+      'event': {
+        'current_id': 'e1',
+        'events': [
+          {'id': 'e1', 'number': 1},
+        ],
+        ...over,
+      },
+    });
