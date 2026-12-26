@@ -32,8 +32,8 @@ jobs:
       # version.sh counts commits. Nothing here pushes, and every step after
       # checkout runs code the branch under test controls, so the job token is
       # not left in .git/config. fetch-depth: 0 already maps every branch onto
-      # refs/remotes/origin. A later fetch would be anonymous, and this
-      # repository is private, so the steps below read those refs.
+      # refs/remotes/origin, so the steps below read those refs and fetch
+      # nothing more.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0

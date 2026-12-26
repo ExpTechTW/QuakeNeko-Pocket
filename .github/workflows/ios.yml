@@ -4,8 +4,8 @@ name: Build iOS
 # upload an IPA: without a signature nobody can install it. ci.yml is the
 # gate that has to be green.
 #
-# Private-repository macOS minutes are the expensive ones, so a pull request
-# or a push to main runs this only when an input of the device build changed.
+# A device build is slow and macOS runners are few, so a pull request or a push
+# to main runs this only when an input of the device build changed.
 # `workflow_dispatch` is not filtered. `lib/` is deliberately not an input:
 # a Dart error fails ci.yml's analyze and tests first, and what can break the
 # native build arrives through ios/, rust/ or a pubspec change.
