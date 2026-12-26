@@ -40,7 +40,8 @@ class _NoDesk extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ColoredBox(
+    // A page is not in a `Material`, and text outside one is drawn as an error.
+    return Material(
       color: context.qnColors.background,
       child: SafeArea(
         child: Stack(
