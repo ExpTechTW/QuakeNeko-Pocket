@@ -78,7 +78,7 @@ mod tests {
     #[test]
     fn an_archive_from_the_desktop_is_applied_everywhere() {
         let hub = smoke_hub();
-        let desk = hub.open_desk();
+        let desk = hub.open_desk().expect("a desk");
         let (main_page, main_rx) = page_channel();
         let (desk_page, desk_rx) = page_channel();
         hub.live.subscribe(main_page);

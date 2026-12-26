@@ -1,4 +1,4 @@
-/// The two windows, and what has to run whatever page is in front.
+/// The windows, and what has to run whatever page is in front.
 library;
 
 import 'dart:async';
@@ -19,7 +19,7 @@ import 'package:quakeneko_pocket/features/inspector/presentation/auto_locate_con
 import 'package:quakeneko_pocket/features/review/presentation/review_desk_controller.dart';
 import 'package:quakeneko_pocket/features/review/presentation/review_handoff.dart';
 
-/// Owns the monitor wall and the desk for as long as the app runs.
+/// Owns the monitor wall and the desks for as long as the app runs.
 final class AppWindows {
   /// Over [deps]. [folded] is how the panels start before the user's layout is
   /// known. [showDesk] and [showWall] bring a window to the front.
@@ -69,29 +69,28 @@ final class AppWindows {
   /// The alerts nobody has dealt with.
   late final MonitorAlerts alerts;
 
-  /// The desk's owner.
+  /// The desks' owner.
   late final DeskHost host;
 
-  /// The ways to the desk and out of it.
+  /// The ways to a desk and out of it.
   late final ReviewHandoff handoff;
 
-  AutoLocateController? _autoLocate;
+  final Map<WindowScope, AutoLocateController> _autoLocate = {};
 
-  /// What locates the open desk's event by itself; null while there is none.
-  AutoLocateController? get autoLocate => _autoLocate;
+  /// What locates the event of [desk] by itself; null once it has closed, and
+  /// on the monitor wall.
+  AutoLocateController? autoLocateOf(WindowScope desk) => _autoLocate[desk];
 
   void _onDeskOpen(WindowScope desk) {
     ReviewDeskController.attach(desk);
-    final locate = _autoLocate = AutoLocateController.attach(desk);
+    _autoLocate[desk] = AutoLocateController.attach(desk);
     desk
       ..attach(followLocation(desk))
-      ..attach(() {
-        if (identical(_autoLocate, locate)) _autoLocate = null;
-      });
+      ..attach(() => _autoLocate.remove(desk));
   }
 
-  /// Hands the event of an alert to the desk. False when the user kept the
-  /// desk as it was, or the engine refused: the alert is then not dealt with.
+  /// Hands the event of an alert to a desk. False when the user kept the desks
+  /// as they were, or the engine refused: the alert is then not dealt with.
   Future<bool> reviewAlert(ReviewRef event) {
     final done = Completer<bool>();
     var before = HandoffStep.opening;
@@ -111,7 +110,7 @@ final class AppWindows {
     return done.future.whenComplete(() => handoff.removeListener(check));
   }
 
-  /// Ends both windows.
+  /// Ends every window.
   void dispose() {
     handoff.dispose();
     host.dispose();

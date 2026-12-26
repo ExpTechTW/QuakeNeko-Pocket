@@ -419,22 +419,21 @@ pub(crate) mod tests {
         hub.shutdown_all();
     }
 
-    /// The desk is opened by the command too, and its answer is the label
-    /// the desk's stream and commands are asked for with.
+    /// Only the command opens a desk, and its answer is the label the desk's
+    /// stream and commands are asked for with.
     #[test]
     fn open_manual_window_answers_the_desks_label() {
         let hub = smoke_hub();
         let open = |args: Value| call(&hub, "main", "open_manual_window", &args);
         assert_eq!(open(json!({})), Ok(json!("manual-1")));
-        assert_eq!(open(json!({"event": null})), Ok(json!("manual-1")));
-        assert_eq!(hub.open_desk(), "manual-1");
+        assert_eq!(open(json!({"event": null})), Ok(json!("manual-2")));
         assert!(open(json!({"event": {"kind": "auto"}})).is_err());
         assert_eq!(
             open(json!({
                 "event": {"kind": "auto", "id": "a", "time": 1.0, "stations": []},
                 "tab": "events",
             })),
-            Ok(json!("manual-1"))
+            Ok(json!("manual-2"))
         );
         hub.shutdown_all();
     }

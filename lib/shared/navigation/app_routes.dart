@@ -6,8 +6,8 @@ library;
 
 import 'package:quakeneko_pocket/core/window/event_actions.dart';
 
-/// The monitor wall is the root, the review desk stands over it, and every
-/// other page over the window it was opened from: the same page shows the
+/// The monitor wall is the root, the review desk on show stands over it, and
+/// every other page over the window it was opened from: the same page shows the
 /// desk's data over the desk.
 ///
 /// Go to a window (`context.go`), so that nothing is left between the two.
@@ -18,7 +18,7 @@ abstract final class AppRoutes {
   /// The monitor wall.
   static const String wall = '/wall';
 
-  /// The review desk.
+  /// The review desk: whichever is on show, there is one path for all.
   static const String desk = '$wall/$deskSegment';
 
   /// The desk below the wall.

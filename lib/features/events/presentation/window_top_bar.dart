@@ -27,6 +27,7 @@ class LiveTopBar extends StatelessWidget {
     required this.onManageSources,
     required this.onOpenLog,
     required this.onOpenSettings,
+    this.desks,
     this.gotoTime,
     super.key,
   });
@@ -34,8 +35,11 @@ class LiveTopBar extends StatelessWidget {
   /// See [TopBarFrame.role].
   final Widget role;
 
-  /// Opens the review desk.
+  /// Opens a review desk, while [desks] is null.
   final VoidCallback onOpenReview;
+
+  /// The open review desks and the way to another; null while there is none.
+  final List<QnMenuEntry> Function(BuildContext context)? desks;
 
   /// Opens the settings of the sources.
   final VoidCallback onManageSources;
@@ -57,25 +61,41 @@ class LiveTopBar extends StatelessWidget {
       ..select((EngineSession session) => session.monitor.value?.state)
       ..select((ConfigMirror config) => config.status.value)
       ..select((ConfigMirror config) => config.sourceRows.value);
+    final desks = this.desks;
     return WindowTopBar(
       role: role,
       data: sourceGroup(onManage: onManageSources),
       monitor: monitorGroup(),
       actions: FittingGroup(
         id: TopBarGroup.actions,
-        child: QnButton(
-          label: l10n.liveShellOpenReview,
-          icon: Icons.open_in_new,
-          variant: QnButtonVariant.primary,
-          tooltip: l10n.liveShellOpenReviewTip,
-          onPressed: onOpenReview,
-        ),
-        entries: (_) => [
-          QnMenuItem(
-            label: l10n.liveShellOpenReview,
-            icon: Icons.open_in_new,
-            onPressed: onOpenReview,
-          ),
+        child: desks == null
+            ? QnButton(
+                label: l10n.liveShellOpenReview,
+                icon: Icons.open_in_new,
+                variant: QnButtonVariant.primary,
+                tooltip: l10n.liveShellOpenReviewTip,
+                onPressed: onOpenReview,
+              )
+            : QnMenuButton(
+                label: l10n.liveShellOpenReview,
+                icon: Icons.open_in_new,
+                variant: QnButtonVariant.primary,
+                tooltip: l10n.liveShellOpenReviewTip,
+                entries: desks,
+              ),
+        entries: (context) => [
+          if (desks == null)
+            QnMenuItem(
+              label: l10n.liveShellOpenReview,
+              icon: Icons.open_in_new,
+              onPressed: onOpenReview,
+            )
+          else
+            QnMenuItem.submenu(
+              label: l10n.liveShellOpenReview,
+              icon: Icons.open_in_new,
+              children: desks(context),
+            ),
         ],
       ),
       onOpenLog: onOpenLog,

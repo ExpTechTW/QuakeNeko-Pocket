@@ -217,7 +217,7 @@ String? _worded(String? text) {
 
 /// The automatic events a saved event was reviewed from.
 ///
-/// The saved list is sent again after every save in either window, so the mark
+/// The saved list is sent again after every save in any window, so the mark
 /// on the monitor's rows follows a review by itself.
 Set<String> reviewedAutoIds(SavedEventsView? saved) => {
   for (final item in saved?.items ?? const <SavedEvent>[])

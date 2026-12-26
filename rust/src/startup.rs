@@ -46,13 +46,13 @@ pub(crate) fn hub() -> Result<Arc<ShellHub>, String> {
 }
 
 /// Opens the hub, or hands a new page the one that is running, without the
-/// desk its predecessor may have had open.
+/// desks its predecessor may have had open.
 pub(crate) fn open(dirs: &HubDirs) -> Result<(), String> {
     let _one = lock(&OPENING);
     let running = lock(&HUB).clone();
     if let Some(hub) = running {
         log::info!("the engine is already running; a new page takes it over");
-        hub.close_any_desk();
+        hub.close_all_desks();
         hub.resume();
         return Ok(());
     }
@@ -83,7 +83,7 @@ pub(crate) fn open(dirs: &HubDirs) -> Result<(), String> {
     ));
     spawn_forwarder(&live);
     let hub = ShellHub::new(live, Some(dirs.cache.clone()), Some(dirs.events.clone()));
-    // Every engine fills its stations once the catalogue is in, the desk's
+    // Every engine fills its stations once the catalogue is in, the desks'
     // too (docs/STATE.md D19). There is no seed file, as in the packaged
     // desktop app: the first run downloads it.
     let weak = Arc::downgrade(&hub);
@@ -96,36 +96,42 @@ pub(crate) fn open(dirs: &HubDirs) -> Result<(), String> {
     Ok(())
 }
 
-/// How long [`close`] waits. A travel-time table being built cannot be
-/// interrupted and takes up to minutes, and the engine waits for it.
+/// How long [`within_close_limit`] waits. A travel-time table being built
+/// cannot be interrupted and takes up to minutes, and the engine waits for it.
 const CLOSE_LIMIT: Duration = Duration::from_secs(2);
 
-/// Stops both engines and the clock. The next [`open`] starts anew.
+/// Runs `stop`, which stops engines, and waits for it for [`CLOSE_LIMIT`] at
+/// most. What takes longer ends on its own thread, so nobody waits for an
+/// engine's last table or download; the engine takes no more commands by then.
+pub(crate) fn within_close_limit(stop: impl FnOnce() + Send + 'static) {
+    let (done, closed) = mpsc::channel();
+    let spawned = thread::Builder::new()
+        .name("qn-close".into())
+        .spawn(move || {
+            stop();
+            let _ = done.send(());
+        });
+    match spawned {
+        Ok(_) if closed.recv_timeout(CLOSE_LIMIT).is_err() => {
+            log::info!("the engine is still finishing its last work");
+        }
+        Ok(_) => {}
+        // Dropping `stop` has dropped the shells it held, which stops them.
+        Err(err) => log::warn!("cannot start a thread to close the engine: {err}"),
+    }
+}
+
+/// Stops every engine and the clock. The next [`open`] starts anew.
 ///
-/// Android can end the activity and start another in the same process. The
-/// new page must not wait for the old engine's last table, so what is not
-/// done within [`CLOSE_LIMIT`] ends on its own thread; the network and the
-/// timers are gone by then.
+/// Android can end the activity and start another in the same process, and
+/// the new page must not wait for the old engine's last work
+/// ([`within_close_limit`]); the network and the timers are gone by then.
 pub(crate) fn close() {
     let _one = lock(&OPENING);
     let hub = lock(&HUB).take();
     if let Some(hub) = hub {
         log::info!("engine shutting down");
-        let (done, closed) = mpsc::channel();
-        let spawned = thread::Builder::new()
-            .name("qn-close".into())
-            .spawn(move || {
-                hub.shutdown_all();
-                let _ = done.send(());
-            });
-        match spawned {
-            Ok(_) if closed.recv_timeout(CLOSE_LIMIT).is_err() => {
-                log::info!("the engine is still finishing its last work");
-            }
-            Ok(_) => {}
-            // Dropping the hub has stopped the engines by now.
-            Err(err) => log::warn!("cannot start a thread to close the engine: {err}"),
-        }
+        within_close_limit(move || hub.shutdown_all());
     }
     logging::flush();
 }
@@ -323,7 +329,7 @@ mod tests {
         hub.resume();
         wait("fresh frame after a return", 150, &mut fresh_frame);
 
-        let label = hub.open_desk();
+        let label = hub.open_desk().expect("a desk");
         let desk = hub.shell_for(&label).expect("desk");
         assert!(
             desk.engine

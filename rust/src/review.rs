@@ -1,11 +1,11 @@
 // Upstream: apps/desktop/src-tauri/src/review.rs @ 184864688fc68a67149dc696f9f10ed333f5e7d7
 
-//! The review hand-off (docs/UI_REDESIGN.md 3.2): the event the review desk
-//! is asked to review, and whether it can take it.
+//! The review hand-off (docs/UI_REDESIGN.md 3.2): the event a review desk is
+//! asked to review, and the desk that gets it.
 //!
-//! `open_manual_window{event}` names the event; a review desk without unsaved
-//! changes is handed it (a `review` notice to that window only), and opened
-//! first when there is none. The page builds the data scope from the
+//! `open_manual_window{event}` names the event; an open desk without unsaved
+//! changes is handed it (a `review` notice to that window only), otherwise a
+//! new desk is opened for it. The page builds the data scope from the
 //! reference (upstream `src/state/review.ts`).
 
 use serde::Serialize;
@@ -152,33 +152,47 @@ pub(crate) fn workspace_dirty(event_notice: Option<&Value>) -> bool {
 }
 
 /// Where `open_manual_window` goes.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum DeskChoice {
-    /// The desk, opened first when there is none.
-    Use,
-    /// Nowhere: the desk has unsaved changes.
-    Refuse,
+    /// Hand this open desk the reference.
+    Reuse(String),
+    /// Open a new desk.
+    Open,
 }
 
-/// The decision of `open_manual_window`, without windows. `open` is the open
-/// desk's state: whether its workspace has unsaved changes
-/// ([`workspace_dirty`]), `None` when there is no desk.
+/// The number in a `manual-<n>` label.
+fn desk_number(label: &str) -> Option<u64> {
+    label.strip_prefix("manual-")?.parse().ok()
+}
+
+/// The decision of `open_manual_window`, without windows. `open` lists the
+/// desks open now, each with whether its workspace has unsaved changes
+/// ([`workspace_dirty`]), in any order.
 ///
-/// The desktop goes to the newest manual window without unsaved changes, and
-/// opens another one when every window has some. With one desk that second
-/// case has nowhere to go. Without an event there is nothing to load over the
-/// changes, so the open desk is shown as it is.
-pub(crate) fn choose_desk(has_event: bool, open: Option<bool>) -> DeskChoice {
-    if has_event && open == Some(true) {
-        DeskChoice::Refuse
-    } else {
-        DeskChoice::Use
+/// - Without an event (the top bar's plain open, a time range): a new desk.
+/// - With one: the newest open desk without unsaved changes, so a desk is
+///   used again rather than doubled; when every open desk has unsaved
+///   changes, or none is open, a new one.
+pub(crate) fn choose_desk(has_event: bool, open: &[(String, bool)]) -> DeskChoice {
+    if !has_event {
+        return DeskChoice::Open;
     }
+    open.iter()
+        .filter(|(_, dirty)| !dirty)
+        .filter_map(|(label, _)| desk_number(label).map(|n| (n, label)))
+        .max_by_key(|(n, _)| *n)
+        .map_or(DeskChoice::Open, |(_, label)| {
+            DeskChoice::Reuse(label.clone())
+        })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn desks(list: &[(&str, bool)]) -> Vec<(String, bool)> {
+        list.iter().map(|(l, d)| ((*l).to_string(), *d)).collect()
+    }
 
     #[test]
     fn parses_each_kind_with_time_and_stations() {
@@ -290,12 +304,48 @@ mod tests {
     }
 
     #[test]
-    fn an_event_never_replaces_unsaved_changes() {
-        assert_eq!(choose_desk(true, None), DeskChoice::Use);
-        assert_eq!(choose_desk(true, Some(false)), DeskChoice::Use);
-        assert_eq!(choose_desk(true, Some(true)), DeskChoice::Refuse);
-        // A plain open loads nothing.
-        assert_eq!(choose_desk(false, None), DeskChoice::Use);
-        assert_eq!(choose_desk(false, Some(true)), DeskChoice::Use);
+    fn a_plain_open_always_opens_a_new_window() {
+        assert_eq!(choose_desk(false, &[]), DeskChoice::Open);
+        assert_eq!(
+            choose_desk(false, &desks(&[("manual-1", false)])),
+            DeskChoice::Open
+        );
+    }
+
+    #[test]
+    fn an_event_goes_to_the_newest_open_window_without_unsaved_changes() {
+        assert_eq!(choose_desk(true, &[]), DeskChoice::Open);
+        assert_eq!(
+            choose_desk(true, &desks(&[("manual-1", false)])),
+            DeskChoice::Reuse("manual-1".into())
+        );
+        assert_eq!(
+            choose_desk(true, &desks(&[("manual-1", true)])),
+            DeskChoice::Open
+        );
+        // Newest by number, not by label text or list order.
+        assert_eq!(
+            choose_desk(
+                true,
+                &desks(&[
+                    ("manual-10", false),
+                    ("manual-2", false),
+                    ("manual-9", true)
+                ])
+            ),
+            DeskChoice::Reuse("manual-10".into())
+        );
+        assert_eq!(
+            choose_desk(
+                true,
+                &desks(&[("manual-3", true), ("manual-1", false), ("manual-2", true)])
+            ),
+            DeskChoice::Reuse("manual-1".into())
+        );
+        // Only manual windows are review desks.
+        assert_eq!(
+            choose_desk(true, &desks(&[("main", false), ("helicorder-1", false)])),
+            DeskChoice::Open
+        );
     }
 }

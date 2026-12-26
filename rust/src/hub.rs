@@ -1,11 +1,11 @@
 // Upstream: apps/desktop/src-tauri/src/hub.rs @ 184864688fc68a67149dc696f9f10ed333f5e7d7
 
-//! The live shell and the review desk's shell, routed by window label.
+//! The live shell and the review desks' shells, routed by window label.
 //!
-//! The desktop opens any number of manual windows, and helicorder and
-//! analysis windows with labels of their own. A phone shows one window at a
-//! time, so there is one desk, and the other two are routes that use the
-//! label of the window they were opened from.
+//! A desk is what the desktop calls a manual window. A phone shows one window
+//! at a time but keeps several desks, up to [`MAX_DESKS`]. The desktop's
+//! helicorder and analysis windows are routes here, and use the label of the
+//! window they were opened from.
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -23,11 +23,30 @@ use crate::notice::{
 };
 use crate::review::{DeskChoice, EventRef, choose_desk, workspace_dirty};
 use crate::shell::Shell;
+use crate::startup::within_close_limit;
 
 /// The live window's label, the desktop's.
 pub(crate) const MAIN_WINDOW: &str = "main";
 
-/// The review desk while it is open.
+/// The most review desks open at once. The desktop has no limit; a phone ends
+/// the app that takes too much memory, and every desk is an engine with the
+/// samples, frames and results of its events.
+///
+/// Measured with `what_a_desk_costs`, a release build on a Mac: an empty desk
+/// takes under 1 MB. One with three minutes of 24 stations (72 channels at
+/// 100 Hz), every row drawn as a spectrogram, picked and located, takes about
+/// 60 MB. The first automatic picks of the process add some 250 MB once, for
+/// the picker's model and the travel-time tables. Four such desks come to
+/// 0.5 GB, next to the page's own maps and frames, and a longer event costs
+/// more in proportion. That is as much as this app should ask of a phone for
+/// desks of which one at most is on screen.
+pub(crate) const MAX_DESKS: usize = 4;
+
+/// What opening one more is refused with. A key and not a sentence: the page
+/// asks the user which desk to close.
+pub(crate) const DESK_LIMIT: &str = "desk_limit";
+
+/// A review desk while it is open.
 struct Desk {
     /// `manual-<n>`, as the desktop labels its manual windows. The number
     /// grows with each desk opened, so a command that was on its way to a
@@ -37,7 +56,7 @@ struct Desk {
 }
 
 /// The live streaming shell, which keeps running for the whole process, and
-/// the review desk, an offline engine of its own while it is open.
+/// the review desks, each an offline engine of its own while it is open.
 pub(crate) struct ShellHub {
     /// This hub, for the shells it lists ([`Shell::hub`]).
     me: Weak<ShellHub>,
@@ -47,8 +66,10 @@ pub(crate) struct ShellHub {
     /// The settings file a backup preview read, kept for `apply` under its
     /// token (docs/STATE.md 3.5): one at a time, for ten minutes.
     pub(crate) backups: BackupTokens,
-    desk: Mutex<Option<Desk>>,
-    /// Held while a desk opens, so two requests at once open one.
+    /// In the order they were opened.
+    desks: Mutex<Vec<Desk>>,
+    /// Held while a desk opens, so two requests at once stay within
+    /// [`MAX_DESKS`].
     opening: Mutex<()>,
     /// Cache directory (FDSN / global catalog caches).
     data_dir: Option<PathBuf>,
@@ -57,7 +78,7 @@ pub(crate) struct ShellHub {
 }
 
 impl ShellHub {
-    /// The hub around `live`, whose shared state the desk gets too.
+    /// The hub around `live`, whose shared state the desks get too.
     /// Starts the `qn-shared` thread, which publishes the settings view and
     /// the responses summary into every shell, now and after each change,
     /// and sends `RefreshResponses` to every engine when the response epochs
@@ -75,7 +96,7 @@ impl ShellHub {
                 live,
                 shared,
                 backups: BackupTokens::new(),
-                desk: Mutex::new(None),
+                desks: Mutex::new(Vec::new()),
                 opening: Mutex::new(()),
                 data_dir,
                 events_dir,
@@ -87,19 +108,15 @@ impl ShellHub {
         hub
     }
 
-    /// The live shell, and the desk's while it is open.
+    /// The live shell, and every open desk's.
     pub(crate) fn shells(&self) -> Vec<Arc<Shell>> {
         let mut shells = vec![Arc::clone(&self.live)];
-        shells.extend(
-            lock(&self.desk)
-                .as_ref()
-                .map(|desk| Arc::clone(&desk.shell)),
-        );
+        shells.extend(lock(&self.desks).iter().map(|desk| Arc::clone(&desk.shell)));
         shells
     }
 
     /// The global station catalogue has loaded: every engine fills its
-    /// stations from it, the desk's included (docs/STATE.md D19).
+    /// stations from it, the desks' included (docs/STATE.md D19).
     pub(crate) fn global_catalog_ready(&self) {
         for shell in self.shells() {
             let _ = shell.send(EngineCommand::ApplyGlobalCatalog);
@@ -110,9 +127,9 @@ impl ShellHub {
         if label == MAIN_WINDOW {
             return Ok(Arc::clone(&self.live));
         }
-        lock(&self.desk)
-            .as_ref()
-            .filter(|desk| desk.label == label)
+        lock(&self.desks)
+            .iter()
+            .find(|desk| desk.label == label)
             .map(|desk| Arc::clone(&desk.shell))
             .ok_or_else(|| format!("unknown window {label}"))
     }
@@ -124,7 +141,7 @@ impl ShellHub {
 
     /// The live shell, for a command from window `caller` that changes
     /// app-wide state: the auto monitor. It reaches the live engine whichever
-    /// window sends it (STATE.md D1-D3); the desk's engine is offline.
+    /// window sends it (STATE.md D1-D3); the desks' engines are offline.
     /// `caller` must still be a known window. Sources and the NTP server are
     /// settings, which `config_command` sends to the live engine.
     fn live_for(&self, caller: &str) -> Result<Arc<Shell>, String> {
@@ -183,11 +200,12 @@ impl ShellHub {
         Ok(reply)
     }
 
-    /// The open desk's label, or a new desk's.
-    pub(crate) fn open_desk(&self) -> String {
+    /// Opens a new, empty desk and returns its label. Refused with
+    /// [`DESK_LIMIT`] while [`MAX_DESKS`] are open.
+    pub(crate) fn open_desk(&self) -> Result<String, String> {
         let _one = lock(&self.opening);
-        if let Some(desk) = lock(&self.desk).as_ref() {
-            return desk.label.clone();
+        if lock(&self.desks).len() >= MAX_DESKS {
+            return Err(DESK_LIMIT.into());
         }
         let seq = self.next_desk.fetch_add(1, Ordering::SeqCst);
         let label = format!("manual-{seq}");
@@ -203,7 +221,7 @@ impl ShellHub {
         // `qn-shared` thread; then the current view and responses summary,
         // for its page. The live catalogue likewise: mirrored from now on,
         // the latest one now.
-        *lock(&self.desk) = Some(Desk {
+        lock(&self.desks).push(Desk {
             label: label.clone(),
             shell: Arc::clone(&shell),
         });
@@ -213,50 +231,79 @@ impl ShellHub {
         if lock(&self.live.frames).held {
             shell.hold_frames();
         }
-        label
+        Ok(label)
     }
 
-    /// `open_manual_window{event}`: the desk that shall review `event`,
-    /// opened when there is none, and handed the reference. Refused while
-    /// the desk has unsaved changes: the desktop opens a second window then,
-    /// and a phone has to ask first.
+    /// Every open desk, with whether its workspace has unsaved changes
+    /// ([`workspace_dirty`], from its latest `event` notice), for
+    /// [`choose_desk`].
+    fn desk_states(&self) -> Vec<(String, bool)> {
+        // Listed first, so no shell lock is taken under the hub's.
+        let desks: Vec<(String, Arc<Shell>)> = lock(&self.desks)
+            .iter()
+            .map(|desk| (desk.label.clone(), Arc::clone(&desk.shell)))
+            .collect();
+        desks
+            .into_iter()
+            .map(|(label, shell)| {
+                let dirty = workspace_dirty(shell.retained_notice("event").as_deref());
+                (label, dirty)
+            })
+            .collect()
+    }
+
+    /// `open_manual_window{event}`: the desk [`choose_desk`] names, opened
+    /// when that is a new one, and handed the reference. Its label. Refused as
+    /// [`Self::open_desk`] is.
     pub(crate) fn review(&self, event: Option<&EventRef>) -> Result<String, String> {
-        let open = lock(&self.desk)
-            .as_ref()
-            .map(|desk| (desk.label.clone(), Arc::clone(&desk.shell)));
-        let choice = choose_desk(
-            event.is_some(),
-            open.as_ref()
-                .map(|(_, shell)| workspace_dirty(shell.retained_notice("event").as_deref())),
-        );
-        match choice {
-            DeskChoice::Refuse => Err("the review desk has unsaved changes".into()),
-            DeskChoice::Use => {
-                let label = self.open_desk();
-                if let Some(event) = event {
-                    self.shell_for(&label)?.hand_off(event.notice());
-                }
-                Ok(label)
-            }
+        let label = match choose_desk(event.is_some(), &self.desk_states()) {
+            DeskChoice::Reuse(label) => label,
+            DeskChoice::Open => self.open_desk()?,
+        };
+        if let Some(event) = event {
+            self.shell_for(&label)?.hand_off(event.notice());
         }
+        Ok(label)
     }
 
     /// Closes the desk `label` and stops its engine. Does nothing when it is
     /// not open any more.
     pub(crate) fn close_desk(&self, label: &str) {
-        let closed = lock(&self.desk).take_if(|desk| desk.label == label);
-        if let Some(desk) = closed {
-            remove_mirror(&self.live, &desk.shell);
-            desk.shell.shutdown();
-        }
+        let closed = {
+            let mut desks = lock(&self.desks);
+            desks
+                .iter()
+                .position(|desk| desk.label == label)
+                .map(|index| desks.remove(index))
+        };
+        self.stop(closed.into_iter().collect());
     }
 
-    /// Closes whichever desk is open: a restarted page does not know of it.
-    pub(crate) fn close_any_desk(&self) {
-        let label = lock(&self.desk).as_ref().map(|desk| desk.label.clone());
-        if let Some(label) = label {
-            self.close_desk(&label);
+    /// Closes every desk: a restarted page does not know of them.
+    pub(crate) fn close_all_desks(&self) {
+        let closed = std::mem::take(&mut *lock(&self.desks));
+        self.stop(closed);
+    }
+
+    /// Stops the engines of desks that are not listed any more. One in the
+    /// middle of a download or a travel-time table stops after it, and the
+    /// caller, which may be about to open the next desk, does not wait for
+    /// that ([`within_close_limit`]).
+    fn stop(&self, closed: Vec<Desk>) {
+        if closed.is_empty() {
+            return;
         }
+        for desk in &closed {
+            remove_mirror(&self.live, &desk.shell);
+        }
+        within_close_limit(move || {
+            // All at once: none waits for the last work of another.
+            std::thread::scope(|scope| {
+                for desk in &closed {
+                    scope.spawn(|| desk.shell.shutdown());
+                }
+            });
+        });
     }
 
     /// `import_mseed_paths` from window `label` (see
@@ -283,7 +330,7 @@ impl ShellHub {
     }
 
     pub(crate) fn shutdown_all(&self) {
-        self.close_any_desk();
+        self.close_all_desks();
         self.live.shutdown();
         self.shared.stop_clock();
     }
@@ -311,61 +358,177 @@ mod tests {
     use crate::notice::tests::{NtpProbe, page_channel, shell_on, shell_with, smoke_shared};
     use crate::notice::{config_notice, ntp_json, publish_notice};
 
-    /// The hub's desk, opened when there is none.
+    /// A new desk of the hub.
     fn desk(hub: &ShellHub) -> (String, Arc<Shell>) {
-        let label = hub.open_desk();
+        let label = hub.open_desk().expect("a desk");
         let shell = hub.shell_for(&label).expect("the open desk");
         (label, shell)
     }
 
+    /// The number of events in `shell`'s workspace.
+    fn events_of(shell: &Shell) -> usize {
+        shell
+            .retained_notice("event")
+            .and_then(|n| n["event"]["events"].as_array().map(Vec::len))
+            .unwrap_or(0)
+    }
+
+    /// `shell`'s workspace as if it held an event with unsaved changes, or
+    /// one without.
+    fn workspace(shell: &Shell, dirty: bool) {
+        lock(&shell.retained).keep(
+            "event",
+            Arc::new(json!({"type": "event", "event": {
+                "dirty": false,
+                "events": [{"id": "e1", "dirty": dirty}],
+            }})),
+        );
+    }
+
     #[test]
-    fn the_live_window_and_the_desk_are_isolated() {
+    fn the_live_window_and_the_desks_are_isolated() {
         let hub = smoke_hub();
         assert!(Arc::ptr_eq(&hub.shell_for("main").unwrap(), &hub.live));
         assert!(hub.shell_for("manual-1").is_err());
 
-        let (first, shell) = desk(&hub);
-        assert_eq!(first, "manual-1");
-        assert!(!Arc::ptr_eq(&shell, &hub.live));
-        // One at a time: opening again finds the open one.
-        assert_eq!(hub.open_desk(), first);
-        assert_eq!(hub.shells().len(), 2);
+        let (first, one) = desk(&hub);
+        let (second, two) = desk(&hub);
+        assert_eq!((first.as_str(), second.as_str()), ("manual-1", "manual-2"));
+        assert!(!Arc::ptr_eq(&one, &hub.live));
+        assert!(!Arc::ptr_eq(&one, &two));
+        assert_eq!(hub.shells().len(), 3);
 
-        // An event in the desk's workspace stays there.
+        // An event in a desk's workspace stays there.
         spawn_forwarder(&hub.live);
         hub.event_command(&first, EventCommand::NewEvent)
             .expect("new event");
-        wait_for("the desk's workspace", || {
-            shell.retained_notice("event").is_some_and(|n| {
-                n["event"]["events"]
-                    .as_array()
-                    .is_some_and(|e| !e.is_empty())
-            })
-        });
-        assert!(
-            hub.live
-                .retained_notice("event")
-                .is_none_or(|n| n["event"]["events"] == json!([]))
-        );
+        wait_for("the desk's workspace", || events_of(&one) == 1);
+        assert_eq!(events_of(&two), 0);
+        assert_eq!(events_of(&hub.live), 0);
 
-        // Closing the desk leaves the live window alone, and its label is
-        // not used again: a late command finds nothing.
+        // Closing a desk stops its engine and leaves the others alone, and
+        // its label is not used again: a late command finds nothing.
         hub.close_desk(&first);
         assert!(hub.shell_for(&first).is_err());
-        assert!(hub.shell_for("main").is_ok());
+        assert!(
+            one.engine.inspect().is_err(),
+            "a closed desk's engine runs on"
+        );
+        two.engine.inspect().expect("the other desk's engine runs");
         hub.live.engine.inspect().expect("the live engine runs");
-        let (second, _) = desk(&hub);
-        assert_eq!(second, "manual-2");
+        let (third, _) = desk(&hub);
+        assert_eq!(third, "manual-3");
         hub.close_desk(&first);
-        assert!(hub.shell_for(&second).is_ok(), "a late close of the first");
+        assert_eq!(hub.shells().len(), 3, "a late close of the first");
+
+        hub.close_all_desks();
+        assert!(two.engine.inspect().is_err());
+        assert_eq!(hub.shells().len(), 1);
+        hub.live.engine.inspect().expect("the live engine runs");
         hub.shutdown_all();
     }
 
-    /// `open_manual_window{event}`: the reference reaches the desk's page
-    /// only, once, and waits for a page that has not subscribed yet. Unsaved
-    /// changes, which the desk's latest `event` notice tells of, refuse it.
+    /// Requests at once stay within the limit too, and a desk that closes
+    /// leaves its place.
     #[test]
-    fn a_hand_off_reaches_the_desk_once_and_never_over_unsaved_changes() {
+    fn at_the_limit_a_desk_has_to_close_first() {
+        let hub = smoke_hub();
+        let opened: Vec<Result<String, String>> = thread::scope(|scope| {
+            let threads: Vec<_> = (0..MAX_DESKS + 2)
+                .map(|_| scope.spawn(|| hub.open_desk()))
+                .collect();
+            threads
+                .into_iter()
+                .map(|t| t.join().expect("no panic"))
+                .collect()
+        });
+        let (labels, refused): (Vec<_>, Vec<_>) = opened.into_iter().partition(Result::is_ok);
+        assert_eq!(labels.len(), MAX_DESKS);
+        assert!(refused.iter().all(|r| *r == Err(DESK_LIMIT.into())));
+        assert_eq!(hub.review(None), Err(DESK_LIMIT.into()));
+
+        // A desk without changes still takes an event.
+        let reference =
+            EventRef::parse(&json!({"kind": "catalog", "id": "us1"})).expect("reference");
+        let newest = format!("manual-{MAX_DESKS}");
+        assert_eq!(hub.review(Some(&reference)), Ok(newest));
+        for shell in &hub.shells()[1..] {
+            workspace(shell, true);
+        }
+        assert_eq!(hub.review(Some(&reference)), Err(DESK_LIMIT.into()));
+
+        hub.close_desk("manual-1");
+        let next = format!("manual-{}", MAX_DESKS + 1);
+        assert_eq!(hub.review(Some(&reference)), Ok(next));
+        hub.shutdown_all();
+    }
+
+    /// A desk in the middle of a download: its engine cannot stop before the
+    /// server has answered, and the next desk must not wait for that.
+    #[test]
+    fn a_busy_desk_does_not_hold_up_the_next_one() {
+        let hub = smoke_hub();
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind a slow archive");
+        let endpoint = format!("http://{}", listener.local_addr().expect("address"));
+        let (asked_tx, asked) = mpsc::channel();
+        let (answer, wait) = mpsc::channel::<()>();
+        thread::spawn(move || {
+            let held: Vec<_> = listener
+                .incoming()
+                .take(1)
+                .inspect(|_| {
+                    let _ = asked_tx.send(());
+                })
+                .collect();
+            // Until the test is over with it, which drops `answer`.
+            let _ = wait.recv();
+            drop(held);
+        });
+        store_sources(
+            &hub.live,
+            vec![json!({
+                "id": "slow",
+                "name": "Slow archive",
+                "protocol": "fdsn",
+                "auto_connect": false,
+                "endpoint": endpoint,
+            })],
+        );
+        let (label, shell) = desk(&hub);
+        hub.fetch_history(
+            &label,
+            1_700_000_000.0,
+            1_700_000_600.0,
+            vec![HistorySourceRequest {
+                source_id: "slow".into(),
+                channels: vec![Nslc::parse("TW.NACB..HHZ").expect("code")],
+            }],
+        )
+        .expect("fetch_history");
+        asked
+            .recv_timeout(Duration::from_secs(10))
+            .expect("the archive is asked");
+
+        let closing = Instant::now();
+        hub.close_desk(&label);
+        assert!(closing.elapsed() < Duration::from_secs(5));
+        assert!(hub.shell_for(&label).is_err());
+        desk(&hub);
+
+        // It has stopped once its download has ended.
+        drop(answer);
+        let weak = Arc::downgrade(&shell);
+        drop(shell);
+        wait_for("the closed desk to end", || weak.strong_count() == 0);
+        hub.shutdown_all();
+    }
+
+    /// `open_manual_window{event}`: the reference reaches one desk's page
+    /// only, once, and waits for a page that has not subscribed yet. Unsaved
+    /// changes, which a desk's latest `event` notice tells of, send it to
+    /// another desk.
+    #[test]
+    fn a_hand_off_reaches_one_desk_and_never_goes_over_unsaved_changes() {
         let hub = smoke_hub();
         let reference = EventRef::parse(&json!({
             "kind": "auto", "id": "qn-a", "time": 100.0, "stations": ["TW.NACB"],
@@ -378,40 +541,215 @@ mod tests {
         };
 
         // No desk yet: one opens, and its page gets the reference once.
-        let label = hub.review(Some(&reference)).expect("opens the desk");
+        let label = hub.review(Some(&reference)).expect("opens a desk");
         assert_eq!(label, "manual-1");
-        let shell = hub.shell_for(&label).expect("the desk");
+        let one = hub.shell_for(&label).expect("the desk");
         let (page, rx) = page_channel();
-        shell.subscribe(page);
+        one.subscribe(page);
         assert_eq!(reviews(&rx), [reference.notice()]);
         assert!(
-            lock(&shell.last_notice)
+            lock(&one.last_notice)
                 .as_ref()
                 .is_none_or(|last| last["type"] != "review")
         );
-        let (again, rx_again) = page_channel();
-        shell.subscribe(again);
-        assert!(reviews(&rx_again).is_empty());
+        let (page, rx_one) = page_channel();
+        one.subscribe(page);
+        assert!(reviews(&rx_one).is_empty());
 
         // An open desk without changes takes the next one directly.
         assert_eq!(hub.review(Some(&reference)).as_deref(), Ok("manual-1"));
-        assert_eq!(reviews(&rx_again), [reference.notice()]);
-        assert!(lock(&shell.handoff).is_none());
+        assert_eq!(reviews(&rx_one), [reference.notice()]);
+        assert!(lock(&one.handoff).is_none());
 
-        // With unsaved changes it does not, but it can still be shown.
-        lock(&shell.retained).keep(
-            "event",
-            Arc::new(json!({"type": "event", "event": {
-                "dirty": false,
-                "events": [{"id": "e1", "dirty": true}],
-            }})),
-        );
-        let err = hub.review(Some(&reference)).expect_err("unsaved changes");
-        assert!(err.contains("unsaved changes"), "{err}");
-        assert!(reviews(&rx_again).is_empty());
-        assert_eq!(hub.review(None).as_deref(), Ok("manual-1"));
+        // With unsaved changes it goes to a new desk.
+        workspace(&one, true);
+        assert_eq!(hub.review(Some(&reference)).as_deref(), Ok("manual-2"));
+        let two = hub.shell_for("manual-2").expect("the second desk");
+        let (page, rx_two) = page_channel();
+        two.subscribe(page);
+        assert_eq!(reviews(&rx_two), [reference.notice()]);
+
+        // The newest one without changes, whether it is the last or not.
+        let (three, _) = desk(&hub);
+        assert_eq!(hub.review(Some(&reference)), Ok(three.clone()));
+        workspace(&hub.shell_for(&three).expect("the third desk"), true);
+        assert_eq!(hub.review(Some(&reference)).as_deref(), Ok("manual-2"));
+        assert_eq!(reviews(&rx_two), [reference.notice()]);
+
+        // Without an event there is nothing to hand over: a new desk.
+        assert_eq!(hub.review(None).as_deref(), Ok("manual-4"));
+        assert!(reviews(&rx_one).is_empty(), "over unsaved changes");
         assert!(reviews(&main_rx).is_empty(), "never to the live window");
         hub.shutdown_all();
+    }
+
+    /// This process's memory in MB as macOS and iOS count it, compressed
+    /// pages included: what the system ends an app for.
+    fn footprint_mb() -> f64 {
+        let out = std::process::Command::new("footprint")
+            .args(["-f", "bytes", "-p", &std::process::id().to_string()])
+            .output()
+            .expect("footprint, a tool of macOS");
+        let text = String::from_utf8_lossy(&out.stdout);
+        let bytes = text
+            .split_once("Footprint: ")
+            .and_then(|(_, rest)| rest.split_whitespace().next())
+            .and_then(|n| n.parse::<f64>().ok())
+            .unwrap_or_else(|| panic!("no footprint in {text:?}"));
+        bytes / 1e6
+    }
+
+    /// Three minutes at 100 Hz of `stations` three-component stations, what a
+    /// review of a local earthquake loads, as one file. They are Taiwan's own
+    /// codes, so the engine knows where they are, and it is noise with a
+    /// burst that moves out, so that picks are found.
+    fn local_earthquake(dir: &std::path::Path, stations: &[&str]) -> Vec<String> {
+        const RATE: usize = 100;
+        const SECONDS: usize = 180;
+        let mut noise = 0x9e37_79b9_u32;
+        let mut paths = Vec::new();
+        for (index, station) in stations.iter().enumerate() {
+            let (p, s) = (40 + index, 50 + 2 * index);
+            for channel in ["HHZ", "HHN", "HHE"] {
+                let mut text = format!(
+                    "TIMESERIES TW_{station}__{channel}_D, {} samples, {RATE} sps, \
+                     2026-12-13T08:00:00.000000, SLIST, FLOAT, COUNTS\n",
+                    RATE * SECONDS
+                );
+                for sample in 0..RATE * SECONDS {
+                    noise ^= noise << 13;
+                    noise ^= noise >> 17;
+                    noise ^= noise << 5;
+                    let second = sample / RATE;
+                    let gain = match second {
+                        t if t >= s && t < s + 30 => 4_000.0,
+                        t if t >= p && t < p + 30 => 800.0,
+                        _ => 20.0,
+                    };
+                    let value = gain * (f64::from(noise) / f64::from(u32::MAX) - 0.5);
+                    text.push_str(&format!("{value:.1}\n"));
+                }
+                let path = dir.join(format!("{station}.{channel}.ascii"));
+                std::fs::write(&path, text).expect("write the file");
+                paths.push(path.display().to_string());
+            }
+        }
+        paths
+    }
+
+    /// What [`MAX_DESKS`] is chosen from: the memory of a desk as it opens,
+    /// with a local earthquake loaded and drawn, and after a pick and a
+    /// location. Run it by hand, on a Mac:
+    ///
+    /// ```text
+    /// cargo test --release --lib -- --ignored --nocapture what_a_desk_costs
+    /// ```
+    #[test]
+    #[ignore = "measures memory; run it by hand"]
+    fn what_a_desk_costs() {
+        const STATIONS: [&str; 24] = [
+            "NACB", "SSLB", "YHNB", "YULB", "TPUB", "TWGB", "ALS", "ANP", "CHK", "CHN1", "CHN5",
+            "CHY", "ECL", "EHY", "ELD", "ENT", "ESL", "HEN", "HWA", "ILA", "KAU", "NSK", "TAP",
+            "TCU",
+        ];
+        let dir = crate::test_support::temp_dir("desk-memory");
+        let shared = smoke_shared();
+        let live = Arc::new(Shell::start(
+            Mode::Smoke,
+            shared,
+            Some(dir.join("cache")),
+            Some(dir.join("events")),
+        ));
+        spawn_forwarder(&live);
+        let hub = ShellHub::new(live, Some(dir.join("cache")), Some(dir.join("events")));
+        let files = local_earthquake(&dir, &STATIONS);
+        thread::sleep(Duration::from_secs(2));
+        let mut before = footprint_mb();
+        println!("the wall alone: {before:.0} MB");
+        let mut step = |what: &str| {
+            thread::sleep(Duration::from_secs(1));
+            let now = footprint_mb();
+            println!("{what}: {:+.0} MB, {now:.0} MB in all", now - before);
+            before = now;
+        };
+
+        let desks: Vec<_> = (0..MAX_DESKS).map(|_| desk(&hub)).collect();
+        step(&format!("{MAX_DESKS} empty desks"));
+        let event = |shell: &Shell, what: &str, done: &dyn Fn(&Value) -> bool| {
+            let started = Instant::now();
+            while !shell
+                .retained_notice("event")
+                .is_some_and(|n| done(&n["event"]))
+            {
+                assert!(started.elapsed() < Duration::from_secs(300), "no {what}");
+                thread::sleep(Duration::from_millis(50));
+            }
+            println!("  {what}: {:.1} s", started.elapsed().as_secs_f64());
+        };
+        for (label, shell) in &desks {
+            hub.import_mseed_paths(label, files.clone(), false)
+                .expect("import");
+            wait_for("the files", || {
+                shell.retained_notice("mseed_loaded").is_some()
+            });
+            step(&format!("{label} with the event"));
+
+            let loaded = shell.retained_notice("mseed_loaded").expect("files");
+            let mseed = &loaded["mseed"];
+            let channels = mseed["channels"].clone();
+            let rows: Vec<Value> = channels
+                .as_array()
+                .expect("channels")
+                .iter()
+                .filter(|c| c["cha"] == "HHZ")
+                .map(|c| json!({"nslc": c, "kind": "spectrogram"}))
+                .collect();
+            assert_eq!(rows.len(), STATIONS.len());
+            let spec = json!({
+                "id": "main", "rows": rows, "px_width": 2400,
+                "window": {"kind": "fixed", "t0": mseed["t0"], "t1": mseed["t1"]},
+                "display": {
+                    "utc_offset_secs": 28_800, "axis_px_width": 1200,
+                    "filter": {"kind": "none"},
+                },
+            });
+            shell
+                .set_viewport(serde_json::from_value(spec).expect("viewport"))
+                .expect("set_viewport");
+            wait_for("a frame", || !lock(&shell.frames).latest.is_empty());
+            step(&format!("{label} drawn, every row a spectrogram"));
+
+            let pick: EventCommand = serde_json::from_value(json!({
+                "type": "auto_pick", "channels": channels,
+                "t0": mseed["t0"], "t1": mseed["t1"],
+            }))
+            .expect("auto_pick");
+            shell.event_command(pick).expect("auto_pick");
+            event(shell, "picks", &|e| {
+                e["pending"].is_null() && e["picks"].as_array().is_some_and(|p| !p.is_empty())
+            });
+            // The location and the magnitudes follow by themselves.
+            thread::sleep(Duration::from_secs(4));
+            let done = shell.retained_notice("event").expect("event");
+            println!(
+                "  {} picks, origin {}",
+                done["event"]["picks"].as_array().map_or(0, Vec::len),
+                done["event"]["origin"]["lat"]
+            );
+            step(&format!("{label} picked and located"));
+        }
+        for (label, _) in &desks {
+            let closing = Instant::now();
+            hub.close_desk(label);
+            println!(
+                "  closed in {:.0} ms",
+                closing.elapsed().as_secs_f64() * 1e3
+            );
+        }
+        drop(desks);
+        step("every desk closed");
+        hub.shutdown_all();
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// Answers every HTTP request with 204 (FDSN's "no data") and counts the
@@ -1458,7 +1796,8 @@ mod tests {
         ));
         spawn_forwarder(&live);
         let hub = ShellHub::new(live, None, Some(dir.clone()));
-        let (label, file) = desk(&hub);
+        let (_, file) = desk(&hub);
+        let (_, beside) = desk(&hub);
         let (main_page, main_rx) = page_channel();
         hub.live.subscribe(main_page);
         let listed = |shell: &Shell| {
@@ -1467,9 +1806,12 @@ mod tests {
                 .as_ref()
                 .and_then(|n| n["items"].as_array().map(Vec::len))
         };
-        wait_for("the startup listings", || {
-            listed(&hub.live) == Some(0) && listed(&file) == Some(0)
-        });
+        let all_list = |n: usize| {
+            [&hub.live, &file, &beside]
+                .iter()
+                .all(|shell| listed(shell) == Some(n))
+        };
+        wait_for("the startup listings", || all_list(0));
 
         file.event_command(EventCommand::SaveEvent)
             .expect("save in the manual window");
@@ -1489,10 +1831,7 @@ mod tests {
         assert_eq!(notice["dir"], json!(dir.display().to_string()));
         // Each shell retains the listing on its own thread: the main page's
         // copy can arrive first.
-        wait_for("every shell to retain the new listing", || {
-            listed(&hub.live) == Some(1) && listed(&file) == Some(1)
-        });
-        let _ = label;
+        wait_for("every shell to retain the new listing", || all_list(1));
         hub.shutdown_all();
         let _ = std::fs::remove_dir_all(&dir);
     }

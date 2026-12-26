@@ -56,7 +56,7 @@ void main() {
     hub.desk!.addNotice(deskNotice([deskEvent(1, dirty: true)]));
     await pumpWork(tester);
 
-    handoff.close();
+    handoff.close(host.desk!);
     await pumpWork(tester);
     expect(find.text(l10n.confirmUnsavedOne(events: '#1')), findsOneWidget);
     expect(find.text(l10n.reviewDeskUnsavedClose), findsOneWidget);
@@ -76,7 +76,82 @@ void main() {
     hub.desk!.addNotice(deskNotice([deskEvent(1)]));
     await pumpWork(tester);
     expect(find.text(l10n.confirmTitle), findsNothing);
-    expect(host.desk, isNull);
+    expect(host.desks, isEmpty);
+  });
+
+  testOnScreens('asks which desk closes when there are too many', (
+    tester,
+    size,
+    language,
+  ) async {
+    start();
+    final l10n = await pumpInWindow(
+      tester,
+      FakeWindow(),
+      page(),
+      size: size,
+      language: language,
+    );
+    for (var number = 1; number <= FakeEngineHub.maxDesks; number++) {
+      await host.open();
+      hub.desk!.addNotice(
+        deskNotice([
+          deskEvent(
+            1,
+            dirty: number > 1,
+            more: {
+              'magnitude': {'value': 3.0 + number / 10, 'type': 'ML'},
+            },
+          ),
+        ]),
+      );
+    }
+    final desks = [...host.desks];
+    await pumpWork(tester);
+    handoff.openDesk();
+    await pumpWork(tester);
+    expect(find.text(l10n.desksFullTitle), findsOneWidget);
+    expect(
+      find.text(l10n.desksFull(n: '${FakeEngineHub.maxDesks}')),
+      findsOneWidget,
+    );
+    // Which is which, as the desks' own chips say it.
+    Finder row(int number) => find.byKey(ValueKey('manual-$number'));
+    final texts = [
+      for (var number = 1; number <= FakeEngineHub.maxDesks; number++)
+        '${l10n.reviewShellRole} #$number ML 3.$number',
+    ];
+    final mark = '● ${l10n.eventpanelUnsaved}';
+    for (final (index, text) in texts.indexed) {
+      expect(
+        find.descendant(of: row(index + 1), matching: find.text(text)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: row(index + 1), matching: find.text(mark)),
+        index == 0 ? findsNothing : findsOneWidget,
+      );
+    }
+
+    // One with changes is asked about, by its name; the others stay.
+    await tester.ensureVisible(row(4));
+    await tester.tap(row(4));
+    await pumpWork(tester);
+    expect(find.text(l10n.desksUnsavedClose(desk: texts[3])), findsOneWidget);
+    expect(host.desks, desks);
+    await tester.tap(find.text(l10n.confirmCancel));
+    await pumpWork(tester);
+    expect(host.desks, desks);
+
+    // One without closes, and the new one opens.
+    handoff.openDesk();
+    await pumpWork(tester);
+    await tester.ensureVisible(row(1));
+    await tester.tap(row(1));
+    await pumpWork(tester);
+    expect(find.text(l10n.desksFullTitle), findsNothing);
+    expect(host.desks.take(3), desks.skip(1));
+    expect(host.desk?.window.label, 'manual-5');
   });
 
   testOnScreens('says that the engine refused, and tries again', (
@@ -95,10 +170,6 @@ void main() {
       size: size,
       language: language,
     );
-    handoff.openRange(0, 60);
-    await pumpWork(tester);
-    expect(handoff.value.step, HandoffStep.idle);
-    await host.close();
     handoff.review(_ref);
     await pumpWork(tester);
     expect(find.textContaining('no more engines'), findsOneWidget);
@@ -119,7 +190,7 @@ void main() {
     await pumpWork(tester);
     hub.desk!.addNotice(deskNotice([deskEvent(1, dirty: true)]));
     await pumpWork(tester);
-    handoff.close();
+    handoff.close(host.desk!);
     await pumpWork(tester);
     expect(find.textContaining('#1', skipOffstage: false), findsOneWidget);
     // The system's back gesture drops the question, not the page.

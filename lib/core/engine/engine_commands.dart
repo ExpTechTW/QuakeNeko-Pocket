@@ -65,7 +65,7 @@ extension EngineCommands on EngineWindow {
   /// The engine's version.
   Future<String> engineInfo() async => await invoke('engine_info') as String;
 
-  /// A `MonitorCommand`, to the live engine from either window.
+  /// A `MonitorCommand`, to the live engine from any window.
   Future<void> monitor(Map<String, Object?> cmd) =>
       invoke('monitor_command', {'cmd': cmd});
 
@@ -200,11 +200,11 @@ extension EngineCommands on EngineWindow {
   Future<Object?> saveTemporaryResponses() =>
       invoke('save_temporary_responses');
 
-  /// Hands [event], an `EventRef`, to the review desk as a `review` notice
-  /// and answers the desk's label. Without one it only opens the desk.
+  /// Opens a review desk, or hands [event], an `EventRef`, to one as a `review`
+  /// notice. Answers the desk's label.
   ///
-  /// Refused while the desk has unsaved changes. `EngineHub.openDesk`
-  /// returns the desk's window, before or after this.
+  /// For `EngineHub.openDesk`, which knows what to do with a label and with a
+  /// refusal: a desk opened past the hub is one nobody closes.
   Future<String> openManualWindow({Map<String, Object?>? event}) async =>
       await invoke('open_manual_window', {'event': event}) as String;
 

@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 /// The text of one field, which takes every new stored value until the user
 /// edits it.
 ///
-/// A change from the other window is then shown, and never sent back stale by
+/// A change from another window is then shown, and never sent back stale by
 /// a field that only looked at the old one.
 class FollowedText {
   /// A field that starts with [stored].

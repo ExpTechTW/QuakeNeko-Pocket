@@ -16,16 +16,20 @@ abstract interface class EngineHub {
   /// the monitor by itself when the app starts, and runs until [dispose].
   EngineWindow get live;
 
-  /// The review desk, label `manual-N`. Null while it is closed.
-  EngineWindow? get desk;
+  /// The open review desks, labels `manual-N`, in the order they were opened.
+  List<EngineWindow> get desks;
 
-  /// Opens the review desk on an offline engine of its own, or returns the
-  /// open one. There is one at a time.
-  Future<EngineWindow> openDesk();
+  /// Opens a new, empty review desk on an offline engine of its own.
+  ///
+  /// With [event], an `EventRef`, the engine chooses as the desktop does: the
+  /// newest desk without unsaved changes is handed it, and only without such a
+  /// desk a new one. Throws a [DeskLimitException] when a new one would be one
+  /// too many.
+  Future<EngineWindow> openDesk({Map<String, Object?>? event});
 
-  /// Stops the desk's engine. Unsaved changes are lost: ask first. Does
-  /// nothing when the desk is closed.
-  Future<void> closeDesk();
+  /// Stops the engine of the desk [label]. Unsaved changes are lost: ask first.
+  /// Does nothing when no such desk is open.
+  Future<void> closeDesk(String label);
 
   /// Stops every engine. A second call is safe.
   Future<void> dispose();
@@ -33,7 +37,7 @@ abstract interface class EngineHub {
 
 /// One window's engine.
 abstract interface class EngineWindow {
-  /// `main`, or `manual-N` for the desk.
+  /// `main`, or `manual-N` for a desk. A number is not used again.
   String get label;
 
   /// QNFR payloads of every viewport of this window. Broadcast, and not
@@ -80,6 +84,16 @@ final class EngineCommandException implements Exception {
   String toString() => 'EngineCommandException: $message';
 }
 
+/// As many review desks are open as the engine allows: one has to close before
+/// another opens.
+final class DeskLimitException implements Exception {
+  /// Says so.
+  const DeskLimitException();
+
+  @override
+  String toString() => 'DeskLimitException: too many review desks are open';
+}
+
 /// Used when the library or the hub does not start. Every command throws.
 /// [EngineWindow.notices] yields a `status` in phase `error` and a `problem`,
 /// so a listener shows the engine as absent and not as connecting.
@@ -91,13 +105,14 @@ final class UnavailableEngineHub implements EngineHub {
   EngineWindow get live => const _UnavailableWindow();
 
   @override
-  EngineWindow? get desk => null;
+  List<EngineWindow> get desks => const [];
 
   @override
-  Future<EngineWindow> openDesk() async => throw _unavailable;
+  Future<EngineWindow> openDesk({Map<String, Object?>? event}) async =>
+      throw _unavailable;
 
   @override
-  Future<void> closeDesk() async {}
+  Future<void> closeDesk(String label) async {}
 
   @override
   Future<void> dispose() async {}

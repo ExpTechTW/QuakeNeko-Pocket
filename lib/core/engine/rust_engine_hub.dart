@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:quakeneko_pocket/core/engine/bridge/api/hub.dart';
+import 'package:quakeneko_pocket/core/engine/engine_commands.dart';
 import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
 import 'package:quakeneko_pocket/core/engine/engine_lifecycle.dart';
 import 'package:quakeneko_pocket/core/engine/engine_notice.dart';
@@ -48,31 +49,39 @@ final class RustEngineHub implements EngineHub {
   @override
   final RustEngineWindow live;
 
-  RustEngineWindow? _desk;
+  /// What the engine answers instead of a label (`DESK_LIMIT` in
+  /// `rust/src/hub.rs`).
+  static const _limit = 'desk_limit';
+
+  final Map<String, RustEngineWindow> _desks = {};
   Future<void> _deskTurn = Future<void>.value();
   Future<void> _turn = Future<void>.value();
   bool _closed = false;
 
   @override
-  EngineWindow? get desk => _desk;
+  List<EngineWindow> get desks => List.unmodifiable(_desks.values);
 
   @override
-  Future<EngineWindow> openDesk() => _afterDesk(() async {
-    if (_closed) throw const EngineCommandException('the engine is closed');
-    // The engine may have opened it already, for `open_manual_window`.
-    final label = await deskOpen();
-    final open = _desk;
-    if (open != null && open.label == label) return open;
-    await open?.close();
-    return _desk = RustEngineWindow(label);
-  });
+  Future<EngineWindow> openDesk({Map<String, Object?>? event}) =>
+      _afterDesk(() async {
+        if (_closed) throw const EngineCommandException('the engine is closed');
+        final String label;
+        try {
+          label = await live.openManualWindow(event: event);
+        } on EngineCommandException catch (error) {
+          if (error.message == _limit) throw const DeskLimitException();
+          rethrow;
+        }
+        // Closed meanwhile, and the desk with it.
+        if (_closed) throw const EngineCommandException('the engine is closed');
+        return _desks[label] ??= RustEngineWindow(label);
+      });
 
   @override
-  Future<void> closeDesk() => _afterDesk(() async {
-    final open = _desk;
+  Future<void> closeDesk(String label) => _afterDesk(() async {
+    final open = _desks.remove(label);
     if (open == null) return;
-    _desk = null;
-    await deskClose(window: open.label);
+    await deskClose(window: label);
     await open.close();
   });
 
@@ -83,15 +92,17 @@ final class RustEngineHub implements EngineHub {
     _lifecycle.dispose();
     // Asked for first: the process may not live to see the rest.
     final closing = hubClose();
-    final desk = _desk;
-    _desk = null;
-    await desk?.close();
+    final open = [..._desks.values];
+    _desks.clear();
+    for (final desk in open) {
+      await desk.close();
+    }
     await live.close();
     await closing;
   }
 
-  /// Runs [work] once the desk calls before it are done. A page that closes
-  /// the desk while it is still opening must not leave it open.
+  /// Runs [work] once the desk calls before it are done. An event must not be
+  /// handed to a desk that is closing.
   Future<T> _afterDesk<T>(Future<T> Function() work) {
     final result = _deskTurn.then((_) => work());
     _deskTurn = result.then<void>((_) {}, onError: (Object _) {});

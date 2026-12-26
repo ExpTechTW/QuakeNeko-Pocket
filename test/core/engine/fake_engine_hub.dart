@@ -4,29 +4,75 @@ library;
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:quakeneko_pocket/core/engine/engine_commands.dart';
 import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
 import 'package:quakeneko_pocket/core/engine/engine_notice.dart';
 
-/// Windows a test answers for.
+/// Windows a test answers for. The desks open by the engine's rules, `review`
+/// and `MAX_DESKS` in `rust/src/hub.rs`, unless a test answers
+/// `open_manual_window` itself.
 final class FakeEngineHub implements EngineHub {
-  @override
-  final FakeEngineWindow live = FakeEngineWindow()
-    ..answers['open_manual_window'] = 'manual-1';
+  /// Without a desk.
+  FakeEngineHub() {
+    live.answers['open_manual_window'] = _openManualWindow;
+  }
+
+  /// As many desks as the engine keeps.
+  static const maxDesks = 4;
 
   @override
-  FakeEngineWindow? desk;
-
-  int _desks = 0;
+  final FakeEngineWindow live = FakeEngineWindow();
 
   @override
-  Future<FakeEngineWindow> openDesk() async =>
-      desk ??= FakeEngineWindow(label: 'manual-${++_desks}');
+  final List<FakeEngineWindow> desks = [];
+
+  /// The labels of the desks that were closed.
+  final List<String> closedDesks = [];
+
+  int _numbers = 0;
+
+  /// The desk opened last, of those that are open.
+  FakeEngineWindow? get desk => desks.lastOrNull;
 
   @override
-  Future<void> closeDesk() async => desk = null;
+  Future<FakeEngineWindow> openDesk({Map<String, Object?>? event}) async {
+    final String label;
+    try {
+      label = await live.openManualWindow(event: event);
+    } on EngineCommandException catch (error) {
+      if (error.message == 'desk_limit') throw const DeskLimitException();
+      rethrow;
+    }
+    for (final desk in desks) {
+      if (desk.label == label) return desk;
+    }
+    final desk = FakeEngineWindow(label: label);
+    desks.add(desk);
+    return desk;
+  }
+
+  @override
+  Future<void> closeDesk(String label) async {
+    closedDesks.add(label);
+    desks.removeWhere((desk) => desk.label == label);
+  }
 
   @override
   Future<void> dispose() async {}
+
+  Object? _openManualWindow(Map<String, Object?> args) {
+    if (args['event'] != null) {
+      for (final desk in desks.reversed) {
+        if (!desk.hasUnsaved) return desk.label;
+      }
+    }
+    if (desks.length >= maxDesks) {
+      return const EngineCommandException('desk_limit');
+    }
+    final desk = FakeEngineWindow(label: 'manual-${++_numbers}');
+    desks.add(desk);
+    return desk.label;
+  }
 }
 
 /// Records commands and lets a test push frames and notices.
@@ -43,6 +89,8 @@ final class FakeEngineWindow implements EngineWindow {
 
   @override
   final String label;
+
+  Object? _event;
 
   /// Every command so far, with its arguments.
   final List<(String, Map<String, Object?>)> calls = [];
@@ -69,7 +117,19 @@ final class FakeEngineWindow implements EngineWindow {
   void addFrame(Uint8List bytes) => _frames.add(bytes);
 
   /// Pushes one notice.
-  void addNotice(EngineNotice notice) => _notices.add(notice);
+  void addNotice(EngineNotice notice) {
+    if (notice.type == 'event') _event = notice.data['event'];
+    _notices.add(notice);
+  }
+
+  /// Whether the latest `event` notice tells of unsaved changes.
+  bool get hasUnsaved => switch (_event) {
+    {'dirty': true} => true,
+    {'events': final List<Object?> events} => events.any(
+      (event) => event is Map && event['dirty'] == true,
+    ),
+    _ => false,
+  };
 
   @override
   Stream<Uint8List> get frames => _frames.stream;

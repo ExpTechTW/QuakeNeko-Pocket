@@ -15,6 +15,7 @@ import 'package:quakeneko_pocket/core/workspace/review.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_controller.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
 import 'package:quakeneko_pocket/features/review/domain/desk_chips.dart';
+import 'package:quakeneko_pocket/features/review/presentation/open_desks.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/event/magnitude_warning.dart';
 import 'package:quakeneko_pocket/shared/shell/fitting_row.dart';
@@ -40,42 +41,31 @@ class LiveRoleChip extends StatelessWidget {
 /// The review desk's role chip, `審閱 #1 ML 3.4 ● 未儲存`.
 ///
 /// The magnitude is the current event's, else the one the catalogue gives the
-/// earthquake that was handed over. A tap says what the parts mean.
+/// earthquake that was handed over. A tap says what the parts mean or, with
+/// [desks], opens the other desks; a long press then says what they mean.
 class ReviewRoleChip extends StatelessWidget {
   /// The chip of the desk above it.
-  const ReviewRoleChip({super.key});
+  const ReviewRoleChip({this.desks, super.key});
+
+  /// The open desks, when there are others to go to.
+  final List<QnMenuEntry> Function(BuildContext context)? desks;
 
   @override
   Widget build(BuildContext context) {
-    final desk = context.read<ReviewDesk>();
-    final session = context.read<EngineSession>();
-    final label = context.read<WindowScope>().window.label;
+    final desk = context.read<WindowScope>();
     return ListenableBuilder(
-      listenable: Listenable.merge([desk, session.event]),
-      builder: (context, _) {
-        final event = session.event.value;
-        final origin = desk.reference?.origin;
-        final l10n = AppLocalizations.of(context);
-        return _RoleChip(
-          RoleChipView.of(
-            l10n,
-            number: windowNumber(label),
-            magnitude: currentMagnitude(event),
-            reference: origin == null
-                ? null
-                : (value: origin.magnitude, type: origin.magType),
-            dirty: hasUnsavedEdits(event),
-          ),
-        );
-      },
+      listenable: roleChipSource(desk),
+      builder: (context, _) =>
+          _RoleChip(roleChipOf(AppLocalizations.of(context), desk), desks),
     );
   }
 }
 
 class _RoleChip extends StatelessWidget {
-  const _RoleChip(this.view);
+  const _RoleChip(this.view, this.desks);
 
   final RoleChipView view;
+  final List<QnMenuEntry> Function(BuildContext context)? desks;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +75,28 @@ class _RoleChip extends StatelessWidget {
     final strong = text.micro.copyWith(
       color: colors.accent,
       fontWeight: FontWeight.w500,
+    );
+    final desks = this.desks;
+    final tip = [
+      l10n.reviewShellRoleTip,
+      if (view.fromReference) l10n.reviewShellRoleReference,
+      if (view.lowerBound) l10n.eventMagLowerBound,
+    ].join('\n');
+    final name = Text.rich(
+      TextSpan(
+        text: view.role,
+        style: strong,
+        children: [
+          if (view.magnitude case final magnitude?)
+            TextSpan(
+              text: ' $magnitude',
+              style: text.monoMicro.copyWith(color: colors.accent),
+            ),
+        ],
+      ),
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
     );
     // The parts are as tall as a finger needs, and the chip is drawn as low as
     // any other behind them.
@@ -100,38 +112,42 @@ class _RoleChip extends StatelessWidget {
           spacing: 4,
           children: [
             Flexible(
-              child: QnPressable(
-                minTouch: context.qnDensity.toolbar,
-                // Not a control: what it says when it is touched.
-                reason: [
-                  l10n.reviewShellRoleTip,
-                  if (view.fromReference) l10n.reviewShellRoleReference,
-                  if (view.lowerBound) l10n.eventMagLowerBound,
-                ].join('\n'),
-                semanticLabel: view.text,
-                builder: (context, _) => Text.rich(
-                  TextSpan(
-                    text: view.role,
-                    style: strong,
-                    children: [
-                      if (view.magnitude case final magnitude?)
-                        TextSpan(
-                          text: ' $magnitude',
-                          style: text.monoMicro.copyWith(color: colors.accent),
+              child: desks == null
+                  ? QnPressable(
+                      minTouch: context.qnDensity.toolbar,
+                      // Not a control: what it says when it is touched.
+                      reason: tip,
+                      semanticLabel: view.text,
+                      builder: (_, _) => name,
+                    )
+                  : QnMenu(
+                      semanticLabel: l10n.desksSwitch,
+                      entries: (context, _) => desks(context),
+                      anchor: (context, menu) => QnPressable(
+                        minTouch: context.qnDensity.toolbar,
+                        tooltip: '${l10n.desksSwitch}\n$tip',
+                        semanticLabel: '${view.text}, ${l10n.desksSwitch}',
+                        expanded: menu.isOpen,
+                        onPressed: menu.isOpen ? menu.close : menu.open,
+                        builder: (_, _) => Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(child: name),
+                            Icon(
+                              Icons.arrow_drop_down,
+                              size: context.qnDensity.icon,
+                              color: colors.accent,
+                            ),
+                          ],
                         ),
-                    ],
-                  ),
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
+                      ),
+                    ),
             ),
             if (view.warnings.isNotEmpty) MagnitudeWarning(view.warnings),
-            if (view.unsaved case final unsaved?)
+            if (view.mark case final mark?)
               ExcludeSemantics(
                 child: Text(
-                  '● $unsaved',
+                  mark,
                   maxLines: 1,
                   softWrap: false,
                   style: strong.copyWith(color: colors.warn),
@@ -371,6 +387,7 @@ class ReviewTopBar extends StatelessWidget {
   /// The bar of the desk above it.
   const ReviewTopBar({
     required this.onClose,
+    this.desks,
     this.brand,
     this.time,
     this.problems,
@@ -380,6 +397,9 @@ class ReviewTopBar extends StatelessWidget {
 
   /// Closes the desk, after asking about unsaved changes.
   final VoidCallback onClose;
+
+  /// See [ReviewRoleChip.desks].
+  final List<QnMenuEntry> Function(BuildContext context)? desks;
 
   /// The app's mark, or the way back to the monitor wall.
   final Widget? brand;
@@ -399,7 +419,7 @@ class ReviewTopBar extends StatelessWidget {
     final tools = this.tools;
     return TopBarFrame(
       brand: brand,
-      role: const ReviewRoleChip(),
+      role: ReviewRoleChip(desks: desks),
       data: FittingGroup(
         id: TopBarGroup.data,
         child: ScopeChip(

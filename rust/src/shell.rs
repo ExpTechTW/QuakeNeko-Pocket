@@ -83,7 +83,7 @@ pub(crate) struct Shell {
     /// Whether the live shell's monitor is to run ([`crate::lifecycle`]).
     pub(crate) monitor: Mutex<MonitorRun>,
     /// Shells that also get this shell's app-wide notices (`catalog`,
-    /// `sources`, `status`): the desk's shell, on the live one
+    /// `sources`, `status`): the desks' shells, on the live one
     /// (docs/STATE.md 3.2, D21).
     /// Empty on a manual shell.
     pub(crate) mirrors: Mutex<Vec<Weak<Shell>>>,
@@ -267,7 +267,7 @@ impl Shell {
     }
 
     /// Stop this shell's engine. The shared clock keeps running for the
-    /// other shell: [`crate::hub::ShellHub::shutdown_all`] stops it.
+    /// other shells: [`crate::hub::ShellHub::shutdown_all`] stops it.
     pub(crate) fn shutdown(&self) {
         self.stop.store(true, Ordering::SeqCst);
         self.engine.shutdown();

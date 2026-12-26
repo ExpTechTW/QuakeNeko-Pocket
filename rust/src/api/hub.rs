@@ -87,15 +87,8 @@ pub fn hub_resume() {
     }
 }
 
-/// Opens the review desk, an offline engine of its own, or finds the open
-/// one. Returns its label.
-pub fn desk_open() -> Result<String> {
-    startup::hub()
-        .map(|hub| hub.open_desk())
-        .map_err(|err| anyhow!(err))
-}
-
-/// Closes the desk `window` and stops its engine.
+/// Closes the review desk `window` and stops its engine. The command
+/// `open_manual_window` opens one.
 pub fn desk_close(window: String) {
     if let Ok(hub) = startup::hub() {
         hub.close_desk(&window);

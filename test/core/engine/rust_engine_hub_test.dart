@@ -222,42 +222,74 @@ void main() {
     });
   });
 
-  group('desk', () {
-    test('there is one at a time, and a closed one is gone', () async {
+  group('desks', () {
+    test('each has its label, and a closed one is gone', () async {
       final hub = await _open();
       addTearDown(hub.dispose);
       expect(hub.live.label, 'main');
-      expect(hub.desk, isNull);
+      expect(hub.desks, isEmpty);
 
       final both = await Future.wait([hub.openDesk(), hub.openDesk()]);
-      expect(both.first, same(both.last));
-      expect(both.first.label, 'manual-1');
-      expect(hub.desk, same(both.first));
+      expect(both.map((desk) => desk.label), ['manual-1', 'manual-2']);
+      expect(hub.desks, both);
+      expect(_rust.begun, [
+        ('main', 'open_manual_window', '{"event":null}'),
+        ('main', 'open_manual_window', '{"event":null}'),
+      ]);
 
-      await hub.closeDesk();
-      expect(hub.desk, isNull);
+      final heard = <String>[];
+      both.last.notices.listen((notice) => heard.add(notice.type));
+      final ended = both.first.notices.drain<void>();
+      await hub.closeDesk('manual-1');
+      await ended;
+      expect(hub.desks, [both.last]);
       expect(_rust.closedDesks, ['manual-1']);
-      await hub.closeDesk();
+      await hub.closeDesk('manual-1');
       expect(_rust.closedDesks, ['manual-1']);
-      expect((await hub.openDesk()).label, 'manual-2');
+      _rust.notice('manual-2', {'type': 'stats'});
+      await _settle();
+      expect(heard, ['stats']);
+      expect((await hub.openDesk()).label, 'manual-3');
+    });
+
+    test('an event may go to one that is open', () async {
+      final hub = await _open();
+      addTearDown(hub.dispose);
+      final desk = await hub.openDesk();
+      _rust.answer = (_) => const EngineReply.json('"manual-1"');
+      expect(await hub.openDesk(event: {'id': 'us1'}), same(desk));
+      expect(_rust.begun.last, (
+        'main',
+        'open_manual_window',
+        '{"event":{"id":"us1"}}',
+      ));
+      expect(hub.desks, [desk]);
     });
 
     test('closed while it opens, it does not stay open', () async {
       final hub = await _open();
       addTearDown(hub.dispose);
       final opening = hub.openDesk();
-      await hub.closeDesk();
+      await hub.closeDesk('manual-1');
       await opening;
-      expect(hub.desk, isNull);
+      expect(hub.desks, isEmpty);
       expect(_rust.closedDesks, ['manual-1']);
+    });
+
+    test('the limit has an exception of its own', () async {
+      final hub = await _open();
+      addTearDown(hub.dispose);
+      _rust.answer = (_) => const EngineReply.failed('desk_limit');
+      await expectLater(hub.openDesk(), throwsA(isA<DeskLimitException>()));
+      expect(hub.desks, isEmpty);
     });
 
     test('a failure to open leaves the next call free to try', () async {
       final hub = await _open();
       addTearDown(hub.dispose);
-      _rust.deskFailure = StateError('no engine');
-      await expectLater(hub.openDesk(), throwsStateError);
-      _rust.deskFailure = null;
+      _rust.answer = (_) => const EngineReply.failed('no engine');
+      await expectLater(hub.openDesk(), throwsA(isA<EngineCommandException>()));
+      _rust.answer = null;
       expect((await hub.openDesk()).label, 'manual-1');
     });
   });
@@ -305,13 +337,13 @@ void main() {
     final notices = await hub.live.notices.take(2).toList();
     expect(notices.map((notice) => notice.type), ['status', 'problem']);
     expect(notices.first.data['phase'], 'error');
-    expect(hub.desk, isNull);
+    expect(hub.desks, isEmpty);
     await expectLater(
       hub.live.engineInfo(),
       throwsA(isA<EngineCommandException>()),
     );
     await expectLater(hub.openDesk(), throwsA(isA<EngineCommandException>()));
-    await hub.closeDesk();
+    await hub.closeDesk('manual-1');
     await hub.dispose();
   });
 }
@@ -332,11 +364,11 @@ final class _FakeRust implements RustLibApi {
   final List<(String, String, String)> begun = [];
   final List<String> closedDesks = [];
   final List<String> lifecycle = [];
+
+  /// Unless a test answers itself, every `open_manual_window` opens a desk.
   EngineReply Function(String command)? answer;
-  Object? deskFailure;
   Completer<void>? suspendTakes;
   int _desks = 0;
-  String? _desk;
 
   void reset() {
     _windows.clear();
@@ -344,10 +376,8 @@ final class _FakeRust implements RustLibApi {
     closedDesks.clear();
     lifecycle.clear();
     answer = null;
-    deskFailure = null;
     suspendTakes = null;
     _desks = 0;
-    _desk = null;
   }
 
   void send(String window, EngineMessage message) =>
@@ -387,16 +417,8 @@ final class _FakeRust implements RustLibApi {
   Future<void> crateApiHubHubResume() async => lifecycle.add('resume');
 
   @override
-  Future<String> crateApiHubDeskOpen() async {
-    if (deskFailure case final failure?) throw failure;
-    return _desk ??= 'manual-${++_desks}';
-  }
-
-  @override
-  Future<void> crateApiHubDeskClose({required String window}) async {
-    closedDesks.add(window);
-    _desk = null;
-  }
+  Future<void> crateApiHubDeskClose({required String window}) async =>
+      closedDesks.add(window);
 
   @override
   Stream<EngineMessage> crateApiHubWindowMessages({required String window}) {
@@ -418,7 +440,10 @@ final class _FakeRust implements RustLibApi {
   @override
   Future<EngineReply> crateApiHubCommandFinish({required int ticket}) async {
     final (_, command, _) = begun[ticket];
-    return answer?.call(command) ?? const EngineReply.json('null');
+    if (answer case final answer?) return answer(command);
+    return EngineReply.json(
+      command == 'open_manual_window' ? '"manual-${++_desks}"' : 'null',
+    );
   }
 
   @override

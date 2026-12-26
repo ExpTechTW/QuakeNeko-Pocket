@@ -1,11 +1,12 @@
-/// Every way to the review desk and out of it, with the question about unsaved
-/// changes in between.
+/// Every way to a review desk and out of it, with the questions in between:
+/// about unsaved changes, and which desk makes room for another.
 library;
 
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:quakeneko_pocket/core/display/event_list.dart';
+import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
 import 'package:quakeneko_pocket/core/engine/model/event.dart';
 import 'package:quakeneko_pocket/core/logging/log.dart';
 import 'package:quakeneko_pocket/core/window/desk_host.dart';
@@ -14,19 +15,19 @@ import 'package:quakeneko_pocket/core/workspace/review.dart';
 import 'package:quakeneko_pocket/features/review/domain/review_open.dart';
 import 'package:quakeneko_pocket/features/review/domain/unsaved.dart';
 
-/// What was asked of the desk.
+/// What was asked of the desks.
 @immutable
 sealed class DeskRequest {
   const DeskRequest();
 }
 
-/// To show it as it is, or an empty one.
+/// To open a new, empty one.
 final class OpenDeskRequest extends DeskRequest {
-  /// The menu's 開啟審閱台.
+  /// The monitor wall's 開啟審閱台.
   const OpenDeskRequest();
 }
 
-/// To load an event.
+/// To load an event, on the desk the engine chooses.
 final class ReviewEventRequest extends DeskRequest {
   /// The event [ref] names.
   const ReviewEventRequest(this.ref);
@@ -61,10 +62,20 @@ final class DeskRangeRequest extends DeskRequest {
   int get hashCode => Object.hash(t0, t1);
 }
 
-/// To close it.
+/// To close one.
 final class CloseDeskRequest extends DeskRequest {
-  /// The desk page's 關閉審閱台.
-  const CloseDeskRequest();
+  /// The desk page's 關閉審閱台, for [desk].
+  const CloseDeskRequest(this.desk);
+
+  /// Which one.
+  final WindowScope desk;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CloseDeskRequest && identical(other.desk, desk);
+
+  @override
+  int get hashCode => identityHashCode(desk);
 }
 
 /// Where a request stands.
@@ -74,6 +85,9 @@ enum HandoffStep {
 
   /// The desk opens, takes the event over, or closes.
   opening,
+
+  /// No more desks can be open: the user is asked which one to close.
+  choosing,
 
   /// The user is asked about unsaved changes.
   asking,
@@ -91,6 +105,7 @@ final class HandoffState {
   const HandoffState._(
     this.step, {
     this.request,
+    this.desk,
     this.unsaved = const [],
     this.error,
   });
@@ -104,6 +119,10 @@ final class HandoffState {
   /// What was asked for; null when [step] is idle.
   final DeskRequest? request;
 
+  /// The desk that has to close first: the one that was asked to, or the one
+  /// that makes room. What is [unsaved] is on it.
+  final WindowScope? desk;
+
   /// The numbers of the events with unsaved changes, as they were asked about:
   /// the saves clear them one by one while the question still shows them.
   final List<int> unsaved;
@@ -112,7 +131,7 @@ final class HandoffState {
   final Object? error;
 }
 
-/// Opens, hands over and closes the desk of a [DeskHost].
+/// Opens, hands over and closes the desks of a [DeskHost].
 ///
 /// The latest request wins. It shows no page itself: the app passes what does,
 /// and a `ReviewHandoffPrompts` draws the questions.
@@ -129,8 +148,19 @@ final class ReviewHandoff extends ValueNotifier<HandoffState> {
   bool _disposed = false;
   VoidCallback? _unwatch;
 
-  /// Shows the desk: the open one as it is, or a new one.
+  /// Opens a new, empty desk.
   void openDesk() => _ask(const OpenDeskRequest());
+
+  /// Shows [desk], an open one, as it is.
+  void show(WindowScope desk) {
+    if (!_host.desks.contains(desk)) return;
+    // The latest wish: a desk that is still opening stays behind this one.
+    _turn += 1;
+    _stopWatching();
+    value = HandoffState.idle;
+    _host.show(desk);
+    _show();
+  }
 
   /// Loads the event [ref] names, with its waveforms.
   void review(ReviewRef ref) => _ask(ReviewEventRequest(ref));
@@ -157,22 +187,30 @@ final class ReviewHandoff extends ValueNotifier<HandoffState> {
     openRange(t0, t1);
   }
 
-  /// Closes the desk and its engine.
-  void close() => _ask(const CloseDeskRequest());
+  /// Closes [desk] and its engine.
+  void close(WindowScope desk) => _ask(CloseDeskRequest(desk));
+
+  /// Closes [desk] to make room for what was asked for.
+  void makeRoom(WindowScope desk) {
+    final request = value.request;
+    if (value.step != HandoffStep.choosing || request == null) return;
+    unawaited(_attempt(request, closing: desk));
+  }
 
   /// 儲存後繼續: saves every event with changes, then does what was asked.
   void saveAndContinue() {
     final request = value.request;
+    final desk = value.desk;
     if (value.step != HandoffStep.asking || request == null) return;
-    final desk = _host.desk;
     final event = desk?.session.state.event;
-    if (desk == null || event == null) {
-      unawaited(_attempt(request));
+    if (desk == null || event == null || !_host.desks.contains(desk)) {
+      unawaited(_attempt(request, closing: desk));
       return;
     }
     value = HandoffState._(
       HandoffStep.saving,
       request: request,
+      desk: desk,
       unsaved: value.unsaved,
     );
     _watch(desk);
@@ -183,14 +221,14 @@ final class ReviewHandoff extends ValueNotifier<HandoffState> {
   void discard() {
     final request = value.request;
     if (value.step != HandoffStep.asking || request == null) return;
-    unawaited(_attempt(request, discard: true));
+    unawaited(_attempt(request, closing: value.desk, discard: true));
   }
 
   /// Asks the engine again after a failure.
   void retry() {
     final request = value.request;
     if (value.step != HandoffStep.failed || request == null) return;
-    unawaited(_attempt(request));
+    unawaited(_attempt(request, closing: value.desk));
   }
 
   /// Drops the question or the failure. Saves already sent go on; what was
@@ -214,42 +252,59 @@ final class ReviewHandoff extends ValueNotifier<HandoffState> {
     unawaited(_attempt(request));
   }
 
-  Future<void> _attempt(DeskRequest request, {bool discard = false}) async {
+  /// Closes the desk of a [CloseDeskRequest], or [closing] to make room, and
+  /// then does the rest. [discard] gives that desk's changes up.
+  Future<void> _attempt(
+    DeskRequest request, {
+    WindowScope? closing,
+    bool discard = false,
+  }) async {
     _stopWatching();
     final turn = _turn += 1;
-    value = HandoffState._(HandoffStep.opening, request: request);
-    try {
-      switch (request) {
-        case OpenDeskRequest():
-          await _host.open();
-        case ReviewEventRequest(:final ref):
-          await _host.review(ref, discard: discard);
-        case DeskRangeRequest(:final t0, :final t1):
-          await _host.openRange(t0, t1, discard: discard);
-        case CloseDeskRequest():
-          await _host.close(discard: discard);
-      }
-    } on DeskUnsavedException {
-      if (_disposed || turn != _turn) return;
+    bool superseded() => _disposed || turn != _turn;
+    final first = request is CloseDeskRequest ? request.desk : closing;
+    void go(HandoffStep step, {List<int> unsaved = const [], Object? error}) {
+      if (superseded()) return;
       value = HandoffState._(
-        HandoffStep.asking,
+        step,
         request: request,
-        unsaved: dirtyNumbers(_host.desk?.session.state.event),
+        desk: first,
+        unsaved: unsaved,
+        error: error,
       );
+    }
+
+    go(HandoffStep.opening);
+    final WindowScope? desk;
+    try {
+      if (first != null) {
+        await _host.close(first, discard: discard);
+        if (superseded()) return;
+      }
+      desk = switch (request) {
+        OpenDeskRequest() => await _host.open(),
+        ReviewEventRequest(:final ref) => await _host.review(ref),
+        DeskRangeRequest(:final t0, :final t1) => await _host.open(
+          range: (t0: t0, t1: t1),
+        ),
+        CloseDeskRequest() => null,
+      };
+    } on DeskUnsavedException {
+      go(HandoffStep.asking, unsaved: dirtyNumbers(first?.session.state.event));
+      return;
+    } on DeskLimitException {
+      go(HandoffStep.choosing);
       return;
     } catch (error, stackTrace) {
       Log.handle(error, stackTrace, 'the review desk did not follow');
-      if (_disposed || turn != _turn) return;
-      value = HandoffState._(
-        HandoffStep.failed,
-        request: request,
-        error: error,
-      );
+      go(HandoffStep.failed, error: error);
       return;
     }
-    if (_disposed || turn != _turn) return;
+    if (superseded()) return;
     value = HandoffState.idle;
-    request is CloseDeskRequest ? _hide() : _show();
+    if (desk == null) return _hide();
+    _host.show(desk);
+    _show();
   }
 
   /// Goes on once the desk has nothing unsaved, or is gone.
@@ -258,8 +313,8 @@ final class ReviewHandoff extends ValueNotifier<HandoffState> {
     void check() {
       final request = value.request;
       if (request == null) return;
-      if (identical(_host.desk, desk) && _host.hasUnsaved) return;
-      unawaited(_attempt(request));
+      if (_host.desks.contains(desk) && DeskHost.hasUnsaved(desk)) return;
+      unawaited(_attempt(request, closing: desk));
     }
 
     event.addListener(check);

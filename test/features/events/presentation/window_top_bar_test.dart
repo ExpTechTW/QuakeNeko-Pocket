@@ -56,6 +56,7 @@ void main() {
     Size size = const Size(1800, 900),
     AppLanguage language = AppLanguage.en,
     WindowMode mode = WindowMode.live,
+    bool desks = false,
   }) async {
     final bar = _Bar(FakeWindow(mode: mode));
     bar.window.settings.put('sources', {
@@ -77,6 +78,15 @@ void main() {
                   ? LiveTopBar(
                       role: const QnChip(label: 'Live'),
                       onOpenReview: () => bar.opened.add('review'),
+                      desks: desks
+                          ? (_) => [
+                              for (final desk in const ['#1', '#2'])
+                                QnMenuItem(
+                                  label: desk,
+                                  onPressed: () => bar.opened.add(desk),
+                                ),
+                            ]
+                          : null,
                       onManageSources: () => bar.opened.add('sources'),
                       onOpenLog: log,
                       onOpenSettings: settings,
@@ -316,6 +326,35 @@ void main() {
     await tester.pump();
     final window = bar.window.scope.workspace.state.window as FixedWindow;
     expect((window.t0 + window.t1) / 2, closeTo(at + 600, 1e-3));
+  });
+
+  testWidgets('the way to a desk is a menu once one is open', (tester) async {
+    for (final (size, folded) in const [
+      (Size(1800, 900), false),
+      (Size(320, 568), true),
+    ]) {
+      for (final desks in [false, true]) {
+        final (bar, l10n) = await open(tester, size: size, desks: desks);
+        if (folded) {
+          await tester.tap(find.bySemanticsLabel(l10n.waveToolbarMore));
+          await tester.pump();
+        }
+        await tester.tap(
+          find.text(l10n.liveShellOpenReview).hitTestable().last,
+        );
+        await tester.pump();
+        await tester.pump();
+        if (!desks) {
+          expect(bar.opened, ['review']);
+        } else {
+          expect(bar.opened, isEmpty);
+          await tester.tap(find.text('#2').hitTestable());
+          await tester.pump();
+          expect(bar.opened, ['#2']);
+        }
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
   });
 
   testWidgets('what does not fit works from the overflow menu', (tester) async {

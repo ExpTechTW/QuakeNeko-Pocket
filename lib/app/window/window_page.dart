@@ -27,6 +27,7 @@ import 'package:quakeneko_pocket/features/review/data/system_wave_files.dart';
 import 'package:quakeneko_pocket/features/review/presentation/data_tab.dart';
 import 'package:quakeneko_pocket/features/review/presentation/desk_top_bar.dart';
 import 'package:quakeneko_pocket/features/review/presentation/history_station_map.dart';
+import 'package:quakeneko_pocket/features/review/presentation/open_desks.dart';
 import 'package:quakeneko_pocket/features/review/presentation/review_desk_controller.dart';
 import 'package:quakeneko_pocket/features/review/presentation/review_handoff_prompts.dart';
 import 'package:quakeneko_pocket/features/review/presentation/workspace_events.dart';
@@ -83,15 +84,34 @@ class _WindowPageState extends State<WindowPage> {
 
   Widget _liveShell(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final handoff = _windows.handoff;
     return WorkspaceShell(
       workspace: _scope.workspace,
-      topBar: LiveTopBar(
-        role: const LiveRoleChip(),
-        onOpenReview: _windows.handoff.openDesk,
-        onManageSources: () => _nav.settings(SettingsSection.sources),
-        onOpenLog: _nav.log,
-        onOpenSettings: _nav.settings,
-        gotoTime: _gotoTime,
+      topBar: OpenDesks(
+        host: _windows.host,
+        builder: (context) => LiveTopBar(
+          role: const LiveRoleChip(),
+          onOpenReview: handoff.openDesk,
+          desks: _windows.host.desks.isEmpty
+              ? null
+              : (context) => [
+                  ...openDeskEntries(
+                    context,
+                    _windows.host,
+                    onShow: handoff.show,
+                  ),
+                  const QnMenuDivider(),
+                  QnMenuItem(
+                    label: l10n.desksNew,
+                    icon: Icons.add,
+                    onPressed: handoff.openDesk,
+                  ),
+                ],
+          onManageSources: () => _nav.settings(SettingsSection.sources),
+          onOpenLog: _nav.log,
+          onOpenSettings: _nav.settings,
+          gotoTime: _gotoTime,
+        ),
       ),
       leftTabs: _placeTabs(l10n),
       center: _waves.build(context),
@@ -109,23 +129,34 @@ class _WindowPageState extends State<WindowPage> {
 
   Widget _deskShell(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final locate = _windows.autoLocate;
+    final locate = _windows.autoLocateOf(_scope);
     return WorkspaceShell(
       workspace: _scope.workspace,
-      topBar: ReviewTopBar(
-        onClose: _windows.handoff.close,
-        // The desk stays open: only its page is left.
-        brand: QnButton.icon(
-          icon: Icons.arrow_back,
-          tooltip: l10n.a11yBack,
-          onPressed: () => context.go(AppRoutes.wall),
-        ),
-        time: gotoTimeGroup(controller: _gotoTime),
-        problems: problemsGroup(context, onOpenLog: _nav.log),
-        tools: toolsGroup(
-          context,
-          onOpenLog: _nav.log,
-          onOpenSettings: _nav.settings,
+      topBar: OpenDesks(
+        host: _windows.host,
+        builder: (context) => ReviewTopBar(
+          onClose: () => _windows.handoff.close(_scope),
+          desks: _windows.host.desks.length < 2
+              ? null
+              : (context) => openDeskEntries(
+                  context,
+                  _windows.host,
+                  onShow: _windows.handoff.show,
+                  ticked: true,
+                ),
+          // The desk stays open: only its page is left.
+          brand: QnButton.icon(
+            icon: Icons.arrow_back,
+            tooltip: l10n.a11yBack,
+            onPressed: () => context.go(AppRoutes.wall),
+          ),
+          time: gotoTimeGroup(controller: _gotoTime),
+          problems: problemsGroup(context, onOpenLog: _nav.log),
+          tools: toolsGroup(
+            context,
+            onOpenLog: _nav.log,
+            onOpenSettings: _nav.settings,
+          ),
         ),
       ),
       leftTabs: [

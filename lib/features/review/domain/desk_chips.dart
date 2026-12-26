@@ -105,12 +105,14 @@ final class RoleChipView {
   /// `未儲存` while the desk has unsaved edits.
   final String? unsaved;
 
+  /// Which desk it is, `審閱 #1 ML 3.4`.
+  String get name => [role, ?magnitude].join(' ');
+
+  /// `● 未儲存` while the desk has unsaved edits.
+  String? get mark => unsaved == null ? null : '● $unsaved';
+
   /// The whole chip.
-  String get text => [
-    role,
-    ?magnitude,
-    if (unsaved case final unsaved?) '● $unsaved',
-  ].join(' ');
+  String get text => [name, ?mark].join(' ');
 }
 
 /// Where the desk's data stands.

@@ -210,14 +210,23 @@ void main() {
     });
   });
 
-  group('the desk', () {
+  group('the desks', () {
     const event = ReviewRef(kind: ReviewKind.auto, id: 'qn1', time: 100);
+    late FakeEngineHub hub;
+    late DeskHost host;
+    late List<WindowScope> opened;
 
-    test('a hand-off opens it and reaches its state', () async {
-      final hub = FakeEngineHub();
-      final opened = <WindowScope>[];
-      final host = DeskHost(hub, onOpen: opened.add);
+    setUp(() {
+      hub = FakeEngineHub();
+      opened = [];
+      host = DeskHost(hub, onOpen: opened.add);
       addTearDown(host.dispose);
+    });
+
+    FakeEngineWindow engineOf(WindowScope desk) =>
+        desk.window as FakeEngineWindow;
+
+    test('a hand-off opens one and reaches its state', () async {
       final desk = await host.review(event);
       expect(hub.live.lastArgs('open_manual_window'), {
         'event': event.toJson(),
@@ -229,45 +238,119 @@ void main() {
       await settle();
       expect(desk.desk!.request?.ref.id, 'qn1');
       expect(await host.review(event), same(desk));
+      expect(opened, [desk]);
     });
 
-    test('two taps open one desk', () async {
-      final host = DeskHost(FakeEngineHub());
-      addTearDown(host.dispose);
-      final [a, b] = await Future.wait([host.open(), host.open()]);
-      expect(a, same(b));
+    test('each has its own state', () async {
+      final [a, b] = await Future.wait([
+        host.open(),
+        host.open(range: (t0: 0, t1: 60)),
+      ]);
+      expect(host.desks, [a, b]);
+      expect([a.window.label, b.window.label], ['manual-1', 'manual-2']);
+      expect(a.desk!.range, isNull);
+      expect(b.desk!.range, (t0: 0.0, t1: 60.0));
+      engineOf(a).addNotice(_event(id: 'e1', dirty: true));
+      a.workspace.applyPreset(['TW.NACB..BHZ']);
+      await settle();
+      expect(DeskHost.hasUnsaved(a), isTrue);
+      expect(DeskHost.hasUnsaved(b), isFalse);
+      expect(b.session.state.event, isNull);
+      expect(b.workspace.state.rows, isNot(a.workspace.state.rows));
+    });
+
+    test('an event goes to the newest one without edits', () async {
+      final first = await host.open();
+      final second = await host.open();
+      expect(await host.review(event), same(second));
+      engineOf(second).addNotice(_event(id: 'e1', dirty: true));
+      expect(await host.review(event), same(first));
+      engineOf(first).addNotice(_event(id: 'e1', dirty: true));
+      final third = await host.review(event);
+      expect(host.desks, [first, second, third]);
+    });
+
+    test('the page shows one until it closes, or another is named', () async {
+      var heard = 0;
+      final first = await host.open();
+      final second = await host.open();
+      expect(host.desk, isNull, reason: 'opening is not showing');
+      host
+        ..addListener(() => heard += 1)
+        ..show(first)
+        ..show(first);
+      expect(host.desk, same(first));
+      expect(heard, 1);
+      await host.close(second);
+      expect(host.desk, same(first));
+      host.show(second);
+      expect(host.desk, same(first), reason: 'it has closed');
+      await host.close(first);
+      expect(host.desk, isNull);
+    });
+
+    test('one too many is refused, and there is room after a close', () async {
+      for (var i = 0; i < FakeEngineHub.maxDesks; i++) {
+        await host.open();
+      }
+      await expectLater(host.open(), throwsA(isA<DeskLimitException>()));
+      expect(host.desks, hasLength(FakeEngineHub.maxDesks));
+      // One without edits still takes an event.
+      expect(await host.review(event), same(host.desks.last));
+      await host.close(host.desks.first);
+      expect((await host.open()).window.label, 'manual-5');
     });
 
     test('edits are only given up on request', () async {
-      final hub = FakeEngineHub();
-      final host = DeskHost(hub);
-      addTearDown(host.dispose);
       final first = await host.open();
-      hub.desk!.addNotice(_event(id: 'e1', dirty: true));
+      final second = await host.open();
+      engineOf(first).addNotice(_event(id: 'e1', dirty: true));
       await settle();
-      expect(host.hasUnsaved, isTrue);
-      expect(await host.open(), same(first));
-      for (final lose in [
-        () => host.review(event),
-        () => host.openRange(0, 60),
-        host.close,
-      ]) {
-        await expectLater(lose(), throwsA(isA<DeskUnsavedException>()));
-      }
-      expect(host.desk, same(first));
-      final second = await host.openRange(0, 60, discard: true);
-      expect(second, isNot(same(first)));
-      expect(second.desk!.range, (t0: 0.0, t1: 60.0));
-      await host.close();
-      expect(host.desk, isNull);
-      expect(hub.desk, isNull);
+      await expectLater(
+        host.close(first),
+        throwsA(isA<DeskUnsavedException>()),
+      );
+      expect(host.desks, [first, second]);
+      expect(hub.closedDesks, isEmpty);
+      await host.close(second);
+      await host.close(first, discard: true);
+      expect(host.desks, isEmpty);
+      expect(hub.closedDesks, ['manual-2', 'manual-1']);
+    });
+
+    test('what belongs to a desk ends with it, and with it alone', () async {
+      final first = await host.open();
+      final second = await host.open();
+      final ended = <String>[];
+      first.attach(() => ended.add('first'));
+      second.attach(() => ended.add('second'));
+      final (one, two) = (engineOf(first), engineOf(second));
+      await host.close(first);
+      expect(ended, ['first']);
+      expect(one.noticesHasListener, isFalse);
+      expect(one.framesHasListener, isFalse);
+      expect(two.noticesHasListener, isTrue);
+      expect(hub.closedDesks, ['manual-1']);
+      // A second close, a tap that came late, finds nothing.
+      await host.close(first, discard: true);
+      expect(ended, ['first']);
+      expect(hub.closedDesks, ['manual-1']);
+    });
+
+    test('an event never goes to a desk that is closing', () async {
+      final first = await host.open();
+      final closing = host.close(first);
+      final desk = await host.review(event);
+      await closing;
+      expect(desk, isNot(same(first)));
+      expect(host.desks, [desk]);
     });
 
     test('an engine that refuses leaves no desk', () async {
       final host = DeskHost(const UnavailableEngineHub());
       addTearDown(host.dispose);
       await expectLater(host.open(), throwsA(isA<EngineCommandException>()));
-      expect(host.desk, isNull);
+      expect(host.desks, isEmpty);
     });
   });
 }

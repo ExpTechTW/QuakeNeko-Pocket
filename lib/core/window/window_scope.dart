@@ -1,9 +1,9 @@
 /// Everything one window's pages share: the engine, what it said, its settings,
 /// its frames, and the page's own state.
 ///
-/// The desktop has a webview per window and a provider inside each. Here both
+/// The desktop has a webview per window and a provider inside each. Here all
 /// windows are in one app, so what belongs to a window has to be one object:
-/// a widget that mixed the monitor wall's session with the desk's workspace
+/// a widget that mixed the monitor wall's session with a desk's workspace
 /// would show one window's event over the other's waves.
 library;
 
@@ -102,7 +102,7 @@ final class WindowScope {
       .._followClock(time);
   }
 
-  /// The review desk on [window], empty. It opens on its data tab, because
+  /// A review desk on [window], empty. It opens on its data tab, because
   /// loading data is the first thing to do there. [range] is the first query's
   /// window.
   ///

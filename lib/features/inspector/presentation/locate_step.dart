@@ -134,7 +134,7 @@ class _LocateStatus extends StatelessWidget {
 }
 
 /// The velocity model, its station terms, and the tables a 3-D one needs. The
-/// engine keeps the choice, for both windows.
+/// engine keeps the choice, for every window.
 class _SolverCard extends StatelessWidget {
   const _SolverCard(this.event);
 

@@ -563,7 +563,7 @@ mod tests {
         publish_frame(&hub.live, main.clone());
         assert!(frames_of(&rx).is_empty());
         // A desk that opens now is held back too.
-        let label = hub.open_desk();
+        let label = hub.open_desk().expect("a desk");
         let desk = hub.shell_for(&label).expect("desk");
         assert!(lock(&desk.frames).held);
         // So is a page that subscribes now.

@@ -49,11 +49,8 @@ Future<void> hubSuspend() => RustLib.instance.api.crateApiHubHubSuspend();
 /// the clock syncs, and sources that did not survive are started again.
 Future<void> hubResume() => RustLib.instance.api.crateApiHubHubResume();
 
-/// Opens the review desk, an offline engine of its own, or finds the open
-/// one. Returns its label.
-Future<String> deskOpen() => RustLib.instance.api.crateApiHubDeskOpen();
-
-/// Closes the desk `window` and stops its engine.
+/// Closes the review desk `window` and stops its engine. The command
+/// `open_manual_window` opens one.
 Future<void> deskClose({required String window}) =>
     RustLib.instance.api.crateApiHubDeskClose(window: window);
 

@@ -1,4 +1,4 @@
-/// Puts a page into the review desk.
+/// Puts a page into the review desk on show.
 library;
 
 import 'package:go_router/go_router.dart';
@@ -10,16 +10,17 @@ import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/navigation/app_routes.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
-/// [child] with the providers of the open desk.
+/// [child] with the providers of [DeskHost.desk].
 ///
-/// Another desk is another [child]: nothing of the one that was replaced stays.
-/// There is none for a moment while it is replaced or closed, and the page then
-/// says that it opens, with the way back.
+/// Another desk is another [child]: neither a widget's state nor a scroll
+/// position goes from one to the next. The other desks have no page, so nothing
+/// of theirs is built or drawn. There is no desk for a moment after one has
+/// closed, and the page then says that it opens, with the way back.
 class DeskWindow extends StatelessWidget {
   /// The page of the desk.
   const DeskWindow({required this.child, super.key});
 
-  /// Reads the desk's `windowProviders`.
+  /// Reads that desk's `windowProviders`.
   final Widget child;
 
   @override
@@ -27,9 +28,11 @@ class DeskWindow extends StatelessWidget {
     final desk = context.select((DeskHost host) => host.desk);
     if (desk == null) return const _NoDesk();
     return MultiProvider(
-      key: ObjectKey(desk),
+      // Not used again for another desk.
+      key: ValueKey(desk.window.label),
       providers: windowProviders(desk),
-      child: child,
+      // The route keeps the positions, and the desks have the same route.
+      child: QnOwnScroll(child: child),
     );
   }
 }
