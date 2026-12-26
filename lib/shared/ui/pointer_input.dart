@@ -50,12 +50,12 @@ Offset wheelDelta(PointerScrollEvent event) =>
     ? Offset(-event.scrollDelta.dx, event.scrollDelta.dy)
     : event.scrollDelta;
 
-/// Takes the presses of a mouse it [wants] before anything else gets them, also
-/// before a native view under it. Fingers never come here.
-base class MousePressRecognizer extends OneSequenceGestureRecognizer {
+/// Takes the presses it [wants] before anything else gets them, also before a
+/// native view under it.
+base class PressRecognizer extends OneSequenceGestureRecognizer {
   /// A recognizer that wants nothing yet.
-  MousePressRecognizer({super.debugOwner})
-    : super(supportedDevices: mouseKinds, allowedButtonsFilter: (_) => true);
+  PressRecognizer({super.debugOwner, super.supportedDevices})
+    : super(allowedButtonsFilter: (_) => true);
 
   /// Whether a press is meant for this one.
   bool Function(PointerDownEvent event)? wants;
@@ -75,7 +75,7 @@ base class MousePressRecognizer extends OneSequenceGestureRecognizer {
   int? _pointer;
 
   @override
-  String get debugDescription => 'mouse press';
+  String get debugDescription => 'press';
 
   @override
   bool isPointerAllowed(PointerDownEvent event) =>
@@ -162,4 +162,11 @@ final class TrackpadScrollRecognizer extends OneSequenceGestureRecognizer {
 
   @override
   void didStopTrackingLastPointer(int pointer) {}
+}
+
+/// A [PressRecognizer] of a mouse. Fingers never come here.
+base class MousePressRecognizer extends PressRecognizer {
+  /// A recognizer that wants nothing yet.
+  MousePressRecognizer({super.debugOwner})
+    : super(supportedDevices: mouseKinds);
 }

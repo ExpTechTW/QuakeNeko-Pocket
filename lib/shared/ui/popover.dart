@@ -77,13 +77,13 @@ class _QnPopoverState extends State<QnPopover> {
       onOpen: widget.onOpen,
       onClose: widget.onClose,
       // The anchor counts as inside, so a menu of a point in it would stay open
-      // when a mouse clicks beside it.
+      // when something else in it is touched.
       builder: (context, controller, _) => RawGestureDetector(
         excludeFromSemantics: true,
         gestures: {
-          MousePressRecognizer:
-              GestureRecognizerFactoryWithHandlers<MousePressRecognizer>(
-                () => MousePressRecognizer(debugOwner: this),
+          PressRecognizer:
+              GestureRecognizerFactoryWithHandlers<PressRecognizer>(
+                () => PressRecognizer(debugOwner: this),
                 (recognizer) => recognizer
                   // The second button opens the menu of another point.
                   ..wants = ((event) =>

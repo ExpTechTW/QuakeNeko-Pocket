@@ -304,6 +304,24 @@ void main() {
   });
 
   group('menus', () {
+    testWidgets('close at a touch beside them, which does nothing else', (
+      tester,
+    ) async {
+      final window = desk();
+      await pump(tester, window);
+      await tester.longPressAt(at(60, 1));
+      await tester.pumpAndSettle();
+      expect(find.text('NACB BHN'), findsOneWidget);
+      final before = window.scope.workspace.state;
+      await tester.tapAt(at(100, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('NACB BHN'), findsNothing);
+      expect(window.scope.workspace.state, before);
+      await tester.tapAt(at(100, 0));
+      await tester.pumpAndSettle();
+      expect(window.scope.workspace.state.cursor!.t, closeTo(100, 0.01));
+    });
+
     testWidgets('of a row, with where it leads', (tester) async {
       final window = desk();
       final l10n = await pump(tester, window);

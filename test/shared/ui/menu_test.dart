@@ -231,6 +231,45 @@ void main() {
     expect(done, ['delete']);
   });
 
+  testWidgets('a finger beside the menu of a point only closes it', (
+    tester,
+  ) async {
+    await pumpUi(
+      tester,
+      SizedBox(
+        width: 400,
+        height: 200,
+        child: QnContextMenu(
+          entries: (_, _) => [QnMenuItem(label: 'Delete', onPressed: () {})],
+          child: GestureDetector(
+            onTap: () => done.add('row'),
+            onHorizontalDragStart: (_) => done.add('drag'),
+            child: const ColoredBox(color: Color(0xFF000000)),
+          ),
+        ),
+      ),
+    );
+    final area = tester.getRect(find.byType(QnContextMenu));
+    final beside = area.topLeft + const Offset(300, 20);
+    Future<void> open() async {
+      await tester.longPressAt(area.topLeft + const Offset(20, 100));
+      await tester.pump();
+      expect(find.byType(QnMenuList), findsOneWidget);
+    }
+
+    await open();
+    await tester.tapAt(beside);
+    await tester.pump();
+    expect(find.byType(QnMenuList), findsNothing);
+    await open();
+    await tester.dragFrom(beside, const Offset(-60, 0));
+    await tester.pump();
+    expect(find.byType(QnMenuList), findsNothing);
+    expect(done, isEmpty);
+    await tester.tapAt(beside);
+    expect(done, ['row']);
+  });
+
   testWidgets('a mouse opens a menu with the second button, and a click beside '
       'it only closes it', (tester) async {
     await pumpUi(
