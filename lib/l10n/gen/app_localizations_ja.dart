@@ -3701,6 +3701,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get monitorUnread => '前回見た後に変更あり';
 
   @override
+  String get notifyGone => '自動イベントにこの地震はもうありません。削除されたか、保存期間を過ぎた可能性があります。';
+
+  @override
+  String get notifyNoAnswer => 'エンジンが応答しません。しばらくしてから自動イベントの一覧で開いてください。';
+
+  @override
+  String get notifyOpenFailed => 'この地震を開けませんでした';
+
+  @override
   String get panelChannels => '観測点';
 
   @override

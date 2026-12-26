@@ -6302,6 +6302,24 @@ abstract class AppLocalizations {
   /// **'Changed since you last looked'**
   String get monitorUnread;
 
+  /// notify.gone (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'It is no longer among the automatic events. It may have been deleted, or it is too old to be kept.'**
+  String get notifyGone;
+
+  /// notify.no_answer (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'The engine did not answer. Try again from the list of automatic events.'**
+  String get notifyNoAnswer;
+
+  /// notify.open_failed (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this earthquake'**
+  String get notifyOpenFailed;
+
   /// panel.channels
   ///
   /// In en, this message translates to:

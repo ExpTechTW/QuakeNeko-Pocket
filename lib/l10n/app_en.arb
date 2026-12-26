@@ -5528,6 +5528,18 @@
   "@monitorUnread": {
     "description": "monitor.unread"
   },
+  "notifyGone": "It is no longer among the automatic events. It may have been deleted, or it is too old to be kept.",
+  "@notifyGone": {
+    "description": "notify.gone (Pocket only)"
+  },
+  "notifyNoAnswer": "The engine did not answer. Try again from the list of automatic events.",
+  "@notifyNoAnswer": {
+    "description": "notify.no_answer (Pocket only)"
+  },
+  "notifyOpenFailed": "Could not open this earthquake",
+  "@notifyOpenFailed": {
+    "description": "notify.open_failed (Pocket only)"
+  },
   "panelChannels": "Stations",
   "@panelChannels": {
     "description": "panel.channels"

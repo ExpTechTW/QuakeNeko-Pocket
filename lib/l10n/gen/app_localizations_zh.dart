@@ -3685,6 +3685,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get monitorUnread => '上次查看后有变更';
 
   @override
+  String get notifyGone => '自动事件里已经没有这个地震，可能已删除，或超过保留期限。';
+
+  @override
+  String get notifyNoAnswer => '引擎没有响应。请稍后从自动事件列表打开。';
+
+  @override
+  String get notifyOpenFailed => '无法打开这个地震';
+
+  @override
   String get panelChannels => '台站';
 
   @override
@@ -9102,6 +9111,15 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get monitorUnread => '上次查看後有變更';
+
+  @override
+  String get notifyGone => '自動事件裡已經沒有這個地震，可能已刪除，或超過保留期限。';
+
+  @override
+  String get notifyNoAnswer => '引擎沒有回應。請稍後從自動事件清單開啟。';
+
+  @override
+  String get notifyOpenFailed => '無法開啟這個地震';
 
   @override
   String get panelChannels => '測站';

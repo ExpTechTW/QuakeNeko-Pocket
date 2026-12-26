@@ -106,7 +106,10 @@
     "settings.about_link_failed": "無法開啟連結：{error}",
     "log.hint": "長按一行可以複製。密碼與權杖會遮起來。",
     "log.share_none": "還沒有紀錄檔",
-    "log.failed": "無法取得紀錄：{error}"
+    "log.failed": "無法取得紀錄：{error}",
+    "notify.open_failed": "無法開啟這個地震",
+    "notify.gone": "自動事件裡已經沒有這個地震，可能已刪除，或超過保留期限。",
+    "notify.no_answer": "引擎沒有回應。請稍後從自動事件清單開啟。"
   },
   "overrides": {
     "analysis.drop_no_response": "選取的檔案不是儀器響應檔（SEED RESP、SeisComP XML、StationXML）",

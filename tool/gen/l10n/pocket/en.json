@@ -106,7 +106,10 @@
     "settings.about_link_failed": "The link could not be opened: {error}",
     "log.hint": "Press and hold a line to copy it. Passwords and tokens are masked.",
     "log.share_none": "There is no log file yet",
-    "log.failed": "The log is not available: {error}"
+    "log.failed": "The log is not available: {error}",
+    "notify.open_failed": "Could not open this earthquake",
+    "notify.gone": "It is no longer among the automatic events. It may have been deleted, or it is too old to be kept.",
+    "notify.no_answer": "The engine did not answer. Try again from the list of automatic events."
   },
   "overrides": {
     "analysis.drop_no_response": "None of the chosen files is an instrument response file (SEED RESP, SeisComP XML, StationXML)",

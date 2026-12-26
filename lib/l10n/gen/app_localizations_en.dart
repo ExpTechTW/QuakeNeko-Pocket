@@ -3800,6 +3800,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get monitorUnread => 'Changed since you last looked';
 
   @override
+  String get notifyGone =>
+      'It is no longer among the automatic events. It may have been deleted, or it is too old to be kept.';
+
+  @override
+  String get notifyNoAnswer =>
+      'The engine did not answer. Try again from the list of automatic events.';
+
+  @override
+  String get notifyOpenFailed => 'Could not open this earthquake';
+
+  @override
   String get panelChannels => 'Stations';
 
   @override
