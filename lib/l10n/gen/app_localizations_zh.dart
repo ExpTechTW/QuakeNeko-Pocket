@@ -3942,6 +3942,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reviewShellScopeTip => '这个审阅台加载的数据；点击切换到“数据”标签页，拉取历史波形或导入文件';
 
   @override
+  String get reviewDeskClose => '关闭审阅台';
+
+  @override
+  String reviewDeskFailed({required Object error}) {
+    return '引擎拒绝了请求：$error';
+  }
+
+  @override
+  String get reviewDeskFailedTitle => '审阅台无法使用';
+
+  @override
+  String get reviewDeskOpening => '正在打开审阅台…';
+
+  @override
+  String get reviewDeskUnsavedClose => '关闭审阅台会丢失这些更改。';
+
+  @override
+  String get reviewDeskUnsavedReplace => '载入其他数据会取代审阅台目前的内容，这些更改会丢失。';
+
+  @override
   String get settingsBackgroundRun => '后台运行';
 
   @override
@@ -9242,6 +9262,26 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get reviewShellScopeTip => '這個審閱台載入的資料；點一下到「資料」分頁撈取歷史波形或匯入檔案';
+
+  @override
+  String get reviewDeskClose => '關閉審閱台';
+
+  @override
+  String reviewDeskFailed({required Object error}) {
+    return '引擎拒絕了要求：$error';
+  }
+
+  @override
+  String get reviewDeskFailedTitle => '審閱台無法使用';
+
+  @override
+  String get reviewDeskOpening => '正在開啟審閱台…';
+
+  @override
+  String get reviewDeskUnsavedClose => '關閉審閱台會失去這些變更。';
+
+  @override
+  String get reviewDeskUnsavedReplace => '載入其他資料會取代審閱台目前的內容，這些變更會不見。';
 
   @override
   String get settingsBackgroundRun => '背景運作';

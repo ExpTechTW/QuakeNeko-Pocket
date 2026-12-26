@@ -72,7 +72,13 @@
     "a11y.station_marker": "観測点 {station}、{status}",
     "a11y.event_marker": "地震 {magnitude}、{time}",
     "a11y.map_zoom_in": "地図を拡大",
-    "a11y.map_zoom_out": "地図を縮小"
+    "a11y.map_zoom_out": "地図を縮小",
+    "review_desk.close": "レビューデスクを閉じる",
+    "review_desk.opening": "レビューデスクを開いています…",
+    "review_desk.failed_title": "レビューデスクを使用できません",
+    "review_desk.failed": "エンジンに拒否されました：{error}",
+    "review_desk.unsaved_close": "レビューデスクを閉じると、これらの変更は失われます。",
+    "review_desk.unsaved_replace": "別のデータを読み込むとレビューデスクの内容が置き換わり、これらの変更は失われます。"
   },
   "overrides": {
     "analysis.drop_no_response": "選択したファイルに計器応答ファイル（SEED RESP・SeisComP XML・StationXML）がありません",

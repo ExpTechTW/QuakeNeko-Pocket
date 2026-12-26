@@ -3971,6 +3971,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get reviewShellScopeTip => '이 검토 창에 불러온 항목. 탭하여 데이터 탭에서 조회하거나 가져오기';
 
   @override
+  String get reviewDeskClose => '검토 창 닫기';
+
+  @override
+  String reviewDeskFailed({required Object error}) {
+    return '엔진이 거부했습니다: $error';
+  }
+
+  @override
+  String get reviewDeskFailedTitle => '검토 창을 사용할 수 없음';
+
+  @override
+  String get reviewDeskOpening => '검토 창을 여는 중…';
+
+  @override
+  String get reviewDeskUnsavedClose => '검토 창을 닫으면 이 변경 사항이 사라집니다.';
+
+  @override
+  String get reviewDeskUnsavedReplace =>
+      '다른 데이터를 불러오면 검토 창의 내용이 바뀌고 이 변경 사항이 사라집니다.';
+
+  @override
   String get settingsBackgroundRun => '백그라운드 실행';
 
   @override

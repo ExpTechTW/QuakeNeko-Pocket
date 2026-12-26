@@ -3960,6 +3960,27 @@ class AppLocalizationsJa extends AppLocalizations {
       'このレビューデスクで読み込んだデータ。タップで「データ」タブを開き、取得や読み込みを行います';
 
   @override
+  String get reviewDeskClose => 'レビューデスクを閉じる';
+
+  @override
+  String reviewDeskFailed({required Object error}) {
+    return 'エンジンに拒否されました：$error';
+  }
+
+  @override
+  String get reviewDeskFailedTitle => 'レビューデスクを使用できません';
+
+  @override
+  String get reviewDeskOpening => 'レビューデスクを開いています…';
+
+  @override
+  String get reviewDeskUnsavedClose => 'レビューデスクを閉じると、これらの変更は失われます。';
+
+  @override
+  String get reviewDeskUnsavedReplace =>
+      '別のデータを読み込むとレビューデスクの内容が置き換わり、これらの変更は失われます。';
+
+  @override
   String get settingsBackgroundRun => 'バックグラウンド動作';
 
   @override

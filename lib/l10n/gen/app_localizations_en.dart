@@ -4064,6 +4064,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'What this review desk loaded; tap to fetch or import on the Data tab';
 
   @override
+  String get reviewDeskClose => 'Close review desk';
+
+  @override
+  String reviewDeskFailed({required Object error}) {
+    return 'The engine refused: $error';
+  }
+
+  @override
+  String get reviewDeskFailedTitle => 'Review desk not available';
+
+  @override
+  String get reviewDeskOpening => 'Opening the review desk…';
+
+  @override
+  String get reviewDeskUnsavedClose =>
+      'Closing the review desk loses these changes.';
+
+  @override
+  String get reviewDeskUnsavedReplace =>
+      'Loading something else replaces what is on the review desk, and these changes are lost.';
+
+  @override
   String get settingsBackgroundRun => 'Background running';
 
   @override

@@ -72,7 +72,13 @@
     "a11y.station_marker": "Station {station}, {status}",
     "a11y.event_marker": "Earthquake {magnitude}, {time}",
     "a11y.map_zoom_in": "Zoom the map in",
-    "a11y.map_zoom_out": "Zoom the map out"
+    "a11y.map_zoom_out": "Zoom the map out",
+    "review_desk.close": "Close review desk",
+    "review_desk.opening": "Opening the review desk…",
+    "review_desk.failed_title": "Review desk not available",
+    "review_desk.failed": "The engine refused: {error}",
+    "review_desk.unsaved_close": "Closing the review desk loses these changes.",
+    "review_desk.unsaved_replace": "Loading something else replaces what is on the review desk, and these changes are lost."
   },
   "overrides": {
     "analysis.drop_no_response": "None of the chosen files is an instrument response file (SEED RESP, SeisComP XML, StationXML)",

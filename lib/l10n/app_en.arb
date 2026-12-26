@@ -5910,6 +5910,35 @@
   "@reviewShellScopeTip": {
     "description": "review.shell.scope_tip (Pocket wording)"
   },
+  "reviewDeskClose": "Close review desk",
+  "@reviewDeskClose": {
+    "description": "review_desk.close (Pocket only)"
+  },
+  "reviewDeskFailed": "The engine refused: {error}",
+  "@reviewDeskFailed": {
+    "description": "review_desk.failed (Pocket only)",
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "reviewDeskFailedTitle": "Review desk not available",
+  "@reviewDeskFailedTitle": {
+    "description": "review_desk.failed_title (Pocket only)"
+  },
+  "reviewDeskOpening": "Opening the review desk…",
+  "@reviewDeskOpening": {
+    "description": "review_desk.opening (Pocket only)"
+  },
+  "reviewDeskUnsavedClose": "Closing the review desk loses these changes.",
+  "@reviewDeskUnsavedClose": {
+    "description": "review_desk.unsaved_close (Pocket only)"
+  },
+  "reviewDeskUnsavedReplace": "Loading something else replaces what is on the review desk, and these changes are lost.",
+  "@reviewDeskUnsavedReplace": {
+    "description": "review_desk.unsaved_replace (Pocket only)"
+  },
   "settingsBackgroundRun": "Background running",
   "@settingsBackgroundRun": {
     "description": "settings.background_run"

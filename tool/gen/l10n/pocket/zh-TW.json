@@ -72,7 +72,13 @@
     "a11y.station_marker": "測站 {station}，{status}",
     "a11y.event_marker": "地震 {magnitude}，{time}",
     "a11y.map_zoom_in": "放大地圖",
-    "a11y.map_zoom_out": "縮小地圖"
+    "a11y.map_zoom_out": "縮小地圖",
+    "review_desk.close": "關閉審閱台",
+    "review_desk.opening": "正在開啟審閱台…",
+    "review_desk.failed_title": "審閱台無法使用",
+    "review_desk.failed": "引擎拒絕了要求：{error}",
+    "review_desk.unsaved_close": "關閉審閱台會失去這些變更。",
+    "review_desk.unsaved_replace": "載入其他資料會取代審閱台目前的內容，這些變更會不見。"
   },
   "overrides": {
     "analysis.drop_no_response": "選取的檔案不是儀器響應檔（SEED RESP、SeisComP XML、StationXML）",

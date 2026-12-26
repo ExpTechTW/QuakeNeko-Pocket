@@ -6719,6 +6719,42 @@ abstract class AppLocalizations {
   /// **'What this review desk loaded; tap to fetch or import on the Data tab'**
   String get reviewShellScopeTip;
 
+  /// review_desk.close (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Close review desk'**
+  String get reviewDeskClose;
+
+  /// review_desk.failed (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'The engine refused: {error}'**
+  String reviewDeskFailed({required Object error});
+
+  /// review_desk.failed_title (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Review desk not available'**
+  String get reviewDeskFailedTitle;
+
+  /// review_desk.opening (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the review desk…'**
+  String get reviewDeskOpening;
+
+  /// review_desk.unsaved_close (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Closing the review desk loses these changes.'**
+  String get reviewDeskUnsavedClose;
+
+  /// review_desk.unsaved_replace (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Loading something else replaces what is on the review desk, and these changes are lost.'**
+  String get reviewDeskUnsavedReplace;
+
   /// settings.background_run
   ///
   /// In en, this message translates to:
