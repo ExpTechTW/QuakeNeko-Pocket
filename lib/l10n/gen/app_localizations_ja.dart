@@ -1096,6 +1096,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get crashTitle => 'QuakeNeko の画面でエラーが発生しました';
 
   @override
+  String desksFull({required Object n}) {
+    return '同時に開けるレビューデスクは $n 個までです。閉じるものを選ぶと続行します。';
+  }
+
+  @override
+  String get desksFullTitle => 'レビューデスクが上限に達しました';
+
+  @override
+  String get desksNew => '新しいレビューデスク';
+
+  @override
+  String get desksSwitch => 'レビューデスクを切り替える';
+
+  @override
+  String desksUnsavedClose({required Object desk}) {
+    return '「$desk」を閉じると、これらの変更は失われます。';
+  }
+
+  @override
   String get discordAdd => 'webhook を追加';
 
   @override

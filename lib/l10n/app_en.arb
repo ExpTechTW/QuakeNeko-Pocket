@@ -1603,6 +1603,36 @@
   "@crashTitle": {
     "description": "crash.title"
   },
+  "desksFull": "Up to {n} review desks can be open at once. Choose one to close, then this goes on.",
+  "@desksFull": {
+    "description": "desks.full (Pocket only)",
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "desksFullTitle": "No more review desks",
+  "@desksFullTitle": {
+    "description": "desks.full_title (Pocket only)"
+  },
+  "desksNew": "New review desk",
+  "@desksNew": {
+    "description": "desks.new (Pocket only)"
+  },
+  "desksSwitch": "Switch review desk",
+  "@desksSwitch": {
+    "description": "desks.switch (Pocket only)"
+  },
+  "desksUnsavedClose": "Closing “{desk}” loses these changes.",
+  "@desksUnsavedClose": {
+    "description": "desks.unsaved_close (Pocket only)",
+    "placeholders": {
+      "desk": {
+        "type": "Object"
+      }
+    }
+  },
   "discordAdd": "Add webhook",
   "@discordAdd": {
     "description": "discord.add"

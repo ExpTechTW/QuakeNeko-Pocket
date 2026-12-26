@@ -1948,6 +1948,36 @@ abstract class AppLocalizations {
   /// **'The QuakeNeko interface ran into an error'**
   String get crashTitle;
 
+  /// desks.full (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {n} review desks can be open at once. Choose one to close, then this goes on.'**
+  String desksFull({required Object n});
+
+  /// desks.full_title (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'No more review desks'**
+  String get desksFullTitle;
+
+  /// desks.new (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'New review desk'**
+  String get desksNew;
+
+  /// desks.switch (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Switch review desk'**
+  String get desksSwitch;
+
+  /// desks.unsaved_close (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Closing “{desk}” loses these changes.'**
+  String desksUnsavedClose({required Object desk});
+
   /// discord.add
   ///
   /// In en, this message translates to:

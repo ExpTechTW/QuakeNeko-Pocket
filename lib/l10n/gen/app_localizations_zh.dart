@@ -1094,6 +1094,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get crashTitle => 'QuakeNeko 界面发生错误';
 
   @override
+  String desksFull({required Object n}) {
+    return '最多同时打开 $n 个审阅台。选一个关闭，就能继续。';
+  }
+
+  @override
+  String get desksFullTitle => '审阅台已达上限';
+
+  @override
+  String get desksNew => '新的审阅台';
+
+  @override
+  String get desksSwitch => '切换审阅台';
+
+  @override
+  String desksUnsavedClose({required Object desk}) {
+    return '关闭“$desk”会丢失这些更改。';
+  }
+
+  @override
   String get discordAdd => '新增 webhook';
 
   @override
@@ -6495,6 +6514,25 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get crashTitle => 'QuakeNeko 介面發生錯誤';
+
+  @override
+  String desksFull({required Object n}) {
+    return '最多同時開 $n 個審閱台。選一個關閉，就能繼續。';
+  }
+
+  @override
+  String get desksFullTitle => '審閱台已達上限';
+
+  @override
+  String get desksNew => '新的審閱台';
+
+  @override
+  String get desksSwitch => '切換審閱台';
+
+  @override
+  String desksUnsavedClose({required Object desk}) {
+    return '關閉「$desk」會失去這些變更。';
+  }
 
   @override
   String get discordAdd => '新增 webhook';

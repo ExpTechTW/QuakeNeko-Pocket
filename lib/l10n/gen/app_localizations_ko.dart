@@ -1100,6 +1100,25 @@ class AppLocalizationsKo extends AppLocalizations {
   String get crashTitle => 'QuakeNeko 인터페이스에 오류가 발생했습니다';
 
   @override
+  String desksFull({required Object n}) {
+    return '검토 창은 동시에 $n개까지 열 수 있습니다. 닫을 창을 선택하면 계속 진행됩니다.';
+  }
+
+  @override
+  String get desksFullTitle => '검토 창이 한도에 도달함';
+
+  @override
+  String get desksNew => '새 검토 창';
+
+  @override
+  String get desksSwitch => '검토 창 전환';
+
+  @override
+  String desksUnsavedClose({required Object desk}) {
+    return '“$desk” 창을 닫으면 이 변경 사항이 사라집니다.';
+  }
+
+  @override
   String get discordAdd => 'webhook 추가';
 
   @override
