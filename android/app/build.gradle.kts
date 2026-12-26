@@ -95,4 +95,8 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    // MainActivity starts MapLibre before the map plugin does. The plugin does
+    // not hand its SDK on, so this is the same artifact and version as in its
+    // `android/build.gradle`. Gradle packs the newer of the two for both.
+    implementation("org.maplibre.gl:android-sdk-opengl:13.5.0")
 }

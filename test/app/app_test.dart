@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,6 +33,7 @@ import '../support/window_harness.dart';
 void main() {
   late FakeEngineHub hub;
   late GoRouter router;
+  late FakeSettings engine;
 
   /// The whole app over a fake engine.
   Future<void> open(
@@ -45,7 +47,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     useFakeMap();
     hub = FakeEngineHub();
-    final engine = FakeSettings(hub.live)..put('general', {'locale': language});
+    engine = FakeSettings(hub.live)..put('general', {'locale': language});
     router = createRouter();
     addTearDown(router.dispose);
     final settings = SettingsStore.inMemory();
@@ -133,6 +135,23 @@ void main() {
     expect(find.byType(EventsColumn), findsOneWidget);
     expect(find.byType(MapTab).hitTestable(), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets("the system's bars follow the theme", (tester) async {
+    await open(tester);
+    for (final (theme, signs) in [
+      ('light', Brightness.dark),
+      ('dark', Brightness.light),
+    ]) {
+      engine
+        ..put('general', {'locale': 'en', 'theme': theme})
+        ..notify();
+      await settle(tester);
+      final style = SystemChrome.latestStyle!;
+      expect(style.statusBarIconBrightness, signs, reason: theme);
+      expect(style.systemNavigationBarIconBrightness, signs, reason: theme);
+      expect(style.systemNavigationBarContrastEnforced, isFalse);
+    }
   });
 
   testWidgets('the desk stays open while the wall is in front', (tester) async {

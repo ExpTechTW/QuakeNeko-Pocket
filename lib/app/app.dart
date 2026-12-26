@@ -1,6 +1,7 @@
 /// Root widget: providers, localisation, theme, and the router.
 library;
 
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -20,6 +21,26 @@ import 'package:quakeneko_pocket/l10n/app_language.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/navigation/app_routes.dart';
 import 'package:quakeneko_pocket/shared/shell/shell_layout.dart';
+
+/// The system's bars over a page of the theme [brightness].
+///
+/// The page runs under them. Without this Android puts a light panel behind its
+/// navigation buttons, and a light page has white signs on it.
+SystemUiOverlayStyle systemBars(Brightness brightness) {
+  final signs = brightness == Brightness.dark
+      ? Brightness.light
+      : Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: signs,
+    // What iOS asks for: the brightness of the page, not of the signs.
+    statusBarBrightness: brightness,
+    systemStatusBarContrastEnforced: false,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarIconBrightness: signs,
+    systemNavigationBarContrastEnforced: false,
+  );
+}
 
 /// The root widget of the application.
 class QnpApp extends StatefulWidget {
@@ -100,6 +121,10 @@ class _QnpAppState extends State<QnpApp> {
             supportedLocales: AppLanguage.locales,
             localeListResolutionCallback: AppLanguage.resolve,
             routerConfig: _router,
+            builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+              value: systemBars(Theme.of(context).brightness),
+              child: child!,
+            ),
           );
         },
       ),

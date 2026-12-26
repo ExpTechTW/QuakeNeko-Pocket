@@ -13,6 +13,9 @@
 
          This Theme is only used starting with V2 of Flutter's Android embedding. -->
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
-        <item name="android:windowBackground">?android:colorBackground</item>
+        <!-- Never seen: Flutter covers it. The system draws its navigation
+             buttons dark on a light one, whatever the app asks for, and the
+             app is dark unless the user says otherwise. -->
+        <item name="android:windowBackground">@android:color/black</item>
     </style>
 </resources>
