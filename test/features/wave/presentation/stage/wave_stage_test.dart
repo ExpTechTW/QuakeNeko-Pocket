@@ -3,14 +3,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/core/engine/model/pick.dart';
 import 'package:quakeneko_pocket/core/window/window_scope.dart';
 import 'package:quakeneko_pocket/core/workspace/time_window.dart';
+import 'package:quakeneko_pocket/core/workspace/wave_filter.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/pick_bar.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/row_label.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/stage_menus.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/wave_stage.dart';
 import 'package:quakeneko_pocket/l10n/app_language.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
+import 'package:quakeneko_pocket/shared/wave/filter_text.dart';
 
 import '../../../../core/engine/notices.dart';
+import '../../../../support/frames.dart';
 import '../../../../support/window_harness.dart';
 import '../../support.dart';
 
@@ -102,6 +105,28 @@ void main() {
     await tester.pump();
     expect(find.text(l10n.waveWaiting), findsNothing);
     expect(find.text('NACB'), findsNWidgets(3));
+  });
+
+  testWidgets('a filter in force is written on the plot, and nothing else', (
+    tester,
+  ) async {
+    final window = desk();
+    final l10n = await pump(tester, window);
+    final size = tester.getSize(find.byType(ListView));
+    expect(size.height, greaterThan(300));
+    expect(find.text(l10n.filterNone), findsNothing);
+    const band = WaveFilter.bandpass(lowHz: 1, highHz: 10);
+    window.scope.workspace.setFilter(band);
+    await tester.pump();
+    final text = filterChipText(band, l10n, allowZeroPhase: true);
+    expect(find.text(text), findsOneWidget);
+    expect(tester.getSize(find.byType(ListView)), size);
+    // A spectrum on top writes its filter itself.
+    window.scope.frames.add(
+      frameOf(waveFrame().rows.reversed.toList(), t0: 0, t1: 120),
+    );
+    await tester.pump();
+    expect(find.text(text), findsNothing);
   });
 
   testWidgets('a label is built again only when it says something else', (

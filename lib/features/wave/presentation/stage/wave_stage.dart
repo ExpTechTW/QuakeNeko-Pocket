@@ -450,7 +450,7 @@ class WaveStageState extends State<WaveStage> with TickerProviderStateMixin {
                 ),
               ),
             )
-          else if (rows.isNotEmpty)
+          else if (rows.isNotEmpty && !state.filter.isNone)
             _filterChip(context, l10n, frame, look, labelWidth, rowPx),
           if (live) _outage(context, l10n, labelWidth),
           ..._tools(context, l10n, state, rows, labelWidth, size, rowPx),
@@ -613,8 +613,9 @@ class WaveStageState extends State<WaveStage> with TickerProviderStateMixin {
     },
   );
 
-  /// The filter the rows are drawn with, right of the frequencies when a
-  /// spectrogram is on top.
+  /// The filter the rows are drawn with, while there is one: the toolbar may
+  /// have no room to say it. Right of the frequencies when a spectrogram is on
+  /// top; a spectrum or an orbit on top writes the filter itself.
   Widget _filterChip(
     BuildContext context,
     AppLocalizations l10n,
@@ -643,9 +644,7 @@ class WaveStageState extends State<WaveStage> with TickerProviderStateMixin {
         overflow: TextOverflow.ellipsis,
         style: context.qnText.micro.copyWith(
           height: 1.3,
-          color: state.filter.isNone
-              ? colors.mutedForeground
-              : colors.foreground,
+          color: colors.foreground,
         ),
       ),
     );
@@ -657,6 +656,9 @@ class WaveStageState extends State<WaveStage> with TickerProviderStateMixin {
           builder: (context, child) {
             final scrolled = _scroll.hasClients ? _scroll.offset : 0.0;
             final top = rowAtY(math.max(0, scrolled), rowPx, frame.rows.length);
+            if (top != null && frame.rows[top].mode == QnfrMode.xy) {
+              return const SizedBox.shrink();
+            }
             final grid = top == null ? null : frame.rows[top].grid;
             final left = grid == null
                 ? 4.0

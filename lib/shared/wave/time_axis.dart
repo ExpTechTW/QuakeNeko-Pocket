@@ -67,6 +67,7 @@ class _TimeAxisState extends State<TimeAxis> {
             widget,
             labels: _labels,
             style: context.qnText.monoMicroMuted.copyWith(height: 1.3),
+            colour: context.qnColors.chartAxis,
             line: TimeAxis._line(context),
             charWidth: TimeAxis._micro(context) * monoCharEm,
           ),
@@ -81,6 +82,7 @@ class _TimeAxisPainter extends CustomPainter {
     this.axis, {
     required this.labels,
     required this.style,
+    required this.colour,
     required this.line,
     required this.charWidth,
   }) : super(repaint: axis.edges);
@@ -88,6 +90,7 @@ class _TimeAxisPainter extends CustomPainter {
   final TimeAxis axis;
   final PlotLabels labels;
   final TextStyle style;
+  final Color colour;
   final double line;
   final double charWidth;
 
@@ -102,6 +105,15 @@ class _TimeAxisPainter extends CustomPainter {
       offsetSeconds: axis.offsetSeconds,
       charWidth: charWidth,
     );
+    for (final mark in strip.lines) {
+      canvas.drawRect(
+        Rect.fromLTWH(mark.x.roundToDouble(), 0, 1, mark.major ? 3 : 2),
+        Paint()
+          ..color = mark.major
+              ? colour
+              : colour.withValues(alpha: colour.a * .6),
+      );
+    }
     // `placeHorizontal` allows for the widest digits; the label stands in the
     // middle of the room it was given.
     void place(PlacedX label, double y) => labels.paint(
@@ -112,16 +124,16 @@ class _TimeAxisPainter extends CustomPainter {
       align: Alignment.topCenter,
     );
     for (final label in strip.clocks) {
-      place(label, 2);
+      place(label, 3);
     }
     for (final label in strip.dates) {
-      place(label, 2 + line);
+      place(label, 3 + line);
     }
     labels.paint(
       canvas,
       strip.zone,
       style,
-      Offset(size.width, 2),
+      Offset(size.width, 3),
       align: Alignment.topRight,
     );
   }
@@ -132,5 +144,6 @@ class _TimeAxisPainter extends CustomPainter {
       old.axis.edges != axis.edges ||
       old.axis.offsetSeconds != axis.offsetSeconds ||
       old.style != style ||
+      old.colour != colour ||
       old.charWidth != charWidth;
 }
