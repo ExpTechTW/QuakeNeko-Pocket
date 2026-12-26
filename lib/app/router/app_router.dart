@@ -96,6 +96,10 @@ List<GoRoute> _pagesOver(WindowMode window) {
           request: windows.notifier.request,
         ),
         onTestSound: () => windows.playTone(AlertTone.alert),
+        background: (
+          state: windows.background,
+          choose: windows.background.choose,
+        ),
       );
     }),
   ];

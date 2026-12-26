@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
+import 'package:quakeneko_pocket/features/background/domain/background_state.dart';
 import 'package:quakeneko_pocket/features/settings/domain/settings_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/settings_page.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
@@ -193,6 +194,106 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     expect(find.text(l10n.settingsNotificationsDenied), findsNothing);
+  });
+
+  group('the background', () {
+    final notes = <String Function(AppLocalizations)>[
+      (l10n) => l10n.backgroundIosNote,
+      (l10n) => l10n.backgroundMonitorNote,
+      (l10n) => l10n.backgroundMonitorNoteKept,
+    ];
+
+    /// The one sentence about the background, and no other.
+    void expectNote(AppLocalizations l10n, String wanted) {
+      for (final note in notes) {
+        final text = note(l10n);
+        expect(find.text(text), text == wanted ? findsOneWidget : findsNothing);
+      }
+    }
+
+    testWidgets('without one there is a sentence and no switch', (
+      tester,
+    ) async {
+      final state = ValueNotifier(BackgroundState.unsupported);
+      addTearDown(state.dispose);
+      for (final section in [
+        SettingsSection.monitor,
+        SettingsSection.discord,
+      ]) {
+        final l10n = await show(
+          tester,
+          FakeWindow(),
+          page: SettingsPage(
+            key: ValueKey(section),
+            initialSection: section,
+            background: (state: state, choose: ({required on}) async => true),
+          ),
+        );
+        expectNote(l10n, l10n.backgroundIosNote);
+        expect(find.text(l10n.backgroundKeep), findsNothing);
+      }
+    });
+
+    testWidgets('the switch follows what holds, and says what is in the way', (
+      tester,
+    ) async {
+      final state = ValueNotifier(BackgroundState.off);
+      addTearDown(state.dispose);
+      final chosen = <bool>[];
+      var allowed = false;
+      final l10n = await show(
+        tester,
+        FakeWindow(),
+        page: SettingsPage(
+          initialSection: SettingsSection.monitor,
+          background: (
+            state: state,
+            choose: ({required on}) async {
+              chosen.add(on);
+              if (on && !allowed) return false;
+              state.value = on ? BackgroundState.on : BackgroundState.off;
+              return true;
+            },
+          ),
+        ),
+      );
+      expectNote(l10n, l10n.backgroundMonitorNote);
+      expect(find.text(l10n.backgroundKeepTip), findsOneWidget);
+
+      // Turned down: it stays off and says why.
+      await tapOn(tester, find.text(l10n.backgroundKeep));
+      expect(chosen, [true]);
+      expect(find.text(l10n.backgroundDenied), findsOneWidget);
+      expectNote(l10n, l10n.backgroundMonitorNote);
+
+      allowed = true;
+      await tapOn(tester, find.text(l10n.settingsNotificationsAllow));
+      expect(chosen, [true, true]);
+      expect(find.text(l10n.backgroundDenied), findsNothing);
+      expectNote(l10n, l10n.backgroundMonitorNoteKept);
+
+      // Taken away later.
+      for (final (trouble, text) in [
+        (BackgroundState.blocked, l10n.backgroundBlocked),
+        (BackgroundState.restricted, l10n.backgroundRestricted),
+        (BackgroundState.refused, l10n.backgroundRefused),
+      ]) {
+        state.value = trouble;
+        await tester.pumpAndSettle();
+        expect(find.text(text), findsOneWidget);
+        expectNote(l10n, l10n.backgroundMonitorNote);
+        expect(
+          find.text(l10n.settingsNotificationsAllow),
+          trouble == BackgroundState.blocked ? findsOneWidget : findsNothing,
+        );
+      }
+
+      state.value = BackgroundState.on;
+      await tester.pumpAndSettle();
+      await tapOn(tester, find.text(l10n.backgroundKeep));
+      expect(chosen.last, isFalse);
+      expect(state.value, BackgroundState.off);
+    });
   });
 
   testWidgets('the sound can be heard where the app can play it', (

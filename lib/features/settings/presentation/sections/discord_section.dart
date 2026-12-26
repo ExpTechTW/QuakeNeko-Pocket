@@ -13,6 +13,7 @@ import 'package:quakeneko_pocket/core/engine/session/config_mirror.dart';
 import 'package:quakeneko_pocket/features/settings/domain/engine_text.dart';
 import 'package:quakeneko_pocket/features/settings/domain/monitor_form.dart';
 import 'package:quakeneko_pocket/features/settings/domain/webhook_draft.dart';
+import 'package:quakeneko_pocket/features/settings/presentation/widgets/background_setting.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/widgets/secret_field.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/widgets/setting_parts.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
@@ -27,8 +28,12 @@ typedef _Test = ({bool busy, String? error});
 /// Text fields save on the keyboard's done, on leaving them and when the
 /// section goes away; everything else saves at once.
 class DiscordSection extends StatefulWidget {
-  /// The section.
-  const DiscordSection({super.key});
+  /// The section. [background] says whether reports still go out while the
+  /// app is out of sight.
+  const DiscordSection({this.background, super.key});
+
+  /// Whether the monitor goes on while the app is out of sight.
+  final BackgroundAccess? background;
 
   @override
   State<DiscordSection> createState() => _DiscordSectionState();
@@ -176,7 +181,7 @@ class _DiscordSectionState extends State<DiscordSection> {
           ],
         ),
         SettingHint(l10n.discordIntro),
-        SettingHint(l10n.backgroundMonitorNote),
+        BackgroundNote(widget.background),
         for (final text in _errors.other) QnFieldNote(message: text),
         if (_rows.isEmpty) QnEmptyState(message: l10n.discordEmpty),
         for (final row in _rows)

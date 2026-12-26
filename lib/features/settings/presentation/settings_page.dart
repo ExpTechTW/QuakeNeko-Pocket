@@ -16,6 +16,7 @@ import 'package:quakeneko_pocket/features/settings/presentation/sections/respons
 import 'package:quakeneko_pocket/features/settings/presentation/sections/shortcuts_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/sources_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/time_section.dart';
+import 'package:quakeneko_pocket/features/settings/presentation/widgets/background_setting.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/widgets/setting_parts.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
@@ -38,6 +39,7 @@ class SettingsPage extends StatefulWidget {
     this.onOpenLog,
     this.notifications,
     this.onTestSound,
+    this.background,
     super.key,
   });
 
@@ -53,6 +55,10 @@ class SettingsPage extends StatefulWidget {
 
   /// Plays the alert sound once.
   final VoidCallback? onTestSound;
+
+  /// Whether the monitor goes on while the app is out of sight. Without it the
+  /// page says that it stops.
+  final BackgroundAccess? background;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -202,8 +208,11 @@ class _SettingsPageState extends State<SettingsPage> {
           SettingsSection.monitor => MonitorSection(
             notifications: widget.notifications,
             onTestSound: widget.onTestSound,
+            background: widget.background,
           ),
-          SettingsSection.discord => const DiscordSection(),
+          SettingsSection.discord => DiscordSection(
+            background: widget.background,
+          ),
           SettingsSection.time => const TimeSection(),
           SettingsSection.shortcuts => const ShortcutsSection(),
           SettingsSection.backup => BackupSection(back: _inner),

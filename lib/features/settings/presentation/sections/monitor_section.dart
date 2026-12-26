@@ -15,6 +15,7 @@ import 'package:quakeneko_pocket/core/window/window_scope.dart';
 import 'package:quakeneko_pocket/features/settings/domain/engine_text.dart';
 import 'package:quakeneko_pocket/features/settings/domain/monitor_form.dart';
 import 'package:quakeneko_pocket/features/settings/domain/notification_access.dart';
+import 'package:quakeneko_pocket/features/settings/presentation/widgets/background_setting.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/widgets/followed_text.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/widgets/setting_parts.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
@@ -29,13 +30,21 @@ class MonitorSection extends StatefulWidget {
   /// The section. Without [notifications] it says nothing about the system's
   /// permission, and without [onTestSound] there is no button to hear the
   /// sound.
-  const MonitorSection({this.notifications, this.onTestSound, super.key});
+  const MonitorSection({
+    this.notifications,
+    this.onTestSound,
+    this.background,
+    super.key,
+  });
 
   /// The permission a notification needs.
   final NotificationAccess? notifications;
 
   /// Plays the alert sound once.
   final VoidCallback? onTestSound;
+
+  /// Whether the monitor goes on while the app is out of sight.
+  final BackgroundAccess? background;
 
   @override
   State<MonitorSection> createState() => _MonitorSectionState();
@@ -86,7 +95,8 @@ class _MonitorSectionState extends State<MonitorSection> {
     _lifecycle = AppLifecycleListener(
       // The system may end the app once it is hidden, with a field still open.
       onHide: _commit,
-      // The user may come from the system's settings.
+      // The switch above asks for the same permission, and the user may come
+      // from the system's settings.
       onResume: () => unawaited(_look()),
     );
     unawaited(_look());
@@ -171,7 +181,7 @@ class _MonitorSectionState extends State<MonitorSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
-        SettingHint(l10n.backgroundMonitorNote),
+        BackgroundNote(widget.background),
         if (_error case final error?)
           QnFieldNote(message: l10n.eventError(text: error)),
         SettingCheck(
@@ -180,6 +190,8 @@ class _MonitorSectionState extends State<MonitorSection> {
           onChanged: (on) =>
               _change((settings) => settings.copyWith(autostart: on)),
         ),
+        if (widget.background case final background?)
+          BackgroundSwitch(background),
         _NumberRow(
           label: l10n.settingsMonitorThreshold,
           hint: l10n.settingsMonitorThresholdTip,

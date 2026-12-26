@@ -61,4 +61,13 @@ abstract final class SettingKeys {
   static const SettingKey<bool> autoTables3d = SettingKey<bool>._(
     'inspector.autoTables3d',
   );
+
+  /// Whether the monitor goes on while the app is out of sight; absent is no.
+  ///
+  /// Pocket's own: the desktop's `run_in_background` is about closing its
+  /// window, is on in a new store, and comes with a settings archive. None of
+  /// that may decide what a phone's battery is used for.
+  static const SettingKey<bool> keepMonitoring = SettingKey<bool>._(
+    'monitor.keepInBackground',
+  );
 }

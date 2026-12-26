@@ -56,6 +56,25 @@ void main() {
     await store.remove(SettingKeys.language);
     expect(store.getString(SettingKeys.language), isNull);
   });
+
+  test('a flag round-trips, and nothing else reads as one', () async {
+    final db = _openMemoryDb();
+    addTearDown(db.close);
+    final store = await SettingsStore.open(db);
+    expect(store.getBool(SettingKeys.keepMonitoring), isNull);
+    var told = 0;
+    store.addListener(() => told++);
+    await store.setBool(SettingKeys.keepMonitoring, true);
+    await store.setBool(SettingKeys.keepMonitoring, true);
+    expect(told, 1);
+    final reopened = await SettingsStore.open(db);
+    expect(reopened.getBool(SettingKeys.keepMonitoring), isTrue);
+    expect(
+      SettingsStore.inMemory({SettingKeys.keepMonitoring.name: 'true'})
+          .getBool(SettingKeys.keepMonitoring),
+      isNull,
+    );
+  });
 }
 
 /// One synchronous connection, so `:memory:` is a single database.

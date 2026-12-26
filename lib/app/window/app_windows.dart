@@ -12,6 +12,9 @@ import 'package:quakeneko_pocket/core/settings/settings_store.dart';
 import 'package:quakeneko_pocket/core/window/desk_host.dart';
 import 'package:quakeneko_pocket/core/window/language_sync.dart';
 import 'package:quakeneko_pocket/core/window/window_scope.dart';
+import 'package:quakeneko_pocket/features/background/data/android_background_service.dart';
+import 'package:quakeneko_pocket/features/background/domain/background_service.dart';
+import 'package:quakeneko_pocket/features/background/presentation/background_monitor.dart';
 import 'package:quakeneko_pocket/features/events/data/alert_sound.dart';
 import 'package:quakeneko_pocket/features/events/data/local_event_notifier.dart';
 import 'package:quakeneko_pocket/features/events/domain/event_notifier.dart';
@@ -32,6 +35,7 @@ final class AppWindows {
     required VoidCallback showWall,
     EventNotifier? notifier,
     PlayTone? playTone,
+    BackgroundService? backgroundService,
   }) : live = WindowScope.live(
          deps.hub.live,
          folded: folded,
@@ -53,6 +57,14 @@ final class AppWindows {
       notifier: this.notifier,
       onTone: this.playTone,
     );
+    background = BackgroundMonitor(
+      live,
+      hub: deps.hub,
+      service: backgroundService ?? AndroidBackgroundService(),
+      settings: deps.settings,
+      language: language,
+      ask: this.notifier.request,
+    );
     host = DeskHost(deps.hub, onOpen: _onDeskOpen);
     handoff = ReviewHandoff(host, show: showDesk, hide: showWall);
   }
@@ -71,6 +83,9 @@ final class AppWindows {
 
   /// The alerts nobody has dealt with.
   late final MonitorAlerts alerts;
+
+  /// What keeps the monitor running while the app is out of sight.
+  late final BackgroundMonitor background;
 
   /// The desks' owner.
   late final DeskHost host;

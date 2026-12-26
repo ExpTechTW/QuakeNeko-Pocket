@@ -2,6 +2,7 @@ package tw.exptech.quakeneko.pocket
 
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
 import org.maplibre.android.MapLibre
 
 class MainActivity : FlutterActivity() {
@@ -13,4 +14,13 @@ class MainActivity : FlutterActivity() {
         MapLibre.getInstance(applicationContext)
         super.onCreate(savedInstanceState)
     }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        flutterEngine.plugins.add(BackgroundPlugin())
+    }
+
+    // Back on the root page ends the activity, and the engine with it. Not while
+    // the monitor is to go on: then it only leaves the screen.
+    override fun popSystemNavigator() = MonitorService.isRunning && moveTaskToBack(true)
 }
