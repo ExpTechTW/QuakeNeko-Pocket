@@ -22,6 +22,7 @@ import 'package:quakeneko_pocket/features/settings/data/device_settings_files.da
 import 'package:quakeneko_pocket/features/settings/domain/settings_files.dart';
 import 'package:quakeneko_pocket/l10n/app_language.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
+import 'package:quakeneko_pocket/shared/files/file_intake.dart';
 import 'package:quakeneko_pocket/shared/navigation/app_routes.dart';
 import 'package:quakeneko_pocket/shared/shell/shell_layout.dart';
 
@@ -109,6 +110,12 @@ class _QnpAppState extends State<QnpApp> {
         ChangeNotifierProvider<LanguageSync>.value(value: language),
         Provider<SettingsFiles>.value(value: const DeviceSettingsFiles()),
         Provider<LogShare>.value(value: const DeviceLogShare()),
+        // At once: it deletes what the last run left behind.
+        Provider<FileIntake>(
+          lazy: false,
+          create: (_) => FileIntake(),
+          dispose: (_, intake) => intake.dispose(),
+        ),
       ],
       child: ListenableBuilder(
         listenable: Listenable.merge([

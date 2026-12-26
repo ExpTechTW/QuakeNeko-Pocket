@@ -18,6 +18,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         flutterEngine.plugins.add(BackgroundPlugin())
+        flutterEngine.plugins.add(FileIntake())
     }
 
     // Back on the root page ends the activity, and the engine with it. Not while
