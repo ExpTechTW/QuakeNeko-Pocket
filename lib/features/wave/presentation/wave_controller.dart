@@ -29,8 +29,7 @@ const int _utcOffsetSecs = 28800;
 
 /// Owns one [WaveFeed] and the values [WaveStackView] reads.
 ///
-/// The provider calls [start] once from `create` and [dispose] from
-/// `onDispose`.
+/// The provider calls [dispose].
 class WaveController extends ChangeNotifier {
   /// [stopwatch] supplies the monotonic clock that ages a frame. The default
   /// is [Stopwatch]. Tests pass a clock whose elapsed time they can set.
@@ -90,7 +89,7 @@ class WaveController extends ChangeNotifier {
   /// The eight default rows, in paint order.
   List<Nslc> get channels => defaultChannels;
 
-  /// Channels currently drawn and subscribed.
+  /// Channels currently drawn.
   Set<Nslc> get visible => Set<Nslc>.unmodifiable(_visible);
 
   /// Whether the user is following now. A stale feed stays live here; the
@@ -128,38 +127,20 @@ class WaveController extends ChangeNotifier {
   double? get displayFixedT1 =>
       _live ? (_isStale ? _frame?.now : null) : _fixedT1;
 
-  /// Opens the default source. A failure is logged and stored as
-  /// [ConnectionPhase.error]; [ConnectionState.detail] is the exception text.
-  Future<void> start() async {
-    try {
-      await _repo.connectDefault();
-    } on Object catch (error, stackTrace) {
-      Log.handle(error, stackTrace, 'waveform connect failed');
-      if (_disposed) return;
-      _connection = ConnectionState(
-        phase: ConnectionPhase.error,
-        detail: error.toString(),
-      );
-      _rememberStale();
-      _notify();
-    }
-  }
-
-  /// Subscribes [nslc] or drops it. The last visible channel stays.
-  Future<void> toggleChannel(Nslc nslc) async {
+  /// Shows [nslc] or hides it. The last visible channel stays.
+  ///
+  /// Only the viewport changes. Unsubscribing would turn the channel off in
+  /// the engine's settings, for every later start.
+  void toggleChannel(Nslc nslc) {
     if (_disposed) return;
-    if (_visible.contains(nslc)) {
-      if (_visible.length == 1) return;
-      _visible.remove(nslc);
-      _scheduleViewport();
-      _notify();
-      await _repo.unsubscribe([nslc]);
+    if (!_visible.remove(nslc)) {
+      _visible.add(nslc);
+    } else if (_visible.isEmpty) {
+      _visible.add(nslc);
       return;
     }
-    _visible.add(nslc);
     _scheduleViewport();
     _notify();
-    await _repo.subscribe([nslc]);
   }
 
   /// Multiplies [spanS] by [factor] and clamps it. A fixed window keeps its

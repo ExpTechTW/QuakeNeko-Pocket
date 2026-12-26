@@ -11,10 +11,9 @@ import 'package:quakeneko_pocket/app/app.dart';
 import 'package:quakeneko_pocket/core/di/shared_deps.dart';
 import 'package:quakeneko_pocket/core/engine/bridge/api/engine.dart';
 import 'package:quakeneko_pocket/core/engine/bridge/frb_generated.dart';
-import 'package:quakeneko_pocket/core/engine/bridge/api/session.dart';
-import 'package:quakeneko_pocket/core/engine/engine_client.dart';
+import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
 import 'package:quakeneko_pocket/core/engine/engine_info.dart';
-import 'package:quakeneko_pocket/core/engine/rust_engine_client.dart';
+import 'package:quakeneko_pocket/core/engine/rust_engine_hub.dart';
 import 'package:quakeneko_pocket/core/logging/log.dart';
 import 'package:quakeneko_pocket/core/realtime/app_time.dart';
 import 'package:quakeneko_pocket/core/realtime/engine_time_source.dart';
@@ -67,23 +66,23 @@ Future<SettingsStore> _openSettings() async {
   }
 }
 
-/// Spawns one session. Does not connect a source.
+/// Starts the engine, which opens the saved sources and the monitor by itself.
 ///
-/// The data directory is under application support and the events directory
-/// is under documents, matching the desktop's split of cache and saved files.
-Future<EngineClient> _startSession() async {
+/// What cannot be made again goes where the system keeps it and backs it up:
+/// the settings store under application support, and saved events under
+/// documents, where the user can reach them. Caches and logs go under the
+/// caches directory, which the system may empty. On Android the last two are
+/// the same split.
+Future<EngineHub> _openEngine() async {
   final support = await getApplicationSupportDirectory();
   final documents = await getApplicationDocumentsDirectory();
-  final data = Directory('${support.path}/engine');
-  final events = Directory('${documents.path}/events');
-  await data.create(recursive: true);
-  await events.create(recursive: true);
-  final session = await EngineSession.start(
-    dataDir: data.path,
-    eventsDir: events.path,
-    offline: false,
+  final cache = await getApplicationCacheDirectory();
+  return RustEngineHub.open(
+    dataDir: '${support.path}/engine',
+    cacheDir: '${cache.path}/engine',
+    eventsDir: '${documents.path}/events',
+    logDir: '${cache.path}/logs',
   );
-  return RustEngineClient(session);
 }
 
 /// Wires process-wide services and runs [QnpApp].
@@ -106,51 +105,26 @@ Future<void> bootstrap() async {
   AppTime.install(time);
   final settings = await _openSettings();
   // The library is loaded here, and only here. Widget tests inject an
-  // EngineInfo and an EngineClient and never reach this call.
-  EngineInfo engine;
+  // EngineInfo and an EngineHub and never reach this call.
+  var engine = const EngineInfo(bridgeVersion: '', engineVersion: '');
+  EngineHub hub = const UnavailableEngineHub();
   try {
     await RustLib.init();
     engine = EngineInfo(
       bridgeVersion: bridgeVersion(),
       engineVersion: engineVersion(),
     );
+    hub = await _openEngine();
   } catch (error, stackTrace) {
-    Log.handle(error, stackTrace, 'engine library unavailable');
-    engine = const EngineInfo(bridgeVersion: '', engineVersion: '');
-    runApp(
-      QnpApp(
-        deps: SharedDeps(
-          settings: settings,
-          engine: engine,
-          client: const UnavailableEngineClient(),
-          time: time,
-        ),
-      ),
-    );
-    return;
-  }
-  final EngineClient client;
-  try {
-    client = await _startSession();
-  } catch (error, stackTrace) {
+    // The app still runs, and says that the engine is missing.
     Log.handle(error, stackTrace, 'engine unavailable');
-    return runApp(
-      QnpApp(
-        deps: SharedDeps(
-          settings: settings,
-          engine: engine,
-          client: const UnavailableEngineClient(),
-          time: time,
-        ),
-      ),
-    );
   }
   runApp(
     QnpApp(
       deps: SharedDeps(
         settings: settings,
         engine: engine,
-        client: client,
+        hub: hub,
         time: time,
       ),
     ),

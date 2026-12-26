@@ -10,7 +10,7 @@ import 'package:quakeneko_pocket/features/wave/presentation/wave_channel_panel.d
 import 'package:quakeneko_pocket/features/wave/presentation/wave_controller.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 
-import '../features/wave/fake_engine_client.dart';
+import '../core/engine/fake_engine_hub.dart';
 import '../features/wave/fake_wave_feed.dart';
 
 void main() {
@@ -31,7 +31,7 @@ void main() {
         engineVersion: '9.9.9-test',
       );
       final controller = WaveController(
-        FakeWaveFeed(WaveRepository(FakeEngineClient())),
+        FakeWaveFeed(WaveRepository(FakeEngineWindow())),
         EngineTimeSource(),
       );
       addTearDown(controller.dispose);
@@ -75,7 +75,7 @@ void main() {
       engineVersion: '9.9.9-test',
     );
     final controller = WaveController(
-      FakeWaveFeed(WaveRepository(FakeEngineClient())),
+      FakeWaveFeed(WaveRepository(FakeEngineWindow())),
       EngineTimeSource(),
     );
     addTearDown(controller.dispose);

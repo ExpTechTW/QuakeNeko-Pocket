@@ -38,18 +38,8 @@
         "yMin": -40,
         "yMax": 0,
         "xLog": true,
-        "xTicks": [
-          {
-            "v": 10,
-            "label": "10"
-          }
-        ],
-        "yTicks": [
-          {
-            "v": 0,
-            "label": "0"
-          }
-        ],
+        "xTicks": [],
+        "yTicks": [],
         "xLabel": "axis.frequency_hz",
         "yLabel": "axis.power_db",
         "missing": [

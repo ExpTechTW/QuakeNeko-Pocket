@@ -12,12 +12,26 @@ crate-type = ["cdylib", "staticlib"]
 
 [dependencies]
 anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
+crossbeam-channel = "0.5"
+env_logger = { version = "0.11", default-features = false }
+flate2 = "1"
 flutter_rust_bridge = "=2.13.0"
 log = "0.4"
-qn-core = { git = "https://github.com/ExpTechTW/QuakeNeko", rev = "7e9d882e38c0cabe619cb5b1c902574c8935e8f2" }
-qn-engine = { git = "https://github.com/ExpTechTW/QuakeNeko", rev = "7e9d882e38c0cabe619cb5b1c902574c8935e8f2" }
-qn-net = { git = "https://github.com/ExpTechTW/QuakeNeko", rev = "7e9d882e38c0cabe619cb5b1c902574c8935e8f2" }
+qn-core = { git = "https://github.com/ExpTechTW/QuakeNeko", rev = "184864688fc68a67149dc696f9f10ed333f5e7d7" }
+qn-engine = { git = "https://github.com/ExpTechTW/QuakeNeko", rev = "184864688fc68a67149dc696f9f10ed333f5e7d7" }
+qn-net = { git = "https://github.com/ExpTechTW/QuakeNeko", rev = "184864688fc68a67149dc696f9f10ed333f5e7d7" }
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tokio = { version = "1", features = ["sync"] }
+
+# The console behind `src/logging.rs`. flutter_rust_bridge pulls in both, for
+# the logger this crate no longer uses.
+[target.'cfg(target_os = "android")'.dependencies]
+android_logger = { version = "0.15", default-features = false }
+
+[target.'cfg(any(target_os = "ios", target_os = "macos"))'.dependencies]
+oslog = "0.2"
 
 # Debug APKs use this profile. Full debuginfo on qn-engine filled the
 # GitHub-hosted runner while linking libqnp_bridge.so (no space left on
@@ -29,6 +43,57 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# The crates the engine spends its time in, optimised in a debug build too.
+# Cargo reads profiles only from the root package, so the overrides in the
+# QuakeNeko workspace do not reach this build and are repeated here (same
+# list, same level). Without them picking and the live path cost several times
+# the CPU on a phone and the engine thread stalls on each quality pass.
+# These entries set only `opt-level`: `debug = false` still comes from `"*"`.
+[profile.dev.package.tract-core]
+opt-level = 2
+[profile.dev.package.tract-data]
+opt-level = 2
+[profile.dev.package.tract-hir]
+opt-level = 2
+[profile.dev.package.tract-linalg]
+opt-level = 2
+[profile.dev.package.tract-onnx]
+opt-level = 2
+[profile.dev.package.tract-onnx-opl]
+opt-level = 2
+[profile.dev.package.ndarray]
+opt-level = 2
+[profile.dev.package.rustfft]
+opt-level = 2
+[profile.dev.package.realfft]
+opt-level = 2
+[profile.dev.package.tiny-skia]
+opt-level = 2
+[profile.dev.package.qn-dsp]
+opt-level = 2
+[profile.dev.package.qn-mseed]
+opt-level = 2
+[profile.dev.package.qn-velocity]
+opt-level = 2
+[profile.dev.package.qn-locate]
+opt-level = 2
+[profile.dev.package.qn-picker]
+opt-level = 2
+[profile.dev.package.qn-pipeline]
+opt-level = 2
+[profile.dev.package.qn-engine]
+opt-level = 2
+[profile.dev.package.qn-core]
+opt-level = 2
+[profile.dev.package.qn-net]
+opt-level = 2
+[profile.dev.package.qn-magnitude]
+opt-level = 2
+[profile.dev.package.serde_json]
+opt-level = 2
+[profile.dev.package.crossbeam-channel]
+opt-level = 2
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

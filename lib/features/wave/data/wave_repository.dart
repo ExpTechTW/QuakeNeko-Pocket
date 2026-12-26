@@ -1,4 +1,7 @@
-/// Sends waveform commands and splits the engine streams.
+/// Sends the viewport and splits the engine streams.
+///
+/// The engine opens the sources and keeps the subscriptions by itself, so
+/// what is drawn is all there is to ask for.
 ///
 /// Frames that are not version-1 QNFR are logged and dropped. The three
 /// streams here are broadcast and do not error for that reason.
@@ -7,37 +10,35 @@ library;
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:quakeneko_pocket/core/engine/engine_client.dart';
+import 'package:quakeneko_pocket/core/engine/engine_commands.dart';
+import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
 import 'package:quakeneko_pocket/core/engine/engine_notice.dart';
 import 'package:quakeneko_pocket/core/engine/frame/qnfr.dart';
 import 'package:quakeneko_pocket/core/engine/frame/qnfr_decoder.dart';
 import 'package:quakeneko_pocket/core/logging/log.dart';
 import 'package:quakeneko_pocket/features/wave/domain/connection_state.dart';
-import 'package:quakeneko_pocket/features/wave/domain/data_source.dart';
-import 'package:quakeneko_pocket/features/wave/domain/default_channels.dart';
 import 'package:quakeneko_pocket/features/wave/domain/engine_stats.dart';
-import 'package:quakeneko_pocket/features/wave/domain/nslc.dart';
 import 'package:quakeneko_pocket/features/wave/domain/viewport_request.dart';
 import 'package:quakeneko_pocket/features/wave/domain/wave_feed.dart';
 
-/// The waveform feature's view of one [EngineClient].
+/// The waveform feature's view of one [EngineWindow].
 ///
 /// The owner — the provider that will hold this — calls [dispose] from
 /// `onDispose`.
 final class WaveRepository implements WaveFeed {
-  /// Listens to [client] until [dispose].
-  WaveRepository(this._client) {
-    _frameSubscription = _client.frames.listen(
+  /// Listens to [window] until [dispose].
+  WaveRepository(this._window) {
+    _frameSubscription = _window.frames.listen(
       _onFrame,
       onError: _onFrameError,
     );
-    _noticeSubscription = _client.notices.listen(
+    _noticeSubscription = _window.notices.listen(
       _onNotice,
       onError: _onNoticeError,
     );
   }
 
-  final EngineClient _client;
+  final EngineWindow _window;
   final StreamController<QnfrFrame> _frames =
       StreamController<QnfrFrame>.broadcast();
   final StreamController<ConnectionState> _connection =
@@ -60,56 +61,10 @@ final class WaveRepository implements WaveFeed {
   @override
   Stream<EngineStats> get stats => _stats.stream;
 
-  /// Connects [defaultDataSource] and subscribes [defaultChannels].
-  ///
-  /// Does not call `EngineClient.connectDefault`. That command is
-  /// `SourceConfig::taiwan()`, which waits on `INFO STREAMS`. The live test
-  /// in `rust/src/api/session.rs` opens the socket with `connect_sources`
-  /// (`refresh: false`) and then `subscribe_channels` for the explicit
-  /// streams. `set_viewport` is [setViewport]: `px_width` is the device
-  /// width, which this layer does not know, so a placeholder viewport is not
-  /// sent.
-  @override
-  Future<void> connectDefault() async {
-    await _client.connectSources([defaultDataSource.toJson()], refresh: false);
-    await subscribe(defaultChannels);
-  }
-
-  /// `subscribe_channels`. Codes are `NET.STA.LOC.CHA`.
-  @override
-  Future<void> subscribe(List<Nslc> channels) {
-    return _client.subscribeChannels([for (final nslc in channels) nslc.code]);
-  }
-
-  /// `unsubscribe_channels`.
-  @override
-  Future<void> unsubscribe(List<Nslc> channels) {
-    return _client.unsubscribeChannels([
-      for (final nslc in channels) nslc.code,
-    ]);
-  }
-
   /// `set_viewport`.
   @override
   Future<void> setViewport(ViewportRequest request) {
-    return _client.setViewport(request.toJson());
-  }
-
-  /// `remove_viewport`.
-  Future<void> removeViewport(String id) => _client.removeViewport(id);
-
-  /// Drops every source.
-  Future<void> disconnect() => _client.disconnect();
-
-  /// Substring search. A code [Nslc.parse] rejects is skipped.
-  Future<List<Nslc>> searchStreams(String query, {int limit = 60}) async {
-    final raw = await _client.searchAvailableStreams(query, limit: limit);
-    final found = <Nslc>[];
-    for (final code in raw) {
-      final nslc = Nslc.parse(code);
-      if (nslc != null) found.add(nslc);
-    }
-    return found;
+    return _window.setViewport(request.toJson());
   }
 
   /// Cancels the engine listeners and closes [frames], [connection], and

@@ -15,7 +15,7 @@ import 'package:quakeneko_pocket/features/wave/presentation/wave_plot_panel.dart
 import 'package:quakeneko_pocket/features/wave/presentation/wave_status_chip.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 
-import '../fake_engine_client.dart';
+import '../../../core/engine/fake_engine_hub.dart';
 import '../fake_wave_feed.dart';
 
 void main() {
@@ -106,7 +106,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('hiding a channel unsubscribes and the last box stays', (
+  testWidgets('hiding a channel drops its row and the last box stays', (
     tester,
   ) async {
     final harness = _Harness();
@@ -117,7 +117,7 @@ void main() {
     await tester.tap(find.text(defaultChannels.first.sta));
     await tester.pump();
 
-    expect(harness.engine.unsubscribed, [defaultChannels.first.code]);
+    expect(harness.controller.visible, isNot(contains(defaultChannels.first)));
 
     for (final nslc in defaultChannels.skip(1)) {
       if (nslc == kept) continue;
@@ -167,7 +167,7 @@ void main() {
 }
 
 final class _Harness {
-  _Harness() : engine = FakeEngineClient(), clock = _ManualClock() {
+  _Harness() : engine = FakeEngineWindow(), clock = _ManualClock() {
     final repo = WaveRepository(engine);
     controller = WaveController(
       FakeWaveFeed(repo),
@@ -176,7 +176,7 @@ final class _Harness {
     );
   }
 
-  final FakeEngineClient engine;
+  final FakeEngineWindow engine;
   final _ManualClock clock;
   late final WaveController controller;
 

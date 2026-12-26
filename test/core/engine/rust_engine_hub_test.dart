@@ -1,0 +1,384 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+import 'dart:ui';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:quakeneko_pocket/core/engine/bridge/api/hub.dart';
+import 'package:quakeneko_pocket/core/engine/bridge/frb_generated.dart';
+import 'package:quakeneko_pocket/core/engine/engine_commands.dart';
+import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
+import 'package:quakeneko_pocket/core/engine/engine_notice.dart';
+import 'package:quakeneko_pocket/core/engine/rust_engine_hub.dart';
+
+/// The Rust side of the bridge, played by the test.
+final _rust = _FakeRust();
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() => RustLib.initMock(api: _rust));
+  setUp(_rust.reset);
+
+  group('notices', () {
+    test(
+      'a late listener gets the retained ones in order, then the rest',
+      () async {
+        final window = RustEngineWindow('main');
+        final early = <String>[];
+        window.notices.listen((notice) => early.add(notice.type));
+        _rust.notice('main', {'type': 'status', 'phase': 'connecting'});
+        _rust.notice('main', {'type': 'config', 'config': 1});
+        _rust.notice('main', {'type': 'problem', 'message': 'news'});
+        _rust.notice('main', {'type': 'status', 'phase': 'connected'});
+        await _settle();
+        expect(early, ['status', 'config', 'problem', 'status']);
+
+        final late = <EngineNotice>[];
+        window.notices.listen(late.add);
+        _rust.notice('main', {'type': 'stats', 'now': 2.0});
+        await _settle();
+        // `problem` was heard; the latest `status` is the one that is kept.
+        expect(late.map((notice) => notice.type), [
+          'config',
+          'status',
+          'stats',
+        ]);
+        expect(late[1].data, {'phase': 'connected'});
+        expect(early.last, 'stats');
+      },
+    );
+
+    test('what came before anybody listened waits for the first', () async {
+      final window = RustEngineWindow('manual-1');
+      _rust.notice('manual-1', {'type': 'review', 'event': 'a'});
+      _rust.notice('manual-1', {'type': 'problem', 'message': 'first'});
+      _rust.notice('manual-1', {'type': 'problem', 'message': 'second'});
+      _rust.notice('manual-1', {'type': 'monitor_alert'});
+      await _settle();
+
+      Future<List<Object?>> heard() async {
+        final got = <Object?>[];
+        final sub = window.notices.listen((n) => got.add([n.type, n.data]));
+        await _settle();
+        await sub.cancel();
+        return got;
+      }
+
+      expect(await heard(), [
+        [
+          'problem',
+          {'message': 'second'},
+        ],
+        [
+          'review',
+          {'event': 'a'},
+        ],
+      ]);
+      expect(await heard(), isEmpty, reason: 'both are news once');
+    });
+
+    test('a payload that is no notice is dropped', () async {
+      final window = RustEngineWindow('main');
+      final got = <String>[];
+      window.notices.listen((notice) => got.add(notice.type));
+      _rust.send('main', const EngineMessage.notice('not json'));
+      _rust.send('main', const EngineMessage.notice('{"no": "type"}'));
+      _rust.notice('main', {'type': 'stats'});
+      await _settle();
+      expect(got, ['stats']);
+    });
+  });
+
+  test('frames reach every listener as they come', () async {
+    final window = RustEngineWindow('main');
+    final a = <Uint8List>[];
+    final b = <Uint8List>[];
+    window.frames.listen(a.add);
+    window.frames.listen(b.add);
+    final frame = Uint8List.fromList([1, 2, 3]);
+    _rust.send('main', EngineMessage.frame(frame));
+    await _settle();
+    expect(a.single, same(frame));
+    expect(b.single, same(frame));
+  });
+
+  group('commands', () {
+    test('a result is decoded, an error is thrown with its text', () async {
+      final window = RustEngineWindow('main');
+      _rust.answer = (command) => switch (command) {
+        'config_command' => EngineReply.json('{"revision": 4}'),
+        'render_report_png' => EngineReply.bytes(Uint8List.fromList([137])),
+        'remove_viewport' => const EngineReply.json('null'),
+        _ => EngineReply.failed('unknown command $command'),
+      };
+
+      expect(await window.config({'type': 'get'}), {'revision': 4});
+      expect(await window.renderReportPng('dark', 28800), [137]);
+      await window.removeViewport('main');
+      await expectLater(
+        window.invoke('make_coffee'),
+        throwsA(
+          isA<EngineCommandException>().having(
+            (error) => error.message,
+            'message',
+            'unknown command make_coffee',
+          ),
+        ),
+      );
+      // Asked for in the wrong way.
+      await expectLater(
+        window.invokeBytes('config_command'),
+        throwsA(isA<EngineCommandException>()),
+      );
+      await expectLater(
+        window.invoke('render_report_png'),
+        throwsA(isA<EngineCommandException>()),
+      );
+
+      expect(_rust.begun.take(4), [
+        ('main', 'config_command', '{"cmd":{"type":"get"}}'),
+        (
+          'main',
+          'render_report_png',
+          '{"theme":"dark","tz_offset_secs":28800}',
+        ),
+        ('main', 'remove_viewport', '{"id":"main"}'),
+        ('main', 'make_coffee', ''),
+      ]);
+    });
+
+    test('calls are in line before anything is awaited', () async {
+      final window = RustEngineWindow('main');
+      final calls = [
+        window.setViewport({'id': 'a'}),
+        window.removeViewport('a'),
+        window.setViewport({'id': 'b'}),
+      ];
+      expect(
+        [for (final (_, command, _) in _rust.begun) command],
+        ['set_viewport', 'remove_viewport', 'set_viewport'],
+      );
+      await Future.wait(calls);
+    });
+
+    test('a closed window refuses commands and ends its streams', () async {
+      final window = RustEngineWindow('main');
+      final ended = Future.wait([
+        window.frames.drain<void>(),
+        window.notices.drain<void>(),
+      ]);
+      await _settle();
+      await window.close();
+      await ended;
+      await expectLater(
+        window.invoke('engine_info'),
+        throwsA(isA<EngineCommandException>()),
+      );
+      expect(_rust.begun, isEmpty);
+      await expectLater(window.notices, emitsDone);
+    });
+  });
+
+  group('desk', () {
+    test('there is one at a time, and a closed one is gone', () async {
+      final hub = await _open();
+      addTearDown(hub.dispose);
+      expect(hub.live.label, 'main');
+      expect(hub.desk, isNull);
+
+      final both = await Future.wait([hub.openDesk(), hub.openDesk()]);
+      expect(both.first, same(both.last));
+      expect(both.first.label, 'manual-1');
+      expect(hub.desk, same(both.first));
+
+      await hub.closeDesk();
+      expect(hub.desk, isNull);
+      expect(_rust.closedDesks, ['manual-1']);
+      await hub.closeDesk();
+      expect(_rust.closedDesks, ['manual-1']);
+      expect((await hub.openDesk()).label, 'manual-2');
+    });
+
+    test('closed while it opens, it does not stay open', () async {
+      final hub = await _open();
+      addTearDown(hub.dispose);
+      final opening = hub.openDesk();
+      await hub.closeDesk();
+      await opening;
+      expect(hub.desk, isNull);
+      expect(_rust.closedDesks, ['manual-1']);
+    });
+
+    test('a failure to open leaves the next call free to try', () async {
+      final hub = await _open();
+      addTearDown(hub.dispose);
+      _rust.deskFailure = StateError('no engine');
+      await expectLater(hub.openDesk(), throwsStateError);
+      _rust.deskFailure = null;
+      expect((await hub.openDesk()).label, 'manual-1');
+    });
+  });
+
+  group('lifecycle', () {
+    testWidgets('the engine hears of leaving and coming back, in order', (
+      tester,
+    ) async {
+      final hub = await _open();
+      // The first call is slow: the second must still come after it.
+      _rust.suspendTakes = Completer<void>();
+      void go(List<AppLifecycleState> states) =>
+          states.forEach(tester.binding.handleAppLifecycleStateChanged);
+
+      go([AppLifecycleState.inactive]);
+      await tester.pump();
+      expect(_rust.lifecycle, isEmpty, reason: 'still on screen');
+      go([AppLifecycleState.hidden, AppLifecycleState.paused]);
+      await tester.pump();
+      go([AppLifecycleState.hidden, AppLifecycleState.inactive]);
+      go([AppLifecycleState.resumed]);
+      await tester.pump();
+      expect(_rust.lifecycle, ['suspend']);
+      _rust.suspendTakes!.complete();
+      await tester.pump();
+      expect(_rust.lifecycle, ['suspend', 'resume']);
+
+      go([
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.detached,
+      ]);
+      await tester.pump();
+      expect(_rust.lifecycle, containsAllInOrder(['suspend', 'close']));
+      await hub.dispose();
+      expect(_rust.lifecycle.where((call) => call == 'close'), hasLength(1));
+      await expectLater(hub.openDesk(), throwsA(isA<EngineCommandException>()));
+      go([AppLifecycleState.resumed]);
+    });
+  });
+
+  test('a hub that did not start says so and refuses every command', () async {
+    const hub = UnavailableEngineHub();
+    final notices = await hub.live.notices.take(2).toList();
+    expect(notices.map((notice) => notice.type), ['status', 'problem']);
+    expect(notices.first.data['phase'], 'error');
+    expect(hub.desk, isNull);
+    await expectLater(
+      hub.live.engineInfo(),
+      throwsA(isA<EngineCommandException>()),
+    );
+    await expectLater(hub.openDesk(), throwsA(isA<EngineCommandException>()));
+    await hub.closeDesk();
+    await hub.dispose();
+  });
+}
+
+Future<void> _settle() => Future<void>.delayed(Duration.zero);
+
+Future<RustEngineHub> _open() => RustEngineHub.open(
+  dataDir: 'd',
+  cacheDir: 'c',
+  eventsDir: 'e',
+  logDir: 'l',
+);
+
+final class _FakeRust implements RustLibApi {
+  final Map<String, StreamController<EngineMessage>> _windows = {};
+
+  /// Window, command and the arguments' JSON text of every call.
+  final List<(String, String, String)> begun = [];
+  final List<String> closedDesks = [];
+  final List<String> lifecycle = [];
+  EngineReply Function(String command)? answer;
+  Object? deskFailure;
+  Completer<void>? suspendTakes;
+  int _desks = 0;
+  String? _desk;
+
+  void reset() {
+    _windows.clear();
+    begun.clear();
+    closedDesks.clear();
+    lifecycle.clear();
+    answer = null;
+    deskFailure = null;
+    suspendTakes = null;
+    _desks = 0;
+    _desk = null;
+  }
+
+  void send(String window, EngineMessage message) =>
+      _windows[window]!.add(message);
+
+  void notice(String window, Map<String, Object?> json) =>
+      send(window, EngineMessage.notice(jsonEncode(json)));
+
+  @override
+  String crateApiHubLiveWindow() => 'main';
+
+  @override
+  List<String> crateApiHubRetainedNoticeKinds() => [
+    'config',
+    'status',
+    'stats',
+  ];
+
+  @override
+  Future<void> crateApiHubHubOpen({
+    required String dataDir,
+    required String cacheDir,
+    required String eventsDir,
+    required String logDir,
+  }) async {}
+
+  @override
+  Future<void> crateApiHubHubClose() async => lifecycle.add('close');
+
+  @override
+  Future<void> crateApiHubHubSuspend() async {
+    lifecycle.add('suspend');
+    await suspendTakes?.future;
+  }
+
+  @override
+  Future<void> crateApiHubHubResume() async => lifecycle.add('resume');
+
+  @override
+  Future<String> crateApiHubDeskOpen() async {
+    if (deskFailure case final failure?) throw failure;
+    return _desk ??= 'manual-${++_desks}';
+  }
+
+  @override
+  Future<void> crateApiHubDeskClose({required String window}) async {
+    closedDesks.add(window);
+    _desk = null;
+  }
+
+  @override
+  Stream<EngineMessage> crateApiHubWindowMessages({required String window}) {
+    // As the bridge's own stream: one listener, and what comes before it
+    // listens is kept.
+    return (_windows[window] = StreamController<EngineMessage>()).stream;
+  }
+
+  @override
+  int crateApiHubCommandBegin({
+    required String window,
+    required String command,
+    required String argsJson,
+  }) {
+    begun.add((window, command, argsJson));
+    return begun.length - 1;
+  }
+
+  @override
+  Future<EngineReply> crateApiHubCommandFinish({required int ticket}) async {
+    final (_, command, _) = begun[ticket];
+    return answer?.call(command) ?? const EngineReply.json('null');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}

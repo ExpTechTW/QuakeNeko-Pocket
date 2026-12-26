@@ -7,38 +7,20 @@ import 'package:quakeneko_pocket/core/engine/engine_notice.dart';
 import 'package:quakeneko_pocket/core/logging/log.dart';
 import 'package:quakeneko_pocket/features/wave/data/wave_repository.dart';
 
-import '../fake_engine_client.dart';
-
 import 'package:quakeneko_pocket/features/wave/domain/connection_state.dart';
-import 'package:quakeneko_pocket/features/wave/domain/default_channels.dart';
 import 'package:quakeneko_pocket/features/wave/domain/engine_stats.dart';
 import 'package:quakeneko_pocket/features/wave/domain/nslc.dart';
 import 'package:quakeneko_pocket/features/wave/domain/time_window.dart';
 import 'package:quakeneko_pocket/features/wave/domain/viewport_request.dart';
 import 'package:quakeneko_pocket/features/wave/domain/wave_filter.dart';
 
+import '../../../core/engine/fake_engine_hub.dart';
+
 void main() {
-  test(
-    'connectDefault sends the explicit source then the eight codes',
-    () async {
-      final engine = FakeEngineClient();
-      final repo = WaveRepository(engine);
-
-      await repo.connectDefault();
-
-      expect(engine.calls, ['connectSources', 'subscribeChannels']);
-      expect(engine.refresh, isFalse);
-      expect(engine.sources, _fixture('default_source.json'));
-      expect(engine.subscribed, [
-        for (final nslc in defaultChannels) nslc.code,
-      ]);
-    },
-  );
-
-  test('subscribe, viewport, and disconnect forward the wire values', () async {
-    final engine = FakeEngineClient();
+  test('the viewport is all it asks for', () async {
+    final engine = FakeEngineWindow();
     final repo = WaveRepository(engine);
-    const channels = [Nslc(net: 'IU', sta: 'TATO', loc: '00', cha: 'BHZ')];
+    expect(engine.calls, isEmpty);
     final request = ViewportRequest(
       id: 'main',
       rows: const [Nslc(net: 'TW', sta: 'KMNB', loc: '', cha: 'BHZ')],
@@ -49,50 +31,14 @@ void main() {
       filter: const NoFilter(),
     );
 
-    await repo.subscribe(channels);
-    await repo.unsubscribe(channels);
     await repo.setViewport(request);
-    await repo.removeViewport('main');
-    await repo.disconnect();
-    final found = await repo.searchStreams('BHZ');
 
-    expect(engine.calls, [
-      'subscribeChannels',
-      'unsubscribeChannels',
-      'setViewport',
-      'removeViewport',
-      'disconnect',
-      'searchAvailableStreams',
-    ]);
-    expect(engine.subscribed, ['IU.TATO.00.BHZ']);
-    expect(engine.unsubscribed, ['IU.TATO.00.BHZ']);
-    expect(engine.viewport, request.toJson());
-    expect(engine.viewport, _fixture('live_single.json'));
-    expect(engine.removedId, 'main');
-    expect(engine.searchQuery, 'BHZ');
-    expect(engine.searchLimit, 60);
-    expect(found, isEmpty);
-  });
-
-  test('search keeps codes that parse and honours the limit', () async {
-    final engine = FakeEngineClient()
-      ..searchResult = [
-        'TW.KMNB..BHZ',
-        'not-a-code',
-        'IU.TATO.00.BHZ',
-        'IU..00.BHZ',
-      ];
-    final repo = WaveRepository(engine);
-
-    final found = await repo.searchStreams('bhz', limit: 12);
-
-    expect(engine.searchQuery, 'bhz');
-    expect(engine.searchLimit, 12);
-    expect(found.map((nslc) => nslc.code), ['TW.KMNB..BHZ', 'IU.TATO.00.BHZ']);
+    expect(engine.calls.single.$1, 'set_viewport');
+    expect(engine.calls.single.$2['spec'], _fixture('live_single.json'));
   });
 
   test('a bad frame is logged and the next good frame still arrives', () async {
-    final engine = FakeEngineClient();
+    final engine = FakeEngineWindow();
     final repo = WaveRepository(engine);
     final frames = <String>[];
     final errors = <Object>[];
@@ -119,7 +65,7 @@ void main() {
   });
 
   test('status and stats notices go to different streams', () async {
-    final engine = FakeEngineClient();
+    final engine = FakeEngineWindow();
     final repo = WaveRepository(engine);
     final states = <ConnectionState>[];
     final stats = <EngineStats>[];
@@ -176,7 +122,7 @@ void main() {
   });
 
   test('dispose closes the three streams and can run twice', () async {
-    final engine = FakeEngineClient();
+    final engine = FakeEngineWindow();
     final repo = WaveRepository(engine);
     expect(engine.framesHasListener, isTrue);
     expect(engine.noticesHasListener, isTrue);

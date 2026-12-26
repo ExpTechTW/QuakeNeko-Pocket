@@ -3,19 +3,19 @@
 /// Assembled once in `bootstrap` and handed to [coreProviders].
 library;
 
-import 'package:quakeneko_pocket/core/engine/engine_client.dart';
+import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
 import 'package:quakeneko_pocket/core/engine/engine_info.dart';
 import 'package:quakeneko_pocket/core/realtime/engine_time_source.dart';
 import 'package:quakeneko_pocket/core/settings/settings_store.dart';
 
-/// Process-wide dependencies: settings, the engine versions, the session,
+/// Process-wide dependencies: settings, the engine versions, the engines,
 /// and the clock.
 class SharedDeps {
   /// Assembles the shared dependencies.
   const SharedDeps({
     required this.settings,
     required this.engine,
-    required this.client,
+    required this.hub,
     required this.time,
   });
 
@@ -25,10 +25,10 @@ class SharedDeps {
   /// Bridge and engine versions, read once during startup.
   final EngineInfo engine;
 
-  /// The running session, or [UnavailableEngineClient] when it did not start.
-  final EngineClient client;
+  /// The running engines, or [UnavailableEngineHub] when they did not start.
+  final EngineHub hub;
 
   /// Clock corrected by the engine's NTP offset. Offset zero until a stats
-  /// notice arrives, including when [client] is [UnavailableEngineClient].
+  /// notice arrives, including when [hub] is [UnavailableEngineHub].
   final EngineTimeSource time;
 }

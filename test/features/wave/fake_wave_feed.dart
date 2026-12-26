@@ -7,7 +7,6 @@ import 'package:quakeneko_pocket/core/engine/frame/qnfr.dart';
 import 'package:quakeneko_pocket/features/wave/data/wave_repository.dart';
 import 'package:quakeneko_pocket/features/wave/domain/connection_state.dart';
 import 'package:quakeneko_pocket/features/wave/domain/engine_stats.dart';
-import 'package:quakeneko_pocket/features/wave/domain/nslc.dart';
 import 'package:quakeneko_pocket/features/wave/domain/viewport_request.dart';
 import 'package:quakeneko_pocket/features/wave/domain/wave_feed.dart';
 
@@ -30,17 +29,6 @@ final class FakeWaveFeed implements WaveFeed {
 
   @override
   Stream<EngineStats> get stats => _repository.stats;
-
-  @override
-  Future<void> connectDefault() => _repository.connectDefault();
-
-  @override
-  Future<void> subscribe(List<Nslc> channels) =>
-      _repository.subscribe(channels);
-
-  @override
-  Future<void> unsubscribe(List<Nslc> channels) =>
-      _repository.unsubscribe(channels);
 
   @override
   Future<void> setViewport(ViewportRequest request) =>

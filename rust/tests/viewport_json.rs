@@ -1,9 +1,9 @@
 //! Dart viewport fixtures must deserialize as the engine's wire types.
 //!
-//! `test/fixtures/viewport/` is the JSON `ViewportRequest` and
-//! `DataSourceConfig` emit. A fixture `qn-engine` cannot read fails here.
+//! `test/fixtures/viewport/` is the JSON `ViewportRequest` emits. A fixture
+//! `qn-engine` cannot read fails here.
 
-use qn_engine::{DataSourceConfig, RowKind, SourceProtocol, TimeWindow, ViewportSpec, WaveFilter};
+use qn_engine::{RowKind, TimeWindow, ViewportSpec, WaveFilter};
 
 fn near(actual: f64, expected: f64) {
     assert!((actual - expected).abs() < 1e-6, "{actual} != {expected}");
@@ -93,41 +93,6 @@ fn fixed_highpass_zero_phase_is_a_viewport_spec() {
             assert!(zero_phase);
         }
         other => panic!("expected highpass, got {other:?}"),
-    }
-}
-
-#[test]
-fn default_source_is_a_data_source_config() {
-    let sources: Vec<DataSourceConfig> = serde_json::from_str(include_str!(
-        "../../test/fixtures/viewport/default_source.json"
-    ))
-    .expect("Vec<DataSourceConfig>");
-    assert_eq!(sources.len(), 1);
-    let source = &sources[0];
-    assert_eq!(source.id, "earthscope-tw");
-    assert_eq!(source.name, "EarthScope");
-    assert_eq!(source.protocol, SourceProtocol::Seedlink);
-    assert!(source.enabled);
-    assert_eq!(source.endpoint, "rtserve.earthscope.org:18000");
-    assert_eq!(source.fdsn, "https://service.earthscope.org");
-    assert!(!source.discover_taiwan);
-    assert_eq!(source.filter, "");
-    assert_eq!(source.poll_secs, 10);
-    assert!(source.use_seedlink);
-    assert!(!source.use_fdsn);
-    let expected = [
-        "TW.KMNB..BHZ",
-        "TW.NACB..BHZ",
-        "TW.SSLB..BHZ",
-        "TW.TPUB..BHZ",
-        "TW.TWGB..BHZ",
-        "TW.YHNB..BHZ",
-        "TW.YULB..BHZ",
-        "IU.TATO.00.BHZ",
-    ];
-    assert_eq!(source.streams.len(), expected.len());
-    for (nslc, code) in source.streams.iter().zip(expected) {
-        assert_eq!(nslc.to_string(), code);
     }
 }
 

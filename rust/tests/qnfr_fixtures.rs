@@ -10,8 +10,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use qn_engine::{
-    AxisTick, FrameMeta, FreqTick, GridMeta, HelicorderMeta, PickMark, RowMeta, SpanMeta, TickMeta,
-    XyMeta, decode_frame, encode_frame,
+    FrameMeta, FreqTick, GridMeta, HelicorderMeta, PickMark, RowMeta, SpanMeta, TickMeta, XyMeta,
+    decode_frame, encode_frame,
 };
 
 const FIXTURES: &[&str] = &[
@@ -40,6 +40,7 @@ fn row(label: &str, mode: &str, count: usize) -> RowMeta {
         coverage: Vec::new(),
         picks: Vec::new(),
         arrivals: Vec::new(),
+        kept: false,
         grid: None,
         xy: None,
     }
@@ -142,6 +143,8 @@ fn spectrogram_payload() -> (FrameMeta, Vec<f32>) {
         db_min: -80.0,
         db_max: -10.0,
         has_payload: true,
+        patch_k0: None,
+        patch_cols: None,
         freq_ticks: vec![
             FreqTick {
                 f: 6.0,
@@ -186,6 +189,8 @@ fn spectrogram_reuse() -> (FrameMeta, Vec<f32>) {
         db_min: -80.0,
         db_max: -10.0,
         has_payload: false,
+        patch_k0: None,
+        patch_cols: None,
         freq_ticks: vec![FreqTick {
             f: 12.0,
             label: "12".to_owned(),
@@ -219,17 +224,11 @@ fn xy_basic() -> (FrameMeta, Vec<f32>) {
         y_min: -40.0,
         y_max: 0.0,
         x_log: true,
-        x_ticks: vec![AxisTick {
-            v: 10.0,
-            label: "10".to_owned(),
-        }],
-        y_ticks: vec![AxisTick {
-            v: 0.0,
-            label: "0".to_owned(),
-        }],
         x_label: "axis.frequency_hz".to_owned(),
         y_label: "axis.power_db".to_owned(),
+        units: "counts".to_owned(),
         missing: vec!["TW.NACB..BHE".to_owned()],
+        ..XyMeta::default()
     });
     let mut frame = meta("xy");
     frame.now = 20.0;
@@ -499,18 +498,12 @@ fn xy_json(xy: &XyMeta) -> Json {
         yMin: Json::Float(xy.y_min),
         yMax: Json::Float(xy.y_max),
         xLog: Json::Bool(xy.x_log),
-        xTicks: Json::Arr(xy.x_ticks.iter().map(axis_json).collect()),
-        yTicks: Json::Arr(xy.y_ticks.iter().map(axis_json).collect()),
+        // The engine no longer sends axis ticks: the page picks its own.
+        xTicks: Json::Arr(Vec::new()),
+        yTicks: Json::Arr(Vec::new()),
         xLabel: Json::Str(xy.x_label.clone()),
         yLabel: Json::Str(xy.y_label.clone()),
         missing: Json::Arr(xy.missing.iter().cloned().map(Json::Str).collect()),
-    }
-}
-
-fn axis_json(tick: &AxisTick) -> Json {
-    obj! {
-        v: Json::Float(tick.v),
-        label: Json::Str(tick.label.clone()),
     }
 }
 

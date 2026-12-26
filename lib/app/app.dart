@@ -21,7 +21,7 @@ class QnpApp extends StatelessWidget {
   /// Installs [deps] and builds the router app.
   const QnpApp({super.key, required this.deps});
 
-  /// Shared infrastructure: settings, the engine versions, and the session.
+  /// Shared infrastructure: settings, the engine versions, and the engines.
   final SharedDeps deps;
 
   @override

@@ -4,7 +4,6 @@ library;
 import 'package:quakeneko_pocket/core/engine/frame/qnfr.dart';
 import 'package:quakeneko_pocket/features/wave/domain/connection_state.dart';
 import 'package:quakeneko_pocket/features/wave/domain/engine_stats.dart';
-import 'package:quakeneko_pocket/features/wave/domain/nslc.dart';
 import 'package:quakeneko_pocket/features/wave/domain/viewport_request.dart';
 
 /// The repository methods the waveform screen uses.
@@ -20,15 +19,6 @@ abstract interface class WaveFeed {
 
   /// Stats notices.
   Stream<EngineStats> get stats;
-
-  /// Opens the default source and subscribes the default channels.
-  Future<void> connectDefault();
-
-  /// `subscribe_channels` for [channels].
-  Future<void> subscribe(List<Nslc> channels);
-
-  /// `unsubscribe_channels` for [channels].
-  Future<void> unsubscribe(List<Nslc> channels);
 
   /// `set_viewport`.
   Future<void> setViewport(ViewportRequest request);

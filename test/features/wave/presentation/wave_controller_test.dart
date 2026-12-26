@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
 import 'package:quakeneko_pocket/core/engine/engine_notice.dart';
 import 'package:quakeneko_pocket/core/realtime/engine_time_source.dart';
 import 'package:quakeneko_pocket/features/wave/data/wave_repository.dart';
@@ -14,7 +15,7 @@ import 'package:quakeneko_pocket/features/wave/domain/wave_filter.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/wave_controller.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/widgets/wave_stack_view.dart';
 
-import '../fake_engine_client.dart';
+import '../../../core/engine/fake_engine_hub.dart';
 import '../fake_wave_feed.dart';
 
 void main() {
@@ -63,22 +64,16 @@ void main() {
     harness.controller.zoom(2);
     harness.controller.zoom(0.5);
     await tester.pump(const Duration(milliseconds: 200));
-    expect(
-      harness.engine.calls.where((call) => call == 'setViewport'),
-      isEmpty,
-    );
+    expect(_viewports(harness.engine), isEmpty);
 
     harness.controller.onCanvasSize(
       const WaveCanvasSize(pxWidth: 900, axisPxWidth: 450),
     );
     await tester.pump();
 
+    expect(_viewports(harness.engine), hasLength(1));
     expect(
-      harness.engine.calls.where((call) => call == 'setViewport'),
-      hasLength(1),
-    );
-    expect(
-      harness.engine.viewport,
+      _viewports(harness.engine).last,
       _liveRequest(harness.controller.spanS).toJson(),
     );
   });
@@ -99,11 +94,12 @@ void main() {
     }
     await tester.pump(const Duration(milliseconds: 100));
 
-    final sends = harness.engine.calls.where((call) => call == 'setViewport');
+    final sends = _viewports(harness.engine);
     expect(sends.length, inInclusiveRange(1, 2));
     expect(harness.controller.live, isTrue);
     expect(harness.controller.spanS, _spanAfterTenHalves());
-    final window = harness.engine.viewport!['window'] as Map<Object?, Object?>;
+    final window =
+        _viewports(harness.engine).last['window'] as Map<Object?, Object?>;
     expect(window['kind'], 'live');
     expect(window['span_s'], harness.controller.spanS);
   });
@@ -126,44 +122,45 @@ void main() {
     expect(harness.controller.fixedT1, isNull);
   });
 
-  testWidgets('toggleChannel subscribes and will not hide the last row', (
+  testWidgets('toggleChannel changes the viewport and keeps a last row', (
     tester,
   ) async {
     final harness = _Harness();
     addTearDown(harness.dispose);
+    harness.controller.onCanvasSize(
+      const WaveCanvasSize(pxWidth: 900, axisPxWidth: 450),
+    );
     final kept = defaultChannels.first;
 
-    for (final nslc in defaultChannels.skip(1)) {
-      await harness.controller.toggleChannel(nslc);
-    }
+    defaultChannels.skip(1).forEach(harness.controller.toggleChannel);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(harness.controller.visible, {kept});
+    expect(_viewports(harness.engine).last['rows'], hasLength(1));
+
+    harness.controller.toggleChannel(kept);
+    expect(harness.controller.visible, {kept});
+
+    harness.controller.toggleChannel(defaultChannels[1]);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(harness.controller.visible, {kept, defaultChannels[1]});
+    expect(_viewports(harness.engine).last['rows'], hasLength(2));
+    // The subscriptions are the engine's: a hidden row stays subscribed.
     expect(
-      harness.engine.calls.where((call) => call == 'unsubscribeChannels'),
-      hasLength(7),
+      {for (final (name, _) in harness.engine.calls) name},
+      {'set_viewport'},
     );
-    expect(harness.controller.visible, {kept});
-
-    final before = List<String>.of(harness.engine.calls);
-    await harness.controller.toggleChannel(kept);
-    expect(harness.engine.calls, before);
-    expect(harness.controller.visible, {kept});
-
-    await harness.controller.toggleChannel(defaultChannels[1]);
-    expect(harness.engine.subscribed, [defaultChannels[1].code]);
-    expect(harness.controller.visible.contains(defaultChannels[1]), isTrue);
   });
 
-  testWidgets('a failed start is an error connection', (tester) async {
-    final engine = FakeEngineClient()
-      ..connectFailure = StateError('socket down');
-    final repo = WaveRepository(engine);
+  testWidgets('an engine that did not start is an error connection', (
+    tester,
+  ) async {
+    final repo = WaveRepository(const UnavailableEngineHub().live);
     final controller = WaveController(FakeWaveFeed(repo), EngineTimeSource());
     addTearDown(controller.dispose);
     await tester.pump();
 
-    await controller.start();
-
     expect(controller.connection.phase, ConnectionPhase.error);
-    expect(controller.connection.detail, 'Bad state: socket down');
+    expect(controller.connection.detail, 'engine unavailable');
   });
 
   testWidgets('a stats notice updates the engine clock', (tester) async {
@@ -188,7 +185,7 @@ void main() {
 
   test('dispose stops notifies and closes the repository streams', () async {
     final closed = Completer<void>();
-    final engine = FakeEngineClient();
+    final engine = FakeEngineWindow();
     final repo = WaveRepository(engine);
     final controller = WaveController(
       FakeWaveFeed(repo, closed),
@@ -217,7 +214,7 @@ void main() {
 
 final class _Harness {
   _Harness()
-    : engine = FakeEngineClient(),
+    : engine = FakeEngineWindow(),
       time = EngineTimeSource(),
       clock = _ManualClock() {
     repo = WaveRepository(engine);
@@ -228,7 +225,7 @@ final class _Harness {
     );
   }
 
-  final FakeEngineClient engine;
+  final FakeEngineWindow engine;
   final EngineTimeSource time;
   final _ManualClock clock;
   late final WaveRepository repo;
@@ -288,3 +285,9 @@ ViewportRequest _liveRequest(double spanS) {
     filter: const NoFilter(),
   );
 }
+
+/// The specs of every viewport sent so far.
+List<Map<String, Object?>> _viewports(FakeEngineWindow engine) => [
+  for (final (name, args) in engine.calls)
+    if (name == 'set_viewport') args['spec']! as Map<String, Object?>,
+];

@@ -50,7 +50,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "dbb4e440d04be07da1f1bf44fb4495ebd58669372fe0cffa6e48595ac5bd88a3"
 dependencies = [
  "android_log-sys",
- "env_filter",
+ "env_filter 0.1.4",
  "log",
 ]
 
@@ -74,15 +74,6 @@ name = "anymap3"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fb5dfbc6d8d2675589ccbe4d0fd61df2419075625f8c1a62325e718e2b0049f9"
-
-[[package]]
-name = "approx"
-version = "0.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cab112f0a86d568ea0e627cc1d6be74a1e9cd55214684db5561995f6dad897c6"
-dependencies = [
- "num-traits",
-]
 
 [[package]]
 name = "arrayref"
@@ -494,6 +485,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "env_filter"
+version = "2.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "288efae2d67fb0418d01f837feb55c7a9cdc4c5db38d3dee91324a1c7ec6fd31"
+dependencies = [
+ "log",
+ "regex",
+]
+
+[[package]]
+name = "env_logger"
+version = "0.11.13"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "75847ee931171ade8f5ed56a733d210d192a925283b9f32a7cff9d50cd82fe47"
+dependencies = [
+ "env_filter 2.1.0",
+ "log",
+]
+
+[[package]]
 name = "equivalent"
 version = "1.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -748,114 +759,6 @@ name = "gimli"
 version = "0.34.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2b83c778dfa203a4d6e56e6669997027f9ff599f84068cb77b1384f4f2a6628b"
-
-[[package]]
-name = "glam"
-version = "0.14.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "333928d5eb103c5d4050533cec0384302db6be8ef7d3cebd30ec6a35350353da"
-
-[[package]]
-name = "glam"
-version = "0.15.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3abb554f8ee44336b72d522e0a7fe86a29e09f839a36022fa869a7dfe941a54b"
-
-[[package]]
-name = "glam"
-version = "0.16.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4126c0479ccf7e8664c36a2d719f5f2c140fbb4f9090008098d2c291fa5b3f16"
-
-[[package]]
-name = "glam"
-version = "0.17.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e01732b97afd8508eee3333a541b9f7610f454bb818669e66e90f5f57c93a776"
-
-[[package]]
-name = "glam"
-version = "0.18.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "525a3e490ba77b8e326fb67d4b44b4bd2f920f44d4cc73ccec50adc68e3bee34"
-
-[[package]]
-name = "glam"
-version = "0.19.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2b8509e6791516e81c1a630d0bd7fbac36d2fa8712a9da8662e716b52d5051ca"
-
-[[package]]
-name = "glam"
-version = "0.20.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f43e957e744be03f5801a55472f593d43fabdebf25a4585db250f04d86b1675f"
-
-[[package]]
-name = "glam"
-version = "0.21.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "518faa5064866338b013ff9b2350dc318e14cc4fcd6cb8206d7e7c9886c98815"
-
-[[package]]
-name = "glam"
-version = "0.22.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "12f597d56c1bd55a811a1be189459e8fad2bbc272616375602443bdfb37fa774"
-
-[[package]]
-name = "glam"
-version = "0.23.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8e4afd9ad95555081e109fe1d21f2a30c691b5f0919c67dfa690a2e1eb6bd51c"
-
-[[package]]
-name = "glam"
-version = "0.24.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5418c17512bdf42730f9032c74e1ae39afc408745ebb2acf72fbc4691c17945"
-
-[[package]]
-name = "glam"
-version = "0.25.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "151665d9be52f9bb40fc7966565d39666f2d1e69233571b71b87791c7e0528b3"
-
-[[package]]
-name = "glam"
-version = "0.27.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9e05e7e6723e3455f4818c7b26e855439f7546cf617ef669d1adedb8669e5cb9"
-
-[[package]]
-name = "glam"
-version = "0.28.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "779ae4bf7e8421cf91c0b3b64e7e8b40b862fba4d393f59150042de7c4965a94"
-
-[[package]]
-name = "glam"
-version = "0.29.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8babf46d4c1c9d92deac9f7be466f76dfc4482b6452fc5024b5e8daf6ffeb3ee"
-
-[[package]]
-name = "glam"
-version = "0.30.10"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "19fc433e8437a212d1b6f1e68c7824af3aed907da60afa994e7f542d18d12aa9"
-
-[[package]]
-name = "glam"
-version = "0.31.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "556f6b2ea90b8d15a74e0e7bb41671c9bdf38cd9f78c284d750b9ce58a2b5be7"
-
-[[package]]
-name = "glam"
-version = "0.32.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f70749695b063ecbf6b62949ccccde2e733ec3ecbbd71d467dca4e5c6c97cca0"
 
 [[package]]
 name = "half"
@@ -1156,51 +1059,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 
 [[package]]
-name = "nalgebra"
-version = "0.34.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "df76ea0ff5c7e6b88689085804d6132ded0ddb9de5ca5b8aeb9eeadc0508a70a"
-dependencies = [
- "approx",
- "glam 0.14.0",
- "glam 0.15.2",
- "glam 0.16.0",
- "glam 0.17.3",
- "glam 0.18.0",
- "glam 0.19.0",
- "glam 0.20.5",
- "glam 0.21.3",
- "glam 0.22.0",
- "glam 0.23.0",
- "glam 0.24.2",
- "glam 0.25.0",
- "glam 0.27.0",
- "glam 0.28.0",
- "glam 0.29.3",
- "glam 0.30.10",
- "glam 0.31.1",
- "glam 0.32.1",
- "matrixmultiply",
- "nalgebra-macros",
- "num-complex",
- "num-rational",
- "num-traits",
- "simba",
- "typenum",
-]
-
-[[package]]
-name = "nalgebra-macros"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "973e7178a678cfd059ccec50887658d482ce16b0aa9da3888ddeab5cd5eb4889"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
 name = "ndarray"
 version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1365,12 +1223,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "paste"
-version = "1.0.15"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a"
-
-[[package]]
 name = "pastey"
 version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1475,18 +1327,17 @@ dependencies = [
 [[package]]
 name = "qn-core"
 version = "26.1.0-26w50a"
-source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=7e9d882e38c0cabe619cb5b1c902574c8935e8f2#7e9d882e38c0cabe619cb5b1c902574c8935e8f2"
+source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=184864688fc68a67149dc696f9f10ed333f5e7d7#184864688fc68a67149dc696f9f10ed333f5e7d7"
 dependencies = [
  "chrono",
  "num-complex",
  "serde",
- "thiserror",
 ]
 
 [[package]]
 name = "qn-dsp"
 version = "26.1.0-26w50a"
-source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=7e9d882e38c0cabe619cb5b1c902574c8935e8f2#7e9d882e38c0cabe619cb5b1c902574c8935e8f2"
+source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=184864688fc68a67149dc696f9f10ed333f5e7d7#184864688fc68a67149dc696f9f10ed333f5e7d7"
 dependencies = [
  "num-complex",
  "qn-core",
@@ -1499,7 +1350,7 @@ dependencies = [
 [[package]]
 name = "qn-engine"
 version = "26.1.0-26w50a"
-source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=7e9d882e38c0cabe619cb5b1c902574c8935e8f2#7e9d882e38c0cabe619cb5b1c902574c8935e8f2"
+source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=184864688fc68a67149dc696f9f10ed333f5e7d7#184864688fc68a67149dc696f9f10ed333f5e7d7"
 dependencies = [
  "chrono",
  "crossbeam-channel",
@@ -1515,21 +1366,23 @@ dependencies = [
  "qn-picker",
  "qn-pipeline",
  "qn-report",
+ "qn-store",
  "qn-velocity",
  "quick-xml",
  "rayon",
  "rusqlite",
  "serde",
  "serde_json",
+ "thiserror",
+ "toml",
+ "ureq",
 ]
 
 [[package]]
 name = "qn-locate"
 version = "26.1.0-26w50a"
-source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=7e9d882e38c0cabe619cb5b1c902574c8935e8f2#7e9d882e38c0cabe619cb5b1c902574c8935e8f2"
+source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=184864688fc68a67149dc696f9f10ed333f5e7d7#184864688fc68a67149dc696f9f10ed333f5e7d7"
 dependencies = [
- "log",
- "nalgebra",
  "qn-core",
  "rayon",
  "serde",
@@ -1539,7 +1392,7 @@ dependencies = [
 [[package]]
 name = "qn-magnitude"
 version = "26.1.0-26w50a"
-source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=7e9d882e38c0cabe619cb5b1c902574c8935e8f2#7e9d882e38c0cabe619cb5b1c902574c8935e8f2"
+source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=184864688fc68a67149dc696f9f10ed333f5e7d7#184864688fc68a67149dc696f9f10ed333f5e7d7"
 dependencies = [
  "num-complex",
  "parking_lot 0.12.5",
@@ -1554,7 +1407,7 @@ dependencies = [
 [[package]]
 name = "qn-mseed"
 version = "26.1.0-26w50a"
-source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=7e9d882e38c0cabe619cb5b1c902574c8935e8f2#7e9d882e38c0cabe619cb5b1c902574c8935e8f2"
+source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=184864688fc68a67149dc696f9f10ed333f5e7d7#184864688fc68a67149dc696f9f10ed333f5e7d7"
 dependencies = [
  "log",
  "qn-core",
@@ -1564,7 +1417,7 @@ dependencies = [
 [[package]]
 name = "qn-net"
 version = "26.1.0-26w50a"
-source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=7e9d882e38c0cabe619cb5b1c902574c8935e8f2#7e9d882e38c0cabe619cb5b1c902574c8935e8f2"
+source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=184864688fc68a67149dc696f9f10ed333f5e7d7#184864688fc68a67149dc696f9f10ed333f5e7d7"
 dependencies = [
  "chrono",
  "crossbeam-channel",
@@ -1582,7 +1435,7 @@ dependencies = [
 [[package]]
 name = "qn-picker"
 version = "26.1.0-26w50a"
-source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=7e9d882e38c0cabe619cb5b1c902574c8935e8f2#7e9d882e38c0cabe619cb5b1c902574c8935e8f2"
+source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=184864688fc68a67149dc696f9f10ed333f5e7d7#184864688fc68a67149dc696f9f10ed333f5e7d7"
 dependencies = [
  "log",
  "qn-core",
@@ -1595,7 +1448,7 @@ dependencies = [
 [[package]]
 name = "qn-pipeline"
 version = "26.1.0-26w50a"
-source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=7e9d882e38c0cabe619cb5b1c902574c8935e8f2#7e9d882e38c0cabe619cb5b1c902574c8935e8f2"
+source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=184864688fc68a67149dc696f9f10ed333f5e7d7#184864688fc68a67149dc696f9f10ed333f5e7d7"
 dependencies = [
  "log",
  "num-complex",
@@ -1604,7 +1457,6 @@ dependencies = [
  "qn-dsp",
  "qn-locate",
  "qn-magnitude",
- "qn-mseed",
  "qn-picker",
  "qn-velocity",
  "quick-xml",
@@ -1617,37 +1469,61 @@ dependencies = [
 [[package]]
 name = "qn-report"
 version = "26.1.0-26w50a"
-source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=7e9d882e38c0cabe619cb5b1c902574c8935e8f2#7e9d882e38c0cabe619cb5b1c902574c8935e8f2"
+source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=184864688fc68a67149dc696f9f10ed333f5e7d7#184864688fc68a67149dc696f9f10ed333f5e7d7"
 dependencies = [
+ "qn-core",
  "serde",
  "tiny-skia",
  "ttf-parser",
 ]
 
 [[package]]
-name = "qn-velocity"
+name = "qn-store"
 version = "26.1.0-26w50a"
-source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=7e9d882e38c0cabe619cb5b1c902574c8935e8f2#7e9d882e38c0cabe619cb5b1c902574c8935e8f2"
+source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=184864688fc68a67149dc696f9f10ed333f5e7d7#184864688fc68a67149dc696f9f10ed333f5e7d7"
 dependencies = [
- "log",
- "qn-core",
- "rayon",
+ "crossbeam-channel",
+ "flate2",
+ "rusqlite",
  "serde",
  "serde_json",
  "thiserror",
 ]
 
 [[package]]
+name = "qn-velocity"
+version = "26.1.0-26w50a"
+source = "git+https://github.com/ExpTechTW/QuakeNeko?rev=184864688fc68a67149dc696f9f10ed333f5e7d7#184864688fc68a67149dc696f9f10ed333f5e7d7"
+dependencies = [
+ "flate2",
+ "log",
+ "qn-core",
+ "rayon",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "toml",
+]
+
+[[package]]
 name = "qnp_bridge"
 version = "0.1.0"
 dependencies = [
+ "android_logger",
  "anyhow",
+ "chrono",
+ "crossbeam-channel",
+ "env_logger",
+ "flate2",
  "flutter_rust_bridge",
  "log",
+ "oslog",
  "qn-core",
  "qn-engine",
  "qn-net",
+ "serde",
  "serde_json",
+ "tokio",
 ]
 
 [[package]]
@@ -1914,15 +1790,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "safe_arch"
-version = "0.7.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "96b02de82ddbe1b636e6170c21be622223aea188ef2e139be0a5b219ec215323"
-dependencies = [
- "bytemuck",
-]
-
-[[package]]
 name = "same-file"
 version = "1.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1981,23 +1848,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "serde_spanned"
+version = "1.1.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9c187e0a369471c550af028cba56d4f4fa2a489ad28151ae95a4d340a2a8b782"
+dependencies = [
+ "serde_core",
+]
+
+[[package]]
 name = "shlex"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
-
-[[package]]
-name = "simba"
-version = "0.9.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c99284beb21666094ba2b75bbceda012e610f5479dfcc2d6e2426f53197ffd95"
-dependencies = [
- "approx",
- "num-complex",
- "num-traits",
- "paste",
- "wide",
-]
 
 [[package]]
 name = "simd-adler32"
@@ -2159,6 +2022,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "toml"
+version = "1.2.3+spec-1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "26b1f26e9485c1fa43ee89fe76e9f3fb9e2e52bb227f8594b4d687496b83d073"
+dependencies = [
+ "indexmap",
+ "serde_core",
+ "serde_spanned",
+ "toml_datetime",
+ "toml_parser",
+ "toml_writer",
+ "winnow",
+]
+
+[[package]]
 name = "toml_datetime"
 version = "1.1.3+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2187,6 +2065,12 @@ checksum = "0bb28d6e049a9766c3bd91a8326e6179f5b132dec87906bb97018ef7a2f3431a"
 dependencies = [
  "winnow",
 ]
+
+[[package]]
+name = "toml_writer"
+version = "1.2.0+spec-1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"
 
 [[package]]
 name = "tract-core"
@@ -2538,16 +2422,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7265c9301c16a8711c992c2d8da90ee77ef54b1ed51482d6dfeb00dc756b1297"
 dependencies = [
  "rustls-pki-types",
-]
-
-[[package]]
-name = "wide"
-version = "0.7.33"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0ce5da8ecb62bcd8ec8b7ea19f69a51275e91299be594ea5cc6ef7819e16cd03"
-dependencies = [
- "bytemuck",
- "safe_arch",
 ]
 
 [[package]]
