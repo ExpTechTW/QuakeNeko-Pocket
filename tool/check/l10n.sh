@@ -12,7 +12,8 @@
 #      Pocket string edited without `tool/gen/l10n_from_desktop.sh --merge`, a
 #      language that lacks a key or a placeholder, a key defined twice, and a
 #      desktop text that names the mouse and has no Pocket wording all fail
-#      here. The QuakeNeko source is not needed.
+#      here. The QuakeNeko source is not needed. They also have to come from the
+#      commit rust/Cargo.toml pins.
 #   2. No hardcoded user-facing strings: a string LITERAL containing CJK / kana /
 #      Hangul / Thai text must not appear in a feature's presentation layer, in
 #      lib/shared or in lib/app — those go through AppLocalizations. Comments are
@@ -49,13 +50,12 @@ if ! stale=$(python3 tool/gen/l10n/generate.py --check); then
 fi
 
 # The copy says which commit it came from, and the engine the app is built with
-# is another line in another file. A note and not a failure: the pin can move in
-# one commit and the strings in the next.
+# is another line in another file. The engine sends message keys, so one that is
+# newer than the strings shows a key where the text should be.
 imported=$(sed -n 's/^  "rev": "\(.*\)",$/\1/p' tool/gen/l10n/desktop/source.json)
 engine=$(sed -n 's/^qn-engine = .*rev = "\([0-9a-f]*\)".*/\1/p' rust/Cargo.toml)
-if [ "$imported" != "$engine" ]; then
-  echo "  note: the strings are from QuakeNeko ${imported:0:7}, rust/Cargo.toml" \
-    "pins ${engine:0:7} — run tool/gen/l10n_from_desktop.sh once the pin has moved."
+if [ -z "$engine" ] || [ "$imported" != "$engine" ]; then
+  report "the strings are from QuakeNeko ${imported:0:7} and rust/Cargo.toml pins ${engine:0:7} — run tool/gen/l10n_from_desktop.sh"
 fi
 
 # ── Rule 2: no hardcoded user-facing strings ────────────────────────────────
