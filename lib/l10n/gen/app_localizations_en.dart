@@ -4195,11 +4195,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'NET.STA codes separated by commas, e.g. TW.NACB, IU.TATO';
 
   @override
-  String get settingsMonitorPopup => 'Pop up window on auto-location';
+  String get settingsMonitorPopup => 'System notification on auto-location';
 
   @override
   String get settingsMonitorPopupTip =>
-      'Automatically restore and bring the main window to the front when a new earthquake is located.';
+      'Posts a notification for a new earthquake that reaches the alert threshold, so it is seen outside the app too. The system asks for permission first.';
 
   @override
   String get settingsMonitorSound => 'Alert sound';
@@ -4219,6 +4219,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMonitorWindow => 'Association window (s)';
+
+  @override
+  String get settingsNotificationsAllow => 'Allow notifications';
+
+  @override
+  String get settingsNotificationsDenied =>
+      'The system does not let QuakeNeko post notifications. Allow them here, or in the system settings if you turned them down before.';
 
   @override
   String get settingsNtp => 'NTP server';

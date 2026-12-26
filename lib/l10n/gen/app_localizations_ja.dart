@@ -4085,11 +4085,11 @@ class AppLocalizationsJa extends AppLocalizations {
       'カンマ区切りの NET.STA（例：TW.NACB, IU.TATO）';
 
   @override
-  String get settingsMonitorPopup => '自動震源決定時にウィンドウを前面表示';
+  String get settingsMonitorPopup => '自動震源決定時にシステム通知を出す';
 
   @override
   String get settingsMonitorPopupTip =>
-      'バックグラウンド待機中や最小化中に新しい地震を検知すると、自動でウィンドウを前面に表示します。';
+      '新しい地震が通知しきい値に達するとシステム通知を出し、アプリの外でも気づけます。最初にシステムが許可を求めます。';
 
   @override
   String get settingsMonitorSound => '通知音';
@@ -4108,6 +4108,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsMonitorWindow => '関連付け窓 (s)';
+
+  @override
+  String get settingsNotificationsAllow => '通知を許可';
+
+  @override
+  String get settingsNotificationsDenied =>
+      'システムが QuakeNeko の通知を許可していません。ここで許可するか、以前に拒否した場合はシステム設定で有効にしてください。';
 
   @override
   String get settingsNtp => 'NTP サーバー';

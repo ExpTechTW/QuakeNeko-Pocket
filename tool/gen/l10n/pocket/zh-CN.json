@@ -81,7 +81,9 @@
     "review_desk.unsaved_replace": "载入其他数据会取代审阅台目前的内容，这些更改会丢失。",
     "review_desk.window_at_now": "时间窗已到现在",
     "review_desk.probe_failed": "没有任何数据源响应，请检查网络后重试。",
-    "review_desk.map_hint": "点一下台站即可选取，再点一下取消"
+    "review_desk.map_hint": "点一下台站即可选取，再点一下取消",
+    "settings.notifications_denied": "系统目前不允许 QuakeNeko 发出通知。可以在这里允许；如果之前拒绝过，请到系统设置开启。",
+    "settings.notifications_allow": "允许通知"
   },
   "overrides": {
     "analysis.drop_no_response": "选取的文件不是仪器响应文件（SEED RESP、SeisComP XML、StationXML）",
@@ -140,6 +142,8 @@
     "wave.zoom_in": "时间范围 ÷2",
     "wave.zoom_out": "时间范围 ×2",
     "waves.arm_tip": "下一次在波形上点击即标记此震相（再次点击此按钮取消）",
-    "waves.empty": "在左侧“台站”点击分量，或在地图上点击台站，把波形加进来。"
+    "waves.empty": "在左侧“台站”点击分量，或在地图上点击台站，把波形加进来。",
+    "settings.monitor_popup": "自动定位到地震时发出系统通知",
+    "settings.monitor_popup_tip": "新地震达到通知阈值时发出系统通知，离开 App 也看得到。系统会先询问权限。"
   }
 }

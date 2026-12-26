@@ -6953,16 +6953,16 @@ abstract class AppLocalizations {
   /// **'NET.STA codes separated by commas, e.g. TW.NACB, IU.TATO'**
   String get settingsMonitorExcludeHint;
 
-  /// settings.monitor_popup
+  /// settings.monitor_popup (Pocket wording)
   ///
   /// In en, this message translates to:
-  /// **'Pop up window on auto-location'**
+  /// **'System notification on auto-location'**
   String get settingsMonitorPopup;
 
-  /// settings.monitor_popup_tip
+  /// settings.monitor_popup_tip (Pocket wording)
   ///
   /// In en, this message translates to:
-  /// **'Automatically restore and bring the main window to the front when a new earthquake is located.'**
+  /// **'Posts a notification for a new earthquake that reaches the alert threshold, so it is seen outside the app too. The system asks for permission first.'**
   String get settingsMonitorPopupTip;
 
   /// settings.monitor_sound
@@ -7000,6 +7000,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Association window (s)'**
   String get settingsMonitorWindow;
+
+  /// settings.notifications_allow (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get settingsNotificationsAllow;
+
+  /// settings.notifications_denied (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'The system does not let QuakeNeko post notifications. Allow them here, or in the system settings if you turned them down before.'**
+  String get settingsNotificationsDenied;
 
   /// settings.ntp
   ///

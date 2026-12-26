@@ -4,9 +4,11 @@ library;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:quakeneko_pocket/features/settings/domain/notification_access.dart';
 import 'package:quakeneko_pocket/features/settings/domain/settings_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/display_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/general_section.dart';
+import 'package:quakeneko_pocket/features/settings/presentation/sections/monitor_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/responses_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/sources_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/time_section.dart';
@@ -27,13 +29,26 @@ const double _formWidth = 640;
 /// narrow screen the list and then the section.
 class SettingsPage extends StatefulWidget {
   /// The page, at [initialSection] when it is opened for one.
-  const SettingsPage({this.initialSection, this.onOpenLog, super.key});
+  const SettingsPage({
+    this.initialSection,
+    this.onOpenLog,
+    this.notifications,
+    this.onTestSound,
+    super.key,
+  });
 
   /// The section to show first; null is the list, or General beside it.
   final SettingsSection? initialSection;
 
   /// Opens the runtime log.
   final VoidCallback? onOpenLog;
+
+  /// The system's permission to post notifications: asked for when the user
+  /// turns them on, and its refusal shown beside the setting.
+  final NotificationAccess? notifications;
+
+  /// Plays the alert sound once.
+  final VoidCallback? onTestSound;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -180,6 +195,10 @@ class _SettingsPageState extends State<SettingsPage> {
           SettingsSection.sources => SourcesSection(back: _inner),
           SettingsSection.responses => const ResponsesSection(),
           SettingsSection.display => const DisplaySection(),
+          SettingsSection.monitor => MonitorSection(
+            notifications: widget.notifications,
+            onTestSound: widget.onTestSound,
+          ),
           SettingsSection.time => const TimeSection(),
         },
       ),
@@ -222,6 +241,7 @@ extension on SettingsSection {
     SettingsSection.sources => l10n.settingsCatSources,
     SettingsSection.responses => l10n.settingsResponsesTab,
     SettingsSection.display => l10n.settingsCatDisplay,
+    SettingsSection.monitor => l10n.settingsCatMonitor,
     SettingsSection.time => l10n.settingsCatTime,
   };
 
@@ -230,6 +250,7 @@ extension on SettingsSection {
     SettingsSection.sources => Icons.dns_outlined,
     SettingsSection.responses => Icons.storage,
     SettingsSection.display => Icons.palette_outlined,
+    SettingsSection.monitor => Icons.monitor_heart_outlined,
     SettingsSection.time => Icons.schedule,
   };
 }

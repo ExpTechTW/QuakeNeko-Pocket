@@ -9,6 +9,7 @@ import 'package:quakeneko_pocket/core/display/event_format.dart';
 import 'package:quakeneko_pocket/core/engine/model/config.dart';
 import 'package:quakeneko_pocket/core/engine/session/config_mirror.dart';
 import 'package:quakeneko_pocket/core/engine/session/engine_session.dart';
+import 'package:quakeneko_pocket/features/settings/presentation/widgets/followed_text.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/widgets/setting_parts.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
@@ -60,8 +61,7 @@ class _NtpServer extends StatefulWidget {
 
 class _NtpServerState extends State<_NtpServer> {
   late final ConfigMirror _config = context.read<ConfigMirror>();
-  late String _followed;
-  late final TextEditingController _host = TextEditingController(text: _stored);
+  late final FollowedText _host;
   bool _invalid = false;
 
   String get _stored => _config.ntpServer.value ?? '';
@@ -69,7 +69,7 @@ class _NtpServerState extends State<_NtpServer> {
   @override
   void initState() {
     super.initState();
-    _followed = _stored;
+    _host = FollowedText(_stored);
     _config.ntpServer.addListener(_follow);
   }
 
@@ -80,11 +80,7 @@ class _NtpServerState extends State<_NtpServer> {
     super.dispose();
   }
 
-  /// A host nobody is editing here goes along with what is stored.
-  void _follow() {
-    if (_host.text == _followed) _host.text = _stored;
-    setState(() => _followed = _stored);
-  }
+  void _follow() => setState(() => _host.follow(_stored));
 
   Future<void> _set() async {
     final host = _host.text.trim();
@@ -94,9 +90,7 @@ class _NtpServerState extends State<_NtpServer> {
       await _config.set(SectionName.time, {
         'ntp_server': host.isEmpty ? null : host,
       });
-      if (!mounted) return;
-      _host.text = host;
-      setState(() => _followed = host);
+      if (mounted) setState(() => _host.settle(host));
     } on Object {
       // The engine's words are about its own parser; the page has better ones.
       if (mounted) setState(() => _invalid = true);
@@ -115,7 +109,7 @@ class _NtpServerState extends State<_NtpServer> {
           children: [
             Expanded(
               child: QnTextField(
-                controller: _host,
+                controller: _host.field,
                 semanticLabel: l10n.settingsNtp,
                 placeholder: l10n.settingsNtpBuiltin,
                 keyboardType: TextInputType.url,

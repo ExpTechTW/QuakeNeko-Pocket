@@ -81,7 +81,9 @@
     "review_desk.unsaved_replace": "다른 데이터를 불러오면 검토 창의 내용이 바뀌고 이 변경 사항이 사라집니다.",
     "review_desk.window_at_now": "시간 창이 이미 현재까지입니다",
     "review_desk.probe_failed": "응답한 데이터 소스가 없습니다. 연결을 확인하고 다시 시도하세요.",
-    "review_desk.map_hint": "관측소를 탭하여 선택하고 다시 탭하면 해제됩니다"
+    "review_desk.map_hint": "관측소를 탭하여 선택하고 다시 탭하면 해제됩니다",
+    "settings.notifications_denied": "시스템에서 QuakeNeko의 알림을 허용하지 않고 있습니다. 여기에서 허용하거나, 이전에 거부했다면 시스템 설정에서 켜 주세요.",
+    "settings.notifications_allow": "알림 허용"
   },
   "overrides": {
     "analysis.drop_no_response": "선택한 파일 중 기기 응답 파일(SEED RESP, SeisComP XML, StationXML)이 없습니다",
@@ -140,6 +142,8 @@
     "wave.zoom_in": "시간 범위 절반",
     "wave.zoom_out": "시간 범위 2배",
     "waves.arm_tip": "다음에 행을 탭하면 이 위상을 표시합니다 (이 버튼을 다시 탭하면 취소)",
-    "waves.empty": "왼쪽 관측소 목록의 성분이나 지도의 관측소를 탭하여 파형을 추가하세요."
+    "waves.empty": "왼쪽 관측소 목록의 성분이나 지도의 관측소를 탭하여 파형을 추가하세요.",
+    "settings.monitor_popup": "자동 결정 시 시스템 알림 보내기",
+    "settings.monitor_popup_tip": "새 지진이 알림 기준에 도달하면 시스템 알림을 보내 앱 밖에서도 볼 수 있습니다. 시스템이 먼저 권한을 묻습니다."
   }
 }

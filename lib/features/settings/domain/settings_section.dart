@@ -15,6 +15,9 @@ enum SettingsSection {
   /// Density, startup span and the spectrogram.
   display,
 
+  /// The auto monitor and its alerts.
+  monitor,
+
   /// Time zone and NTP server.
   time;
 

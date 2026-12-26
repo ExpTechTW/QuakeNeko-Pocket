@@ -6071,13 +6071,13 @@
   "@settingsMonitorExcludeHint": {
     "description": "settings.monitor_exclude_hint"
   },
-  "settingsMonitorPopup": "Pop up window on auto-location",
+  "settingsMonitorPopup": "System notification on auto-location",
   "@settingsMonitorPopup": {
-    "description": "settings.monitor_popup"
+    "description": "settings.monitor_popup (Pocket wording)"
   },
-  "settingsMonitorPopupTip": "Automatically restore and bring the main window to the front when a new earthquake is located.",
+  "settingsMonitorPopupTip": "Posts a notification for a new earthquake that reaches the alert threshold, so it is seen outside the app too. The system asks for permission first.",
   "@settingsMonitorPopupTip": {
-    "description": "settings.monitor_popup_tip"
+    "description": "settings.monitor_popup_tip (Pocket wording)"
   },
   "settingsMonitorSound": "Alert sound",
   "@settingsMonitorSound": {
@@ -6102,6 +6102,14 @@
   "settingsMonitorWindow": "Association window (s)",
   "@settingsMonitorWindow": {
     "description": "settings.monitor_window"
+  },
+  "settingsNotificationsAllow": "Allow notifications",
+  "@settingsNotificationsAllow": {
+    "description": "settings.notifications_allow (Pocket only)"
+  },
+  "settingsNotificationsDenied": "The system does not let QuakeNeko post notifications. Allow them here, or in the system settings if you turned them down before.",
+  "@settingsNotificationsDenied": {
+    "description": "settings.notifications_denied (Pocket only)"
   },
   "settingsNtp": "NTP server",
   "@settingsNtp": {

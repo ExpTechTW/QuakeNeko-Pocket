@@ -9,9 +9,7 @@
     ],
     "a phone app has no tray and no window to restore": [
       "settings.background_run_label",
-      "settings.background_run_tip",
-      "settings.monitor_popup",
-      "settings.monitor_popup_tip"
+      "settings.background_run_tip"
     ],
     "the stores update the app": [
       "update.ready_tip"

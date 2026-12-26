@@ -4097,11 +4097,11 @@ class AppLocalizationsKo extends AppLocalizations {
       '쉼표로 구분한 NET.STA 코드 (예: TW.NACB, IU.TATO)';
 
   @override
-  String get settingsMonitorPopup => '자동 결정 시 창 앞으로 가져오기';
+  String get settingsMonitorPopup => '자동 결정 시 시스템 알림 보내기';
 
   @override
   String get settingsMonitorPopupTip =>
-      '새 지진의 진원이 결정되면 메인 창을 자동으로 복원하고 앞으로 가져옵니다.';
+      '새 지진이 알림 기준에 도달하면 시스템 알림을 보내 앱 밖에서도 볼 수 있습니다. 시스템이 먼저 권한을 묻습니다.';
 
   @override
   String get settingsMonitorSound => '알림음';
@@ -4120,6 +4120,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsMonitorWindow => '연관 창 (s)';
+
+  @override
+  String get settingsNotificationsAllow => '알림 허용';
+
+  @override
+  String get settingsNotificationsDenied =>
+      '시스템에서 QuakeNeko의 알림을 허용하지 않고 있습니다. 여기에서 허용하거나, 이전에 거부했다면 시스템 설정에서 켜 주세요.';
 
   @override
   String get settingsNtp => 'NTP 서버';

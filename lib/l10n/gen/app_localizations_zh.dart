@@ -4064,10 +4064,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMonitorExcludeHint => '以逗号分隔的 NET.STA，例如 TW.NACB, IU.TATO';
 
   @override
-  String get settingsMonitorPopup => '自动定位到地震时弹出窗口';
+  String get settingsMonitorPopup => '自动定位到地震时发出系统通知';
 
   @override
-  String get settingsMonitorPopupTip => '主窗口隐藏于后台或最小化时，定位到新地震会自动还原并置顶显示。';
+  String get settingsMonitorPopupTip =>
+      '新地震达到通知阈值时发出系统通知，离开 App 也看得到。系统会先询问权限。';
 
   @override
   String get settingsMonitorSound => '提示音';
@@ -4086,6 +4087,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsMonitorWindow => '关联时间窗（s）';
+
+  @override
+  String get settingsNotificationsAllow => '允许通知';
+
+  @override
+  String get settingsNotificationsDenied =>
+      '系统目前不允许 QuakeNeko 发出通知。可以在这里允许；如果之前拒绝过，请到系统设置开启。';
 
   @override
   String get settingsNtp => 'NTP 服务器';
@@ -9394,10 +9402,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get settingsMonitorExcludeHint => '以逗號分隔的 NET.STA，例如 TW.NACB, IU.TATO';
 
   @override
-  String get settingsMonitorPopup => '自動定位到地震時彈出視窗';
+  String get settingsMonitorPopup => '自動定位到地震時發出系統通知';
 
   @override
-  String get settingsMonitorPopupTip => '主視窗隱藏於背景或最小化時，定位到新地震會自動還原並帶到最前。';
+  String get settingsMonitorPopupTip =>
+      '新地震達到通知門檻時發出系統通知，離開 App 也看得到。系統會先詢問權限。';
 
   @override
   String get settingsMonitorSound => '提示音';
@@ -9416,6 +9425,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get settingsMonitorWindow => '關聯時間窗（s）';
+
+  @override
+  String get settingsNotificationsAllow => '允許通知';
+
+  @override
+  String get settingsNotificationsDenied =>
+      '系統目前不允許 QuakeNeko 發出通知。可以在這裡允許；如果之前拒絕過，請到系統設定開啟。';
 
   @override
   String get settingsNtp => 'NTP 伺服器';

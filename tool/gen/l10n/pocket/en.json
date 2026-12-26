@@ -81,7 +81,9 @@
     "review_desk.unsaved_replace": "Loading something else replaces what is on the review desk, and these changes are lost.",
     "review_desk.window_at_now": "The window already ends now",
     "review_desk.probe_failed": "No archive answered. Check the connection and try again.",
-    "review_desk.map_hint": "Tap a station to select it, tap again to take it back"
+    "review_desk.map_hint": "Tap a station to select it, tap again to take it back",
+    "settings.notifications_denied": "The system does not let QuakeNeko post notifications. Allow them here, or in the system settings if you turned them down before.",
+    "settings.notifications_allow": "Allow notifications"
   },
   "overrides": {
     "analysis.drop_no_response": "None of the chosen files is an instrument response file (SEED RESP, SeisComP XML, StationXML)",
@@ -140,6 +142,8 @@
     "wave.zoom_in": "Half the time span",
     "wave.zoom_out": "Twice the time span",
     "waves.arm_tip": "The next tap on a row places this phase (tap this button again to cancel)",
-    "waves.empty": "Tap a component under Stations on the left, or a station on the map, to add waveforms."
+    "waves.empty": "Tap a component under Stations on the left, or a station on the map, to add waveforms.",
+    "settings.monitor_popup": "System notification on auto-location",
+    "settings.monitor_popup_tip": "Posts a notification for a new earthquake that reaches the alert threshold, so it is seen outside the app too. The system asks for permission first."
   }
 }
