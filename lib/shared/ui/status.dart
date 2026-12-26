@@ -6,22 +6,13 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/app/theme/qn_theme.dart';
+import 'package:quakeneko_pocket/core/display/status_level.dart';
 import 'package:quakeneko_pocket/shared/ui/pressable.dart';
 
-/// How well something is.
-enum StatusLevel {
-  /// As it should be.
-  ok,
+export 'package:quakeneko_pocket/core/display/status_level.dart';
 
-  /// Usable, with something to know.
-  warn,
-
-  /// Broken.
-  danger,
-
-  /// Not known, or it does not apply.
-  none;
-
+/// How a [StatusLevel] is drawn.
+extension StatusLevelLook on StatusLevel {
   /// The token of this level.
   Color colorOf(QnColors colors) => switch (this) {
     StatusLevel.ok => colors.ok,

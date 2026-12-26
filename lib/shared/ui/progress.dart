@@ -1,50 +1,12 @@
 /// Progress: only ever what was measured.
 library;
 
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/app/theme/qn_theme.dart';
+import 'package:quakeneko_pocket/core/display/job.dart';
 
-/// `done` of `total`, as a progress bar and its label show it.
-///
-/// All three are null while the total is not known: an unknown share is not
-/// shown as a guess.
-@immutable
-class ProgressFigures {
-  /// Figures that were worked out elsewhere.
-  const ProgressFigures({this.fraction, this.count, this.percent});
-
-  /// The figures of [done] out of [total], with [counted] (such as
-  /// `3 / 8 stations`) in place of the bare `3 / 8`.
-  factory ProgressFigures.of(num done, num total, {String? counted}) {
-    final percent = progressPercent(done, total);
-    if (percent == null) return const ProgressFigures();
-    return ProgressFigures(
-      fraction: math.min(1, math.max(0, done / total)),
-      count: counted ?? '$done / $total',
-      percent: '$percent%',
-    );
-  }
-
-  /// 0 to 1.
-  final double? fraction;
-
-  /// `3 / 8`.
-  final String? count;
-
-  /// `38%`.
-  final String? percent;
-}
-
-/// The whole percentage of [done] out of [total], or null without a total.
-///
-/// Never 100 before the work is done: 199 of 200 is 99, not a rounded 100.
-int? progressPercent(num done, num total) {
-  if (!(total > 0) || !done.isFinite || !total.isFinite) return null;
-  final fraction = math.min(1.0, math.max(0.0, done / total));
-  return fraction >= 1 ? 100 : math.min(99, (fraction * 100).round());
-}
+export 'package:quakeneko_pocket/core/display/job.dart'
+    show ProgressFigures, progressPercent;
 
 /// The one progress bar: 3 px, as long as the real [fraction].
 ///
