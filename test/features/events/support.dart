@@ -4,6 +4,7 @@ library;
 import 'package:quakeneko_pocket/core/engine/engine_notice.dart';
 import 'package:quakeneko_pocket/core/engine/model/event.dart';
 import 'package:quakeneko_pocket/core/engine/model/monitor.dart';
+import 'package:quakeneko_pocket/features/events/domain/event_notifier.dart';
 
 import '../../core/engine/notices.dart';
 
@@ -186,3 +187,55 @@ EngineNotice eventNotice([Map<String, Object?> over = const {}]) =>
         ...over,
       },
     });
+
+/// The engine's alert about the event [id].
+EngineNotice alertNotice(String id, [Map<String, Object?> over = const {}]) =>
+    notice('monitor_alert', {'event': autoJson(id, over)});
+
+/// The monitor's list is [items] now.
+EngineNotice autoNotice(List<Map<String, Object?>> items) =>
+    notice('auto_events', {'items': items});
+
+/// A magnitude of an automatic event.
+Map<String, Object?> autoMagnitude(double value) => {
+  'magnitude': {
+    'value': value,
+    'type': 'ML',
+    'lower_bound': false,
+    'warnings': <Object?>[],
+  },
+};
+
+/// The system's notifications, on paper.
+final class FakeNotifier implements EventNotifier {
+  /// Whether they may be shown.
+  bool allowed = true;
+
+  /// What [show] throws, if anything.
+  Exception? failure;
+
+  /// Whether anybody asked the user.
+  bool asked = false;
+
+  /// What was shown.
+  final List<({EventMessage message, String channel, bool sound})> shown = [];
+
+  @override
+  Future<bool> granted() async => allowed;
+
+  @override
+  Future<bool> request() async {
+    asked = true;
+    return allowed;
+  }
+
+  @override
+  Future<void> show(
+    EventMessage message, {
+    required String channel,
+    required bool sound,
+  }) async {
+    if (failure case final failure?) throw failure;
+    shown.add((message: message, channel: channel, sound: sound));
+  }
+}
