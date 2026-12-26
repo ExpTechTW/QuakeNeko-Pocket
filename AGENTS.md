@@ -122,7 +122,7 @@ generators, `internal/` pieces other scripts call and nobody runs by hand.
 | `tool/check/workflows.sh` | actionlint, via `tool/internal/pinned_tool.sh` |
 | `tool/check/workflow_security.sh` | zizmor `--offline`, via `tool/internal/pinned_tool.sh` |
 | `tool/check/layering.sh` | import-direction gate |
-| `tool/check/l10n.sh` | the ARB files match their sources, in all five languages; no hardcoded UI strings |
+| `tool/check/l10n.sh` | the ARB files match their sources, in all five languages, and those are from the pinned QuakeNeko commit; no hardcoded UI strings |
 | `tool/check/storage.sh` | no `shared_preferences`; SQLite only from the allowlist |
 | `tool/check/wall_clock.sh` | every `DateTime.now()` in `lib/` needs a `// wall-clock:` reason |
 | `tool/check/pubspec_lock.sh` | no absolute path in `pubspec.lock` |

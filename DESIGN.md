@@ -126,8 +126,8 @@ Commit messages are a different list, owned by
 1. **A stale or hand-edited file.** It merges the checked-in sources again and
    compares, so it needs no QuakeNeko source. A language that lacks a key or a
    placeholder, a key defined twice, and two keys that give one getter fail
-   there too. It prints a note when the strings and `rust/Cargo.toml` are from
-   different commits.
+   there too, and so do strings that are not from the commit `rust/Cargo.toml`
+   pins: import them in the commit that moves the pin.
 2. **No hardcoded UI strings** in `lib/features/*/presentation/`, `lib/shared/`
    or `lib/app/`. A string literal that contains CJK, kana, Hangul or Thai is a
    violation. Comments are exempt. U+30FB (`・`) is exempt. Two escapes:
