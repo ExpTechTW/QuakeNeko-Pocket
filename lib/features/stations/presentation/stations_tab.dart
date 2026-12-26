@@ -15,6 +15,7 @@ import 'package:quakeneko_pocket/core/logging/log.dart';
 import 'package:quakeneko_pocket/core/window/window_scope.dart';
 import 'package:quakeneko_pocket/features/stations/domain/station_tree.dart';
 import 'package:quakeneko_pocket/features/stations/presentation/health_summary.dart';
+import 'package:quakeneko_pocket/features/stations/presentation/server_stations_modal.dart';
 import 'package:quakeneko_pocket/features/stations/presentation/tree_rows.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/stations/station_menu.dart';
@@ -329,6 +330,21 @@ class _StationsTabState extends State<StationsTab> {
                       ),
                     ),
                   ),
+                if (_live)
+                  if (availableStationCount(state.sources) case final count
+                      when count > 0)
+                    SliverToBoxAdapter(
+                      child: _BrowseButton(
+                        count: count,
+                        onPressed: () => unawaited(
+                          showServerStations(
+                            context,
+                            engine: _scope.window,
+                            workspace: _scope.workspace,
+                          ),
+                        ),
+                      ),
+                    ),
                 if (rows.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
@@ -403,4 +419,55 @@ class _StationsTabState extends State<StationsTab> {
           onSubscribe: (nslcs, shown) => unawaited(_subscribe(nslcs, shown)),
         ),
       };
+}
+
+/// Opens the server station browser, and says how many stations it has.
+class _BrowseButton extends StatelessWidget {
+  const _BrowseButton({required this.count, required this.onPressed});
+
+  final int count;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.qnColors;
+    final stations = l10n.channelsStationCount(n: '$count');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(6, 2, 6, 6),
+      child: QnPressable(
+        semanticLabel: '${l10n.sourcesBrowseGlobal}, $stations',
+        onPressed: onPressed,
+        fill: true,
+        builder: (context, state) => Container(
+          constraints: BoxConstraints(minHeight: context.qnDensity.control),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: state.lit ? colors.raised : null,
+            borderRadius: QnRadius.all,
+            border: Border.all(color: colors.border),
+          ),
+          child: Row(
+            spacing: 6,
+            children: [
+              Icon(
+                Icons.public,
+                size: context.qnDensity.icon,
+                color: colors.accent,
+              ),
+              Expanded(
+                child: Text(
+                  l10n.sourcesBrowseGlobal,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.qnText.sm,
+                ),
+              ),
+              Text(stations, style: context.qnText.monoMicroMuted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
