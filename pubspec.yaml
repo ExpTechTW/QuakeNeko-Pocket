@@ -85,3 +85,6 @@ flutter:
     enable-swift-package-manager: true
   generate: true
   uses-material-design: true
+  assets:
+    # The licences of the Rust crates. tool/gen/rust_licenses.sh writes it.
+    - assets/licenses/rust.json.zlib

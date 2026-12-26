@@ -16,6 +16,7 @@ import 'package:quakeneko_pocket/core/engine/engine_commands.dart';
 import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
 import 'package:quakeneko_pocket/core/engine/engine_info.dart';
 import 'package:quakeneko_pocket/core/engine/rust_engine_hub.dart';
+import 'package:quakeneko_pocket/core/licenses/rust_licenses.dart';
 import 'package:quakeneko_pocket/core/logging/log.dart';
 import 'package:quakeneko_pocket/core/realtime/app_time.dart';
 import 'package:quakeneko_pocket/core/realtime/engine_time_source.dart';
@@ -106,6 +107,7 @@ Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   Log.installErrorHandlers();
   Log.info('QuakeNeko Pocket starting up');
+  registerRustLicenses();
   _refuseUnlessLaunchedByTool();
   // Offset zero and unsynced until a stats notice updates it. An engine that
   // never starts keeps this same source; nothing here pretends it synced.

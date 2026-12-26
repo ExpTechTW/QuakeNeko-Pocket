@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:quakeneko_pocket/core/build_info.g.dart';
 import 'package:quakeneko_pocket/core/engine/engine_info.dart';
+import 'package:quakeneko_pocket/core/licenses/rust_licenses.dart';
 import 'package:quakeneko_pocket/features/settings/domain/attributions.dart';
 import 'package:quakeneko_pocket/features/settings/domain/settings_section.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
@@ -86,5 +88,21 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(LicensePage), findsOneWidget);
+  });
+
+  testWidgets('and those of the Rust crates with them', (tester) async {
+    LicenseRegistry.reset();
+    addTearDown(LicenseRegistry.reset);
+    registerRustLicenses();
+    final l10n = await show(tester);
+    await tester.tap(find.text(l10n.settingsAboutPackages));
+    await tester.pump();
+    // The asset is read and unpacked outside the test's clock.
+    await tester.runAsync(LicenseRegistry.licenses.drain<void>);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining(RegExp(r'^aho-corasick .* \(Rust\)$')),
+      findsOne,
+    );
   });
 }

@@ -27,6 +27,7 @@ lib/
 │   │   ├── frame/         # the QNFR decoder
 │   │   ├── model/         # every value that crosses the wire
 │   │   └── session/       # one window's notices, folded; the settings mirror
+│   ├── licenses/          # the Rust crates' licences, for the licence page
 │   ├── logging/           # the Log facade
 │   ├── realtime/          # AppTime + TimeSource
 │   ├── settings/          # SettingKey registry + SettingsStore
@@ -481,6 +482,9 @@ time, and `LogPage` reads the engine's ring of recent lines.
   what shows them asks for the permission.
 - **`attributions.dart` names whose data is in the app.** A test compares it
   with the engine's velocity models.
+- **The licence page is Flutter's.** It finds the Dart packages itself;
+  `registerRustLicenses` adds what is in the Rust library, from an asset that
+  `tool/gen/rust_licenses.sh` writes.
 
 ## Waveform
 
