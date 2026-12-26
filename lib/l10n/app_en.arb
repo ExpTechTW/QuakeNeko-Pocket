@@ -6891,6 +6891,19 @@
       }
     }
   },
+  "tables3dAuto": "Build tables automatically",
+  "@tables3dAuto": {
+    "description": "tables3d.auto (Pocket only)"
+  },
+  "tables3dAutoHint": "Builds the 3-D travel-time tables of stations with picks one by one, at most {n} until the app is closed. Each takes 6–25 s on a computer and maybe longer on a phone, which gets warm and needs at least 300 MB more memory meanwhile. A finished station takes about 8 MB of memory and storage. A location made before the tables were ready is not made again: tap Relocate.",
+  "@tables3dAutoHint": {
+    "description": "tables3d.auto_hint (Pocket only)",
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
   "topGoto": "Go to time",
   "@topGoto": {
     "description": "top.goto"

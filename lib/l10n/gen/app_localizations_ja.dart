@@ -4660,6 +4660,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get tables3dAuto => '走時表を自動で作成';
+
+  @override
+  String tables3dAutoHint({required Object n}) {
+    return 'ピックのある観測点の3次元走時表を 1 つずつ、アプリを閉じるまでに最大 $n 観測点分作成します。1 観測点につきパソコンで約 6～25 秒、スマートフォンではさらに長くかかることがあります。その間は端末が熱くなり、メモリを 300 MB 以上多く使います。完成した観測点はそれぞれ約 8 MB のメモリとストレージを使います。走時表の完成前に決定した震源は自動では再決定されません。「震源を再決定」をタップしてください。';
+  }
+
+  @override
   String get topGoto => '時刻へ移動';
 
   @override

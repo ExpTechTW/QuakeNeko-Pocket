@@ -4786,6 +4786,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get tables3dAuto => 'Build tables automatically';
+
+  @override
+  String tables3dAutoHint({required Object n}) {
+    return 'Builds the 3-D travel-time tables of stations with picks one by one, at most $n until the app is closed. Each takes 6–25 s on a computer and maybe longer on a phone, which gets warm and needs at least 300 MB more memory meanwhile. A finished station takes about 8 MB of memory and storage. A location made before the tables were ready is not made again: tap Relocate.';
+  }
+
+  @override
   String get topGoto => 'Go to time';
 
   @override

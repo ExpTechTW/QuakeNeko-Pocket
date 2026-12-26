@@ -109,7 +109,9 @@
     "log.failed": "无法获取日志：{error}",
     "notify.open_failed": "无法打开这个地震",
     "notify.gone": "自动事件里已经没有这个地震，可能已删除，或超过保留期限。",
-    "notify.no_answer": "引擎没有响应。请稍后从自动事件列表打开。"
+    "notify.no_answer": "引擎没有响应。请稍后从自动事件列表打开。",
+    "tables3d.auto": "自动构建走时表",
+    "tables3d.auto_hint": "为有拾取的台站逐一构建 3-D 走时表，打开 App 后累计最多 {n} 站。每站在电脑上约需 6–25 秒，手机可能更久；期间手机会发热，并多用至少 300 MB 内存。完成后每站占约 8 MB 内存与存储空间。走时表完成前的定位不会自动重做，请按“重新定位”。"
   },
   "overrides": {
     "analysis.drop_no_response": "选取的文件不是仪器响应文件（SEED RESP、SeisComP XML、StationXML）",

@@ -4674,6 +4674,14 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get tables3dAuto => '주시표 자동 생성';
+
+  @override
+  String tables3dAutoHint({required Object n}) {
+    return '피킹이 있는 관측소의 3D 주시표를 하나씩, 앱을 닫을 때까지 최대 $n개소 생성합니다. 개소당 컴퓨터에서 약 6~25초, 휴대전화에서는 더 오래 걸릴 수 있습니다. 그동안 기기가 뜨거워지고 메모리를 300 MB 이상 더 사용합니다. 완성된 관측소는 각각 약 8 MB의 메모리와 저장 공간을 차지합니다. 주시표가 완성되기 전에 결정한 진원은 자동으로 재결정되지 않으니 ‘재결정’을 탭하세요.';
+  }
+
+  @override
   String get topGoto => '시각으로 이동';
 
   @override

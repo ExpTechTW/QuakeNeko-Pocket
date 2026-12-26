@@ -4637,6 +4637,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get tables3dAuto => '自动构建走时表';
+
+  @override
+  String tables3dAutoHint({required Object n}) {
+    return '为有拾取的台站逐一构建 3-D 走时表，打开 App 后累计最多 $n 站。每站在电脑上约需 6–25 秒，手机可能更久；期间手机会发热，并多用至少 300 MB 内存。完成后每站占约 8 MB 内存与存储空间。走时表完成前的定位不会自动重做，请按“重新定位”。';
+  }
+
+  @override
   String get topGoto => '跳到时间';
 
   @override
@@ -10061,6 +10069,14 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String statusSMinusP({required Object km, required Object s}) {
     return 'S−P $s s ≈ $km km';
+  }
+
+  @override
+  String get tables3dAuto => '自動建立走時表';
+
+  @override
+  String tables3dAutoHint({required Object n}) {
+    return '為有挑選的測站逐一建立 3-D 走時表，開啟 App 後累計最多 $n 站。每站在電腦上約需 6–25 秒，手機可能更久；期間手機會發熱，並多用至少 300 MB 記憶體。完成後每站占約 8 MB 記憶體與儲存空間。走時表完成前的定位不會自動重做，請按「重新定位」。';
   }
 
   @override

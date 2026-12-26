@@ -1269,6 +1269,8 @@
   "statusPackets": "{n} 包/秒",
   "statusProblemsTip": "引擎问题；点击打开日志",
   "statusSMinusP": "S−P {s} s ≈ {km} km",
+  "tables3dAuto": "自动构建走时表",
+  "tables3dAutoHint": "为有拾取的台站逐一构建 3-D 走时表，打开 App 后累计最多 {n} 站。每站在电脑上约需 6–25 秒，手机可能更久；期间手机会发热，并多用至少 300 MB 内存。完成后每站占约 8 MB 内存与存储空间。走时表完成前的定位不会自动重做，请按“重新定位”。",
   "topGoto": "跳到时间",
   "topGotoApply": "前往",
   "topGotoEnd": "终点",

@@ -7981,6 +7981,18 @@ abstract class AppLocalizations {
   /// **'S−P {s} s ≈ {km} km'**
   String statusSMinusP({required Object km, required Object s});
 
+  /// tables3d.auto (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Build tables automatically'**
+  String get tables3dAuto;
+
+  /// tables3d.auto_hint (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Builds the 3-D travel-time tables of stations with picks one by one, at most {n} until the app is closed. Each takes 6–25 s on a computer and maybe longer on a phone, which gets warm and needs at least 300 MB more memory meanwhile. A finished station takes about 8 MB of memory and storage. A location made before the tables were ready is not made again: tap Relocate.'**
+  String tables3dAutoHint({required Object n});
+
   /// top.goto
   ///
   /// In en, this message translates to:

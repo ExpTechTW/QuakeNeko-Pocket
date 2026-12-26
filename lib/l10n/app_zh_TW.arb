@@ -1269,6 +1269,8 @@
   "statusPackets": "{n} 封包/秒",
   "statusProblemsTip": "引擎問題；點一下開啟紀錄",
   "statusSMinusP": "S−P {s} s ≈ {km} km",
+  "tables3dAuto": "自動建立走時表",
+  "tables3dAutoHint": "為有挑選的測站逐一建立 3-D 走時表，開啟 App 後累計最多 {n} 站。每站在電腦上約需 6–25 秒，手機可能更久；期間手機會發熱，並多用至少 300 MB 記憶體。完成後每站占約 8 MB 記憶體與儲存空間。走時表完成前的定位不會自動重做，請按「重新定位」。",
   "topGoto": "跳到時間",
   "topGotoApply": "前往",
   "topGotoEnd": "終點",
