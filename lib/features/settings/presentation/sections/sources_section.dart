@@ -279,21 +279,24 @@ class _SourceRow extends StatelessWidget {
           if (rank case final rank?)
             ReorderableDragStartListener(
               index: rank,
-              child: Semantics(
-                label: l10n.sourcesDragHandle,
-                child: SizedBox(
-                  width: QnDensity.minTouch,
-                  height: QnDensity.minTouch,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.drag_indicator,
-                        size: context.qnDensity.icon,
-                        color: colors.mutedForeground,
-                      ),
-                      Text('${rank + 1}', style: text.monoMicroMuted),
-                    ],
+              child: MouseRegion(
+                cursor: SystemMouseCursors.grab,
+                child: Semantics(
+                  label: l10n.sourcesDragHandle,
+                  child: SizedBox(
+                    width: QnDensity.minTouch,
+                    height: QnDensity.minTouch,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.drag_indicator,
+                          size: context.qnDensity.icon,
+                          color: colors.mutedForeground,
+                        ),
+                        Text('${rank + 1}', style: text.monoMicroMuted),
+                      ],
+                    ),
                   ),
                 ),
               ),

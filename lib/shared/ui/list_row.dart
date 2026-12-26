@@ -90,7 +90,7 @@ class QnListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (onTap == null && reason == null) return _face(context, lit: false);
-    return QnPressable(
+    final row = QnPressable(
       role: QnControlRole.row,
       selected: selected,
       onPressed: onTap,
@@ -108,6 +108,13 @@ class QnListRow extends StatelessWidget {
         child: _face(context, lit: state.lit),
       ),
     );
+    return onTap == null || onLongPress == null
+        ? row
+        : GestureDetector(
+            excludeFromSemantics: true,
+            onSecondaryTap: onLongPress,
+            child: row,
+          );
   }
 
   Widget _face(BuildContext context, {required bool lit}) {

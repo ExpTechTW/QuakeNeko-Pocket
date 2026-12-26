@@ -1,4 +1,5 @@
-import 'package:flutter/gestures.dart' show kDoubleTapTimeout;
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/core/window/window_scope.dart';
@@ -271,6 +272,32 @@ void main() {
       await tester.tap(find.text(l10n.stationShowHelicorder));
       await tester.pump();
       expect(opened, ['helicorder TW.NACB..HHN']);
+    });
+
+    testWidgets('opens with the second button of a mouse too', (tester) async {
+      await pump(tester, FakeWindow(), rows: ['TW.NACB..BHZ']);
+      Future<void> click(Finder on, {int buttons = kSecondaryButton}) async {
+        await tester.tap(on, kind: PointerDeviceKind.mouse, buttons: buttons);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> close() async {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+      }
+
+      await click(chip('TW.NACB..HHN'));
+      expect(find.text('TW.NACB..HHN'), findsOneWidget);
+      await close();
+      await click(find.text('HH'));
+      expect(find.text('TW.NACB · HH'), findsOneWidget);
+      // The tree is the menu's own ground: a click on it closes it, and does
+      // not fold the station.
+      await click(find.text('NACB'), buttons: kPrimaryButton);
+      expect(find.text('TW.NACB · HH'), findsNothing);
+      expect(find.text('HH'), findsOneWidget);
+      await click(find.text('NACB'));
+      expect(find.text('TW.NACB Nanao'), findsOneWidget);
     });
 
     testWidgets('unsubscribes for good only through its own entry', (

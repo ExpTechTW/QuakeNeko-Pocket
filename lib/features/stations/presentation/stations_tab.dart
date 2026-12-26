@@ -388,6 +388,8 @@ class _StationsTabState extends State<StationsTab> {
         StationRow() => GestureDetector(
           onLongPressStart: (details) =>
               _openMenu(row.station, details.globalPosition),
+          onSecondaryTapUp: (details) =>
+              _openMenu(row.station, details.globalPosition),
           child: StationTile(
             row: row,
             inWaves: row.station.nslcKeys.any(shown.contains),
@@ -397,6 +399,11 @@ class _StationsTabState extends State<StationsTab> {
         InstrumentRow() => GestureDetector(
           behavior: HitTestBehavior.opaque,
           onLongPressStart: (details) => _openMenu(
+            row.station,
+            details.globalPosition,
+            instrument: row.instrument,
+          ),
+          onSecondaryTapUp: (details) => _openMenu(
             row.station,
             details.globalPosition,
             instrument: row.instrument,

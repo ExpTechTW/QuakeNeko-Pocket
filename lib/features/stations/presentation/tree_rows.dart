@@ -244,7 +244,7 @@ class InstrumentTile extends StatelessWidget {
   /// A chip was tapped.
   final ValueChanged<String> onChip;
 
-  /// A chip was held, at a global position.
+  /// A chip was held or clicked with the second button, at a global position.
   final void Function(String nslc, Offset at) onChipMenu;
 
   @override
@@ -269,6 +269,8 @@ class InstrumentTile extends StatelessWidget {
                 for (final item in row.instrument.components)
                   GestureDetector(
                     onLongPressStart: (details) =>
+                        onChipMenu(item.nslc, details.globalPosition),
+                    onSecondaryTapUp: (details) =>
                         onChipMenu(item.nslc, details.globalPosition),
                     child: _ComponentChip(
                       code: item.code,

@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -210,6 +211,21 @@ void main() {
         column.page.modal,
         const WorkspaceModal.shareReport(waitAutoId: 'qn1'),
       );
+    });
+
+    testWidgets('the second button of a mouse opens the menu, and only that', (
+      tester,
+    ) async {
+      final (column, l10n) = await open(tester);
+      final before = column.commands.length;
+      await tester.tap(
+        find.text('ML 3.4'),
+        kind: PointerDeviceKind.mouse,
+        buttons: kSecondaryButton,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.monitorDelete), findsOneWidget);
+      expect(column.commands, hasLength(before));
     });
 
     testWidgets('Enter on the open event reviews it', (tester) async {
