@@ -93,6 +93,7 @@ tool/dev/analyze.sh
 | Regenerate the Rust bridge bindings | `tool/dev/frb_codegen.sh` |
 | Format, clippy and test the bridge crate | `tool/dev/rust_check.sh` |
 | Regenerate the QNFR frame fixtures | `tool/gen/qnfr_fixtures.sh` |
+| See what changed in the desktop files the bridge is ported from | `tool/dev/upstream_drift.sh` (`--diff`, and a revision, are optional) |
 | Import the desktop's strings, after bumping the QuakeNeko rev | `tool/gen/l10n_from_desktop.sh` |
 | Add or change a Pocket string (edit `tool/gen/l10n/pocket/` first) | `tool/gen/l10n_from_desktop.sh --merge` |
 | Regenerate the l10n getters by hand (a build does it anyway) | `tool/dev/l10n.sh` |
@@ -114,6 +115,7 @@ generators, `internal/` pieces other scripts call and nobody runs by hand.
 | `tool/dev/_lib.sh` | sourced, not launched: `repo_root`, `require_mise`, `pinned`, the content-hash cache (`QNP_NO_CACHE=1` bypasses it; stamps live in `$GIT_DIR/qnp-checks`) |
 | `tool/dev/frb_codegen.sh` | regenerates the flutter_rust_bridge bindings |
 | `tool/dev/rust_check.sh` | format, clippy and tests for `rust/` |
+| `tool/dev/upstream_drift.sh` | reads the `// Upstream:` line of each ported file and compares that revision with `origin/main` of the QuakeNeko clone beside this repository (`QNP_QUAKENEKO` names another). It never writes there, not even a fetch. Run it before moving the engine revision, and set the sha in the file once its changes are ported or turned down |
 | `tool/gen/qnfr_fixtures.sh` | rewrites `test/fixtures/qnfr/` with `qn-engine`'s own `encode_frame` (the ignored test in `rust/tests/qnfr_fixtures.rs`); `tool/dev/rust_check.sh` only checks that the committed fixtures still `decode_frame`, so run this after bumping the QuakeNeko rev |
 | `tool/gen/l10n_from_desktop.sh` | copies the desktop's five locale files at the rev `rust/Cargo.toml` pins to `tool/gen/l10n/desktop/`, merges them with Pocket's own strings, and writes `lib/l10n/`; run it after bumping the QuakeNeko rev (see [DESIGN.md](DESIGN.md#localization)) |
 | `tool/check/commits.sh` | commit-message gate |
