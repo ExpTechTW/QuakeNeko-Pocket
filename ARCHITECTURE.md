@@ -486,3 +486,20 @@ all of it.
   limited height and scrolls by itself.
 - **An export ends in the share sheet.** `EventMenu` waits for the engine's
   `event.exported`, whose `path` is inside the app and out of the user's reach.
+
+## Map
+
+`lib/shared/map/` owns the base style and `QnMap`; a feature draws on it with a
+`MapOverlay` and never touches the plugin.
+
+- The layers and the source ids are the style; another list builds the style
+  again, which blinks. To hide something, empty its source. Keep a GeoJSON
+  object while nothing in it changes: the map writes a source when the object is
+  another one.
+- A symbol layer with text gets a source of its own. Glyphs come from the
+  network, and a source draws none of its layers while one waits for a font.
+- A hidden map stays in the tree with `visible: false`. It stops drawing,
+  nothing is written to it, and it catches up once when it shows.
+- A second mode is a `MapModeBuilder` that the app layer hands to `MapTab`.
+- The native view does not run in a widget test: call `useFakeMap()` in every
+  test that builds a map, and read the sources and the camera from it.
