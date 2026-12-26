@@ -44,8 +44,11 @@ class QnModalFrame extends StatelessWidget {
     required this.title,
     required this.child,
     required this.onClose,
+    this.subtitle,
+    this.headerActions = const [],
     this.actions = const [],
     this.size = QnModalSize.sm,
+    this.fillHeight = false,
     this.scrollable = true,
     this.padding = const EdgeInsets.all(12),
     this.closeLabel,
@@ -61,11 +64,21 @@ class QnModalFrame extends StatelessWidget {
   /// Closes it. Null while it must not be closed.
   final VoidCallback? onClose;
 
+  /// A second, smaller line under [title].
+  final String? subtitle;
+
+  /// Controls before the close button, for what applies to the whole body.
+  final List<Widget> headerActions;
+
   /// The answers, the main one last.
   final List<Widget> actions;
 
   /// How large it may be.
   final QnModalSize size;
+
+  /// Whether it is as tall as it may be whatever [child] needs, for a body that
+  /// changes while it is open.
+  final bool fillHeight;
 
   /// Whether the frame scrolls the body; false for one that does it itself.
   final bool scrollable;
@@ -83,6 +96,7 @@ class QnModalFrame extends StatelessWidget {
     // The keyboard covers a dialog that does not move out of its way.
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final body = Padding(padding: padding, child: child);
+    final height = size.height ?? (fillHeight ? double.infinity : null);
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(bottom: keyboard),
@@ -99,9 +113,9 @@ class QnModalFrame extends StatelessWidget {
                 scopesRoute: true,
                 namesRoute: true,
                 explicitChildNodes: true,
-                label: title,
+                label: subtitle == null ? title : '$title, $subtitle',
                 child: Container(
-                  height: size.height,
+                  height: height,
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
                     color: colors.panel,
@@ -116,16 +130,14 @@ class QnModalFrame extends StatelessWidget {
                     type: MaterialType.transparency,
                     textStyle: context.qnText.ui,
                     child: Column(
-                      mainAxisSize: size.height == null
+                      mainAxisSize: height == null
                           ? MainAxisSize.min
                           : MainAxisSize.max,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _header(context),
                         Flexible(
-                          fit: size.height == null
-                              ? FlexFit.loose
-                              : FlexFit.tight,
+                          fit: height == null ? FlexFit.loose : FlexFit.tight,
                           child: scrollable
                               ? SingleChildScrollView(child: body)
                               : body,
@@ -153,14 +165,28 @@ class QnModalFrame extends StatelessWidget {
       children: [
         Expanded(
           child: ExcludeSemantics(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: context.qnText.uiStrong,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.qnText.uiStrong,
+                ),
+                if (subtitle case final subtitle?)
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.qnText.microMuted,
+                  ),
+              ],
             ),
           ),
         ),
+        ...headerActions,
         QnButton.icon(
           icon: Icons.close,
           tooltip: closeLabel ?? AppLocalizations.of(context).actionClose,

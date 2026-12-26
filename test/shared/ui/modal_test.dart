@@ -103,6 +103,44 @@ void main() {
     });
   });
 
+  testWidgets('a header holds a second line and actions, and the frame can be '
+      'as tall as the screen', (tester) async {
+    var refreshed = 0;
+    for (final fillHeight in [false, true]) {
+      await pumpUi(
+        tester,
+        QnModalFrame(
+          title: 'TW.NACB..BHZ',
+          subtitle: 'Channel details',
+          fillHeight: fillHeight,
+          onClose: () {},
+          headerActions: [
+            QnButton.icon(
+              icon: Icons.refresh,
+              tooltip: 'Refresh',
+              onPressed: () => refreshed++,
+            ),
+          ],
+          child: const Text('Body'),
+        ),
+        center: false,
+      );
+      expect(find.text('Channel details'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.refresh));
+      final screen = tester.getSize(find.byType(QnModalFrame)).height;
+      final frame = tester
+          .getSize(
+            find.descendant(
+              of: find.byType(QnModalFrame),
+              matching: find.byType(Material),
+            ),
+          )
+          .height;
+      expect(frame, fillHeight ? screen - 16 : lessThan(120));
+    }
+    expect(refreshed, 2);
+  });
+
   testWidgets('showQnModal replaces an open dialog', (tester) async {
     late BuildContext context;
     await pumpUi(
