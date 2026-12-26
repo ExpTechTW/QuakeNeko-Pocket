@@ -46,7 +46,8 @@ abstract interface class EngineWindow {
   /// comes.
   ///
   /// A `review` hand-off goes to the listeners there are, once. When there is
-  /// none yet it waits for the first.
+  /// none yet it waits for the first, so a desk's `EngineSession` is created
+  /// before its `ConfigMirror`: the other way round the event is lost.
   Stream<EngineNotice> get notices;
 
   /// Runs a desktop command and returns its decoded JSON result, null for a

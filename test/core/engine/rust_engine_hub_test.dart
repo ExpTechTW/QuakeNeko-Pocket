@@ -11,6 +11,8 @@ import 'package:quakeneko_pocket/core/engine/engine_commands.dart';
 import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
 import 'package:quakeneko_pocket/core/engine/engine_notice.dart';
 import 'package:quakeneko_pocket/core/engine/rust_engine_hub.dart';
+import 'package:quakeneko_pocket/core/engine/session/config_mirror.dart';
+import 'package:quakeneko_pocket/core/engine/session/engine_session.dart';
 
 /// The Rust side of the bridge, played by the test.
 final _rust = _FakeRust();
@@ -76,6 +78,46 @@ void main() {
         ],
       ]);
       expect(await heard(), isEmpty, reason: 'both are news once');
+    });
+
+    test('a hand-off from before the desk had a session is not lost', () async {
+      Map<String, Object?> review(String id) => {
+        'type': 'review',
+        'event': {
+          'kind': 'catalog',
+          'id': id,
+          'time': 10.0,
+          'stations': ['TW.NACB'],
+        },
+      };
+      _rust.answer = (_) => const EngineReply.json('"1.2.3"');
+      final window = RustEngineWindow('manual-1');
+      _rust.notice('manual-1', {'type': 'status', 'phase': 'disconnected'});
+      _rust.notice('manual-1', review('early'));
+      await _settle();
+
+      // The session first: the hand-off goes to the first listener only.
+      final session = EngineSession(
+        notices: window.notices,
+        invoke: window.invoke,
+      );
+      final mirror = ConfigMirror(
+        notices: window.notices,
+        invoke: window.invoke,
+      );
+      addTearDown(session.dispose);
+      addTearDown(mirror.dispose);
+      await _settle();
+      // The route that loads the event comes later still.
+      final ids = <String>[];
+      session.reviews.listen((event) => ids.add(event.id));
+      await _settle();
+      expect(ids, ['early']);
+      expect(session.version.value, '1.2.3');
+
+      _rust.notice('manual-1', review('later'));
+      await _settle();
+      expect(ids, ['early', 'later']);
     });
 
     test('a payload that is no notice is dropped', () async {
