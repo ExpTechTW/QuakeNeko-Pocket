@@ -62,6 +62,7 @@ final class EngineSession extends ChangeNotifier {
   final List<Slice<SessionState, Object?>> _slices = [];
   final List<Slice<SessionState, Object?>> _fast = [];
   SessionState _state = const SessionState();
+  bool _autoEventsKnown = false;
   bool _disposed = false;
 
   /// Everything, as last heard.
@@ -112,6 +113,10 @@ final class EngineSession extends ChangeNotifier {
   late final ValueListenable<List<AutoEventItem>> autoEvents = _slice(
     (s) => s.autoEvents,
   );
+
+  /// Whether the engine has sent [autoEvents], which are empty until then.
+  /// [monitor] does not tell: a listener that comes late gets it first.
+  bool get autoEventsKnown => _autoEventsKnown;
 
   /// The monitor's read heads, null when idle. Fast.
   late final ValueListenable<MonitorScanView?> monitorScan = _slice(
@@ -207,6 +212,7 @@ final class EngineSession extends ChangeNotifier {
   void _receive(EngineNotice raw) {
     if (_notMine.contains(raw.type)) return;
     final notice = Notice.parse(raw);
+    if (notice is AutoEventsNotice) _autoEventsKnown = true;
     _replace(reduceNotice(_state, notice, now: _clock()));
     _notices.add(notice);
     switch (notice) {

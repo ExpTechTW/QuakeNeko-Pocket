@@ -118,6 +118,27 @@ void main() {
     expect(test.waiting, isEmpty);
   });
 
+  testWidgets('what the engine kept from before makes no sound', (
+    tester,
+  ) async {
+    final test = _Alerts(FakeWindow());
+    // The order a late listener gets the kept notices in.
+    test.window.engine
+      ..addNotice(notice('monitor', {'monitor': runningMonitor}))
+      ..addNotice(autoNotice([autoJson('old', autoMagnitude(1.2))]));
+    await tester.pump();
+    expect(test.tones, isEmpty);
+
+    test.window.engine.addNotice(
+      autoNotice([
+        autoJson('new', autoMagnitude(1.2)),
+        autoJson('old', autoMagnitude(1.2)),
+      ]),
+    );
+    await tester.pump();
+    expect(test.tones, [AlertTone.detected]);
+  });
+
   testWidgets('an alert is dismissed once it was dealt with', (tester) async {
     final test = await open(tester);
     var told = 0;

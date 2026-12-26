@@ -427,6 +427,9 @@ app layer makes it once, with a `LocalEventNotifier`.
   the window, which a phone does not have.
 - **Only `EventNotifier.request` asks for the permission**, and only when the
   user turns that setting on. An alert that may not be posted stays a banner.
+- **A window's first list of automatic events is no news.** A listener that comes
+  late hears the monitor's state before the list, so ask
+  `EngineSession.autoEventsKnown` and not whether there is a `monitor`.
 - The monitor stops while the app is hidden ([Leaving the
   screen](#leaving-the-screen)), so nothing is posted from the background.
 

@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:quakeneko_pocket/core/display/monitor_format.dart';
 import 'package:quakeneko_pocket/core/engine/model/monitor.dart';
+import 'package:quakeneko_pocket/core/engine/model/notice.dart';
 import 'package:quakeneko_pocket/core/logging/log.dart';
 import 'package:quakeneko_pocket/core/window/window_scope.dart';
 import 'package:quakeneko_pocket/features/events/domain/alert_queue.dart';
@@ -30,7 +31,10 @@ final class MonitorAlerts extends ChangeNotifier {
   MonitorAlerts(this._scope, {required this._notifier, this._onTone}) {
     final session = _scope.session;
     session.monitor.addListener(_onList);
-    session.autoEvents.addListener(_onList);
+    // Not the list itself, which does not tell of a first one that is empty.
+    _lists = session.notices.listen((notice) {
+      if (notice is AutoEventsNotice) _onList();
+    });
     _alerts = session.alerts.listen(_onAlert);
     _scope.attach(dispose);
     _onList();
@@ -40,6 +44,7 @@ final class MonitorAlerts extends ChangeNotifier {
   final EventNotifier _notifier;
   final PlayTone? _onTone;
   final NewEvents _news = NewEvents();
+  late final StreamSubscription<Notice> _lists;
   late final StreamSubscription<AutoEventItem> _alerts;
   List<AutoEventItem> _queue = const [];
 
@@ -52,7 +57,7 @@ final class MonitorAlerts extends ChangeNotifier {
   @override
   void dispose() {
     _scope.session.monitor.removeListener(_onList);
-    _scope.session.autoEvents.removeListener(_onList);
+    unawaited(_lists.cancel());
     unawaited(_alerts.cancel());
     super.dispose();
   }
@@ -64,6 +69,9 @@ final class MonitorAlerts extends ChangeNotifier {
   }
 
   void _onList() {
+    // The first list holds what the engine kept from before, and is no news.
+    // The empty one from before it came must not pass for it.
+    if (!_scope.session.autoEventsKnown) return;
     final settings = _scope.config.monitor.value;
     final found = _news.take(
       _scope.session.autoEvents.value,
