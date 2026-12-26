@@ -1,9 +1,14 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- The debug and profile manifests also ask for it, for hot reload. Without
          it here only those builds would reach a server. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Asked for when the user turns the event notifications on. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- The map plugin asks for these to show where the user is. This app never
+         does, so it must not ask either. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove"/>
     <application
         android:label="QuakeNeko Pocket"
         android:name="${applicationName}"

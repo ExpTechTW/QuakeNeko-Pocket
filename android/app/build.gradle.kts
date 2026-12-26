@@ -17,7 +17,9 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "tw.exptech.quakeneko.pocket"
-    compileSdk = flutter.compileSdkVersion
+    // Above Flutter's own: flutter_local_notifications and androidx.core compile
+    // against 37. Only targetSdk opts in to new behaviour, and it stays Flutter's.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
