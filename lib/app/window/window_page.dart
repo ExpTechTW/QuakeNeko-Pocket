@@ -11,10 +11,10 @@ import 'package:quakeneko_pocket/app/keys/window_keys.dart';
 import 'package:quakeneko_pocket/app/router/window_nav.dart';
 import 'package:quakeneko_pocket/app/window/app_windows.dart';
 import 'package:quakeneko_pocket/app/window/window_modals.dart';
+import 'package:quakeneko_pocket/app/window/window_waves.dart';
 import 'package:quakeneko_pocket/core/window/window_scope.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
 import 'package:quakeneko_pocket/features/analysis/presentation/intensity_layer.dart';
-import 'package:quakeneko_pocket/features/events/presentation/alert_banner.dart';
 import 'package:quakeneko_pocket/features/events/presentation/desk_event_lists.dart';
 import 'package:quakeneko_pocket/features/events/presentation/events_column.dart';
 import 'package:quakeneko_pocket/features/events/presentation/goto_time_control.dart';
@@ -32,6 +32,7 @@ import 'package:quakeneko_pocket/features/review/presentation/review_handoff_pro
 import 'package:quakeneko_pocket/features/review/presentation/workspace_events.dart';
 import 'package:quakeneko_pocket/features/settings/domain/settings_section.dart';
 import 'package:quakeneko_pocket/features/stations/presentation/stations_tab.dart';
+import 'package:quakeneko_pocket/features/wave/presentation/toolbar/channel_preset_menu.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/map/map_mode.dart';
 import 'package:quakeneko_pocket/shared/map/map_view.dart';
@@ -55,11 +56,13 @@ class _WindowPageState extends State<WindowPage> {
   late final AppWindows _windows = context.read<AppWindows>();
   late final WindowScope _scope = context.read<WindowScope>();
   late final WindowNav _nav = WindowNav(context, _scope.mode);
+  late final WindowWaves _waves = WindowWaves(_scope, _nav, _windows);
 
   bool get _desk => _scope.mode == WindowMode.desk;
 
   @override
   void dispose() {
+    _waves.dispose();
     _events.dispose();
     super.dispose();
   }
@@ -67,6 +70,8 @@ class _WindowPageState extends State<WindowPage> {
   @override
   Widget build(BuildContext context) => WindowKeys(
     scope: _scope,
+    onWaveKey: _waves.onKey,
+    onEscape: _waves.escape,
     onGoTo: _gotoTime.open,
     onSettings: _nav.settings,
     child: ReviewHandoffPrompts(
@@ -89,12 +94,7 @@ class _WindowPageState extends State<WindowPage> {
         gotoTime: _gotoTime,
       ),
       leftTabs: _placeTabs(l10n),
-      center: Column(
-        children: [
-          AlertBanner(alerts: _windows.alerts, onReview: _windows.reviewAlert),
-          Expanded(child: _waves()),
-        ],
-      ),
+      center: _waves.build(context),
       right: eventsShellTab(
         l10n: l10n,
         controller: _events,
@@ -102,7 +102,7 @@ class _WindowPageState extends State<WindowPage> {
         detailsBuilder: (_) => const EventDetailCards(),
       ),
       rightBar: (_) => EventsColumnBar(controller: _events),
-      statusBar: StatusBar(onOpenLog: _nav.log),
+      statusBar: StatusBar(onOpenLog: _nav.log, detail: _waves.readout),
       modal: windowModal,
     );
   }
@@ -142,7 +142,7 @@ class _WindowPageState extends State<WindowPage> {
         ),
         ..._placeTabs(l10n),
       ],
-      center: _waves(),
+      center: _waves.build(context),
       right: locate == null
           ? null
           : ShellTab(
@@ -167,7 +167,7 @@ class _WindowPageState extends State<WindowPage> {
                 ),
               ),
             ),
-      statusBar: StatusBar(onOpenLog: _nav.log),
+      statusBar: StatusBar(onOpenLog: _nav.log, detail: _waves.readout),
       modal: windowModal,
     );
   }
@@ -179,6 +179,7 @@ class _WindowPageState extends State<WindowPage> {
       icon: Icons.sensors,
       builder: (_, {required visible}) => StationsTab(
         visible: visible,
+        presets: const ChannelPresetMenu(),
         onOpenAnalysis: _nav.analysis,
         onOpenHelicorder: _nav.helicorder,
       ),
@@ -227,6 +228,4 @@ class _WindowPageState extends State<WindowPage> {
       ),
     ),
   );
-
-  Widget _waves() => const SizedBox.expand();
 }
