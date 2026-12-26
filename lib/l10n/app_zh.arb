@@ -1146,7 +1146,7 @@
   "settingsMonitorExclude": "排除台站",
   "settingsMonitorExcludeHint": "以逗号分隔的 NET.STA，例如 TW.NACB, IU.TATO",
   "settingsMonitorPopup": "自动定位到地震时发出系统通知",
-  "settingsMonitorPopupTip": "新地震达到通知阈值时发出系统通知，离开 App 也看得到。系统会先询问权限。",
+  "settingsMonitorPopupTip": "新地震达到通知阈值时发出系统通知。系统会先询问权限。",
   "settingsMonitorSound": "提示音",
   "settingsMonitorSoundTest": "测试音效",
   "settingsMonitorStep": "周期（s）",

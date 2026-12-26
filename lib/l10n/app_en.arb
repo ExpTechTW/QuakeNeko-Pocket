@@ -6309,7 +6309,7 @@
   "@settingsMonitorPopup": {
     "description": "settings.monitor_popup (Pocket wording)"
   },
-  "settingsMonitorPopupTip": "Posts a notification for a new earthquake that reaches the alert threshold, so it is seen outside the app too. The system asks for permission first.",
+  "settingsMonitorPopupTip": "Posts a notification for a new earthquake that reaches the alert threshold. The system asks for permission first.",
   "@settingsMonitorPopupTip": {
     "description": "settings.monitor_popup_tip (Pocket wording)"
   },

@@ -4227,8 +4227,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsMonitorPopup => '自动定位到地震时发出系统通知';
 
   @override
-  String get settingsMonitorPopupTip =>
-      '新地震达到通知阈值时发出系统通知，离开 App 也看得到。系统会先询问权限。';
+  String get settingsMonitorPopupTip => '新地震达到通知阈值时发出系统通知。系统会先询问权限。';
 
   @override
   String get settingsMonitorSound => '提示音';
@@ -9733,8 +9732,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get settingsMonitorPopup => '自動定位到地震時發出系統通知';
 
   @override
-  String get settingsMonitorPopupTip =>
-      '新地震達到通知門檻時發出系統通知，離開 App 也看得到。系統會先詢問權限。';
+  String get settingsMonitorPopupTip => '新地震達到通知門檻時發出系統通知。系統會先詢問權限。';
 
   @override
   String get settingsMonitorSound => '提示音';

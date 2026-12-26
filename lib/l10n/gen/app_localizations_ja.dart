@@ -4250,7 +4250,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsMonitorPopupTip =>
-      '新しい地震が通知しきい値に達するとシステム通知を出し、アプリの外でも気づけます。最初にシステムが許可を求めます。';
+      '新しい地震が通知しきい値に達するとシステム通知を出します。最初にシステムが許可を求めます。';
 
   @override
   String get settingsMonitorSound => '通知音';

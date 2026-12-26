@@ -4364,7 +4364,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMonitorPopupTip =>
-      'Posts a notification for a new earthquake that reaches the alert threshold, so it is seen outside the app too. The system asks for permission first.';
+      'Posts a notification for a new earthquake that reaches the alert threshold. The system asks for permission first.';
 
   @override
   String get settingsMonitorSound => 'Alert sound';

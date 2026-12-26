@@ -7232,7 +7232,7 @@ abstract class AppLocalizations {
   /// settings.monitor_popup_tip (Pocket wording)
   ///
   /// In en, this message translates to:
-  /// **'Posts a notification for a new earthquake that reaches the alert threshold, so it is seen outside the app too. The system asks for permission first.'**
+  /// **'Posts a notification for a new earthquake that reaches the alert threshold. The system asks for permission first.'**
   String get settingsMonitorPopupTip;
 
   /// settings.monitor_sound

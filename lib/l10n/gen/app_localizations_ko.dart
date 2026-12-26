@@ -4262,7 +4262,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get settingsMonitorPopupTip =>
-      '새 지진이 알림 기준에 도달하면 시스템 알림을 보내 앱 밖에서도 볼 수 있습니다. 시스템이 먼저 권한을 묻습니다.';
+      '새 지진이 알림 기준에 도달하면 시스템 알림을 보냅니다. 시스템이 먼저 권한을 묻습니다.';
 
   @override
   String get settingsMonitorSound => '알림음';

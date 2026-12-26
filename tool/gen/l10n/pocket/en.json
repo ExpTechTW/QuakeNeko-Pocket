@@ -190,6 +190,6 @@
     "waves.arm_tip": "The next tap on a row places this phase (tap this button again to cancel)",
     "waves.empty": "Tap a component under Stations on the left, or a station on the map, to add waveforms.",
     "settings.monitor_popup": "System notification on auto-location",
-    "settings.monitor_popup_tip": "Posts a notification for a new earthquake that reaches the alert threshold, so it is seen outside the app too. The system asks for permission first."
+    "settings.monitor_popup_tip": "Posts a notification for a new earthquake that reaches the alert threshold. The system asks for permission first."
   }
 }

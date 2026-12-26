@@ -1146,7 +1146,7 @@
   "settingsMonitorExclude": "제외할 관측소",
   "settingsMonitorExcludeHint": "쉼표로 구분한 NET.STA 코드 (예: TW.NACB, IU.TATO)",
   "settingsMonitorPopup": "자동 결정 시 시스템 알림 보내기",
-  "settingsMonitorPopupTip": "새 지진이 알림 기준에 도달하면 시스템 알림을 보내 앱 밖에서도 볼 수 있습니다. 시스템이 먼저 권한을 묻습니다.",
+  "settingsMonitorPopupTip": "새 지진이 알림 기준에 도달하면 시스템 알림을 보냅니다. 시스템이 먼저 권한을 묻습니다.",
   "settingsMonitorSound": "알림음",
   "settingsMonitorSoundTest": "테스트",
   "settingsMonitorStep": "주기 (s)",

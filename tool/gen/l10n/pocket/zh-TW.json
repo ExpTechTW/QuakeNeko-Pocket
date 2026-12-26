@@ -190,6 +190,6 @@
     "waves.arm_tip": "下一次在波形上點一下即標記此震相（再點一次這個按鈕取消）",
     "waves.empty": "在左側「測站」點分量，或在地圖上點測站，把波形加進來。",
     "settings.monitor_popup": "自動定位到地震時發出系統通知",
-    "settings.monitor_popup_tip": "新地震達到通知門檻時發出系統通知，離開 App 也看得到。系統會先詢問權限。"
+    "settings.monitor_popup_tip": "新地震達到通知門檻時發出系統通知。系統會先詢問權限。"
   }
 }
