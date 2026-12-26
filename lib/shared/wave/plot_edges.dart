@@ -1,11 +1,10 @@
 /// The stretch of time a plot shows, and where a time is on it.
 library;
 
-import 'package:flutter/foundation.dart';
-
 /// The left edge of a plot in epoch seconds, and how many seconds it shows.
-@immutable
-class PlotEdges {
+///
+/// Pure Dart, so that the rules of a feature can speak of it.
+final class PlotEdges {
   /// [span] seconds from [left].
   const PlotEdges(this.left, this.span);
 
