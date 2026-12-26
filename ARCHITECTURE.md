@@ -36,6 +36,7 @@ lib/
 │   └── workspace/         # the state of a page: rows, window, filter, panels
 ├── features/
 │   ├── analysis/          # ground motion of a channel, the intensity map, share images
+│   ├── background/        # the monitor goes on while the app is out of sight, on Android
 │   ├── channel/           # a channel's settings, details and presets
 │   ├── events/            # the event lists, the monitor's control, alerts
 │   ├── helicorder/        # the continuous record of a channel
@@ -59,8 +60,8 @@ lib/
 A feature's folder is `lib/features/<name>/{data,domain,presentation}`. `domain/`
 holds its rules, without Flutter. Most features have no `data/`, because their
 data is the window's ([Windows and their scope](#windows-and-their-scope)); it is
-there for what reaches the system: notifications, the file picker, the share
-sheet. `shared/` is for code used by more than one feature. `core/` must stay
+there for what reaches the system: notifications, the foreground service, the
+file picker, the share sheet. `shared/` is for code used by more than one feature. `core/` must stay
 feature-agnostic.
 
 **The features do not know each other.** `app/window/window_page.dart` builds the
@@ -311,11 +312,14 @@ typed method for each command, named as in the desktop's `client.ts`.
 
 The hub belongs to the process. A hot restart replaces the isolate while the
 engine runs on; `hubOpen` then hands over the running hub, without the desks,
-and the new page gets the replay. A settings store that cannot be opened is
-replaced by one in memory, with a warning in the log, as on the desktop. If the
-library does not load or its directories cannot be made, the failure is logged
-and `SharedDeps` holds an `UnavailableEngineHub`: its `notices` report the link
-in phase `error`, and its commands throw.
+and the new page gets the replay. Android may also start a new activity before
+the old one has ended, so `hubOpen` numbers the page that calls, and the engine
+does not hear a close, suspend or resume of a page that was replaced. A
+settings store that cannot be opened is replaced by one in memory, with a
+warning in the log, as on the desktop. If the library does not load or its
+directories cannot be made, the failure is logged and `SharedDeps` holds an
+`UnavailableEngineHub`: its `notices` report the link in phase `error`, and its
+commands throw.
 
 ### Leaving the screen
 
@@ -324,8 +328,9 @@ stops the process seconds after it is hidden, and Android sooner or later;
 while it stands still nothing runs and the servers drop the connections.
 
 - **Hidden**: frames stay in Rust and the monitor stops, on Android too, where
-  the process may run on for minutes. The app says that it watches only while it
-  is open. A running job goes on until the system stops the process.
+  the process may run on for minutes, unless the user keeps it running ([In the
+  background](#in-the-background)). The settings say which of the two holds. A
+  running job goes on until the system stops the process.
 - **Shown**: each viewport gets its latest frame, whole. One from before the
   process stopped is not sent, because its samples would pass for the live
   edge; the next one goes whole instead. The clock syncs at once, and the
@@ -339,6 +344,36 @@ while it stands still nothing runs and the servers drop the connections.
   retries a source whose first discovery failed.
 - **Detached**: the engines stop. A travel-time table being built cannot be
   interrupted, so closing does not wait for it longer than two seconds.
+
+### In the background
+
+On Android the user can keep the monitor running while the app is out of sight
+(`SettingKeys.keepMonitoring`, off in a new store). iOS has nothing that allows
+it, and the settings say so instead of showing the switch.
+
+**The notification is there if and only if the monitor runs.** Three parts keep
+that promise, and none of them acts on the switch alone:
+
+- `BackgroundMonitor` (`lib/features/background/`) belongs to the live
+  `WindowScope`. It shows the notification when the engine *reports* a running
+  monitor, changes its words with the monitor and the link, and takes it away
+  when the engine reports a stopped one, whoever stopped it. It tells
+  `EngineHub.keepMonitor` that the monitor may go on only after the service has
+  said that it runs, and takes that back the moment the service ends.
+- `MonitorService.kt` is a foreground service of the type `specialUse`:
+  `dataSync` ends after six hours a day. It holds a wake lock and does no
+  work. It ends by itself when its notification cannot be seen (turned off, or
+  the channel is), when the user restricts the app's battery use, when the app is
+  swiped out of the recent apps, and with the Flutter engine. It starts only
+  while the app is on screen, which is what Android allows, so the page tries
+  again on every return.
+- `ShellHub::suspend(keep_monitor)` leaves the monitor running, and
+  `ShellHub::watch` then does each minute what otherwise only the return does:
+  it starts again the sources the engine gave up. It also stops a monitor whose
+  Dart side is gone, since nobody would hear of its alerts.
+
+Back on the root page would end the activity, and the engine with it. While the
+service runs it moves the task to the back instead (`MainActivity.kt`).
 
 ### Files
 
@@ -440,8 +475,11 @@ app layer makes it once, with a `LocalEventNotifier`.
 - **A window's first list of automatic events is no news.** A listener that comes
   late hears the monitor's state before the list, so ask
   `EngineSession.autoEventsKnown` and not whether there is a `monitor`.
-- The monitor stops while the app is hidden ([Leaving the
-  screen](#leaving-the-screen)), so nothing is posted from the background.
+- **An alert must not need the screen.** With the monitor kept running ([In the
+  background](#in-the-background)) it comes while the app is hidden, where no
+  frame is drawn: nothing between the engine's notice and the notification may
+  wait for one, for a widget or for a resumed app. Without that, and on iOS, the
+  monitor stops with the app out of sight and nothing is posted.
 
 ## Review desk
 
