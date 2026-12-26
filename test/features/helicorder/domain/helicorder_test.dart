@@ -5,7 +5,7 @@ import 'package:quakeneko_pocket/core/engine/model/stations.dart';
 import 'package:quakeneko_pocket/features/helicorder/domain/helicorder.dart';
 
 import '../../../support/frames.dart';
-import '../../../support/spectro_frames.dart';
+import '../heli_frames.dart';
 
 const _lines = <double>[1000, 1900, 2800, 3700];
 

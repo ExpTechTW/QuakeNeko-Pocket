@@ -10,6 +10,7 @@ import 'package:quakeneko_pocket/core/engine/frame/qnfr.dart';
 import '../../../support/frames.dart';
 import '../../../support/spectro_frames.dart';
 import '../../../support/window_harness.dart';
+import '../heli_frames.dart';
 
 const nacb = 'TW.NACB..BHZ';
 const yulb = 'TW.YULB..BHZ';
