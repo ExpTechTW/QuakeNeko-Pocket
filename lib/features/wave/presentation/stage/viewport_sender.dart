@@ -126,6 +126,8 @@ final class ViewportSender {
         Object error,
         StackTrace stackTrace,
       ) {
+        // A desk closes before its page goes, and took the viewport with it.
+        if (error is WindowClosedException) return;
         Log.handle(error, stackTrace, 'the wave viewport was not removed');
       }),
     );

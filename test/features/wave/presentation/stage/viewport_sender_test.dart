@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
 import 'package:quakeneko_pocket/core/engine/model/viewport.dart';
+import 'package:quakeneko_pocket/core/logging/log.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/viewport_sender.dart';
 
 import '../../../../support/window_harness.dart';
@@ -63,5 +65,22 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(sent(window), isEmpty);
     expect(window.engine.lastArgs('remove_viewport'), {'id': 'main'});
+  });
+
+  testWidgets('a desk that closed before its page is no error', (tester) async {
+    Future<int> logged(Exception answer) async {
+      Log.talker.cleanHistory();
+      final window = FakeWindow();
+      window.engine.answers['remove_viewport'] = answer;
+      ViewportSender(window.scope).dispose();
+      await tester.pump(const Duration(seconds: 1));
+      return Log.talker.history.length;
+    }
+
+    expect(
+      await logged(const WindowClosedException('remove_viewport', 'manual-1')),
+      0,
+    );
+    expect(await logged(const EngineCommandException('failed')), 1);
   });
 }

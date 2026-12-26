@@ -236,7 +236,7 @@ final class RustEngineWindow implements EngineWindow {
   /// future, so calls keep the order they are made in.
   Future<EngineReply> _call(String command, Map<String, Object?> args) {
     if (_closed) {
-      throw EngineCommandException('$command: the window $label is closed');
+      throw WindowClosedException(command, label);
     }
     final ticket = commandBegin(
       window: label,

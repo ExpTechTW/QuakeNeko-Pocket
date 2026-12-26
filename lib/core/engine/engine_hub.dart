@@ -89,6 +89,13 @@ final class EngineCommandException implements Exception {
   String toString() => 'EngineCommandException: $message';
 }
 
+/// The command came after its window closed, so nothing ran it.
+final class WindowClosedException extends EngineCommandException {
+  /// [command] for the window [label].
+  const WindowClosedException(String command, String label)
+    : super('$command: the window $label is closed');
+}
+
 /// As many review desks are open as the engine allows: one has to close before
 /// another opens.
 final class DeskLimitException implements Exception {
