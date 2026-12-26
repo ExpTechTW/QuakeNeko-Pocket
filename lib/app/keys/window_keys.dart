@@ -8,6 +8,12 @@ import 'package:quakeneko_pocket/core/engine/model/commands.dart';
 import 'package:quakeneko_pocket/core/window/window_scope.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
 
+/// Whether a text field has the focus: the keys are then its own.
+bool isTyping() =>
+    FocusManager.instance.primaryFocus?.context
+        ?.findAncestorWidgetOfExactType<EditableText>() !=
+    null;
+
 /// Carries out the global keys of [scope], and hands the rest to its waves.
 ///
 /// It listens to the keyboard itself and not through the focus tree: nothing on
@@ -60,17 +66,12 @@ class _WindowKeysState extends State<WindowKeys> {
     super.dispose();
   }
 
-  bool get _typing =>
-      FocusManager.instance.primaryFocus?.context
-          ?.findAncestorWidgetOfExactType<EditableText>() !=
-      null;
-
   bool _onKey(KeyEvent event) {
     if (event is KeyUpEvent || !mounted) return false;
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
     final stroke = KeyStroke.of(event, HardwareKeyboard.instance);
     if (stroke == null) return false;
-    if (_typing) {
+    if (isTyping()) {
       if (stroke.key != 'Escape') return false;
       FocusManager.instance.primaryFocus?.unfocus();
       return true;
