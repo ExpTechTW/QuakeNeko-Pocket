@@ -87,7 +87,7 @@ Each is `tool/check/<name>.sh`, runs alone, and is part of `tool/check.sh`.
 | `pubspec_lock` | an absolute path in `pubspec.lock` |
 | `swift_packages` | an iOS plugin without a Swift package, a podspec, and anything of CocoaPods in `ios/`. It reads the plugin list `tool/dev/deps.sh` writes |
 | `build_info` | a committed `build_info.g.dart` that declares other names than its generator |
-| `rust_toolchain` | a cargokit toolchain other than `mise.toml`'s Rust, and a vendored copy without its patches (see [below](#cargokit-toolchain-pin)) |
+| `rust_toolchain` | a cargokit profile with another toolchain than `mise.toml`'s Rust or with none, and a vendored copy without its patches (see [below](#cargokit-toolchain-pin)) |
 | `rust_licenses` | a licence asset that was not made from the current `rust/Cargo.lock` |
 
 ### Pieces of other scripts
@@ -187,10 +187,11 @@ cannot build. So the copy is patched. Every change is marked `// QNP patch:`
   `tool/dev/rust_check.sh` and the iOS build hook, which run from the repo root;
   cargokit builds from a temp directory and does not see that file.
 
-`tool/check/rust_toolchain.sh` refuses another version, a profile without the
-flags, and a patched file without a marker. Running integrate again overwrites
-every patch and adds a podspec for iOS. The gate looks for one marker in each
-file, so compare the whole copy with the committed one afterwards.
+`tool/check/rust_toolchain.sh` refuses another version, a profile without a
+version or without the flags, and a patched file without a marker. Running
+integrate again overwrites every patch and adds a podspec for iOS. The gate looks
+for one marker in each file, so compare the whole copy with the committed one
+afterwards.
 
 ## Running
 

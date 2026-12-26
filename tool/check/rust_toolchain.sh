@@ -5,7 +5,8 @@
 #
 # Two copies of the version, and they have to be the same string:
 #   - mise.toml tools.rust.version
-#   - every `toolchain:` in rust/cargokit.yaml
+#   - the `toolchain:` of every profile in rust/cargokit.yaml. A profile without
+#     one builds with `stable`.
 # Git dependencies are fetched with the git CLI. The repo-root
 # `.cargo/config.toml` covers `tool/dev/rust_check.sh` (cargo walks up from
 # the working directory). Cargokit cds away from that file, so each profile's
@@ -114,6 +115,12 @@ def flags_of(body):
 
 
 for name in ("debug", "release", "profile"):
+    if not re.search(r"(?m)^    toolchain:[ \t]*[^#\s]", found[name]):
+        print(
+            f"rust/cargokit.yaml {name} has no toolchain, and would build with stable",
+            file=sys.stderr,
+        )
+        sys.exit(1)
     got = flags_of(found[name])
     if got != want:
         print(
