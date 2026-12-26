@@ -91,7 +91,7 @@
     "analysis.missing_resp_drop_hint": "「計器応答」で SEED RESP・SeisComP XML・StationXML のファイルをインポートすると、自動で再解析します。",
     "analysis.status_uncalibrated": "有効な応答ファイル未適用（RESP / SeisComP XML / StationXML をインポート）",
     "cd.resp_missing_hint": "このチャンネルの計器応答が見つかりません。設定から SEED RESP・SeisComP XML・StationXML をインポートしてください。",
-    "discord.secret_hint": "Webhook URL は秘密情報です。このデバイスにのみ保存され、設定のエクスポートには含まれません。",
+    "discord.secret_hint": "Webhook URL は秘密情報です。この端末にのみ保存され、設定のエクスポートには含まれません。",
     "event.empty_picks": "ツールバーの P か S をタップしてから波形上の到着時刻をタップするか、自動ピックを使います。",
     "event.empty_picks_manual": "ツールバーの P か S をタップしてから、波形上の到着時刻をタップしてピックします。",
     "event.mag_warning_note": "不正確な可能性あり。タップすると理由を表示します",

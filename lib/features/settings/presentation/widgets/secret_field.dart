@@ -9,14 +9,15 @@ import 'package:quakeneko_pocket/shared/ui/ui.dart';
 /// A field that hides its text while that is a secret, with a button that
 /// shows it.
 ///
-/// An address is one only when it carries `user:password@`. What the user
-/// types here stays readable while it is typed: hiding half a word that is
-/// being typed helps nobody.
+/// An address is one only when it carries `user:password@`. One the user types
+/// here stays readable while it is typed: a line that turns into dots at its
+/// `@` looks broken.
 class SecretField extends StatefulWidget {
   /// A field over [controller]. With [always], whatever it holds is a secret.
   const SecretField({
     required this.controller,
     this.always = false,
+    this.autofocus = false,
     this.label,
     this.semanticLabel,
     this.placeholder,
@@ -30,8 +31,11 @@ class SecretField extends StatefulWidget {
   /// What is typed.
   final TextEditingController controller;
 
-  /// Whether the text is a secret whatever it looks like, once there is any.
+  /// Whether the text is a secret whatever it looks like.
   final bool always;
+
+  /// Whether it takes the focus when it appears.
+  final bool autofocus;
 
   /// The name over the field.
   final String? label;
@@ -63,14 +67,17 @@ class _SecretFieldState extends State<SecretField> {
   bool _shown = false;
   final FocusNode _focus = FocusNode();
 
-  bool get _isSecret => widget.always
-      ? widget.controller.text.isNotEmpty
-      : hasSecret(widget.controller.text);
+  bool get _isSecret => widget.always || hasSecret(widget.controller.text);
 
   @override
   void initState() {
     super.initState();
     widget.controller.addListener(_onText);
+    if (widget.autofocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focus.requestFocus();
+      });
+    }
   }
 
   @override
@@ -112,7 +119,9 @@ class _SecretFieldState extends State<SecretField> {
       error: widget.error,
       mono: true,
       obscure: _secret && !_shown,
-      keyboardType: TextInputType.url,
+      // An Android keyboard learns what is typed into a URL field, and never
+      // what is typed into a password field, shown or not.
+      keyboardType: _secret ? TextInputType.visiblePassword : TextInputType.url,
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
       onBlur: widget.onBlur,

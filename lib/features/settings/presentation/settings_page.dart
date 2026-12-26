@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/features/settings/domain/notification_access.dart';
 import 'package:quakeneko_pocket/features/settings/domain/settings_section.dart';
+import 'package:quakeneko_pocket/features/settings/presentation/sections/discord_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/display_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/general_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/monitor_section.dart';
@@ -199,6 +200,7 @@ class _SettingsPageState extends State<SettingsPage> {
             notifications: widget.notifications,
             onTestSound: widget.onTestSound,
           ),
+          SettingsSection.discord => const DiscordSection(),
           SettingsSection.time => const TimeSection(),
         },
       ),
@@ -242,6 +244,7 @@ extension on SettingsSection {
     SettingsSection.responses => l10n.settingsResponsesTab,
     SettingsSection.display => l10n.settingsCatDisplay,
     SettingsSection.monitor => l10n.settingsCatMonitor,
+    SettingsSection.discord => l10n.settingsCatDiscord,
     SettingsSection.time => l10n.settingsCatTime,
   };
 
@@ -251,6 +254,7 @@ extension on SettingsSection {
     SettingsSection.responses => Icons.storage,
     SettingsSection.display => Icons.palette_outlined,
     SettingsSection.monitor => Icons.monitor_heart_outlined,
+    SettingsSection.discord => Icons.webhook,
     SettingsSection.time => Icons.schedule,
   };
 }

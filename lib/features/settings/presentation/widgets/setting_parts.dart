@@ -292,6 +292,88 @@ class SettingToggle extends StatelessWidget {
   }
 }
 
+/// One of a few exclusive choices that each need a sentence.
+class SettingOption extends StatelessWidget {
+  /// The choice called [title].
+  const SettingOption({
+    required this.title,
+    required this.hint,
+    required this.selected,
+    required this.onSelected,
+    this.icon,
+    this.reason,
+    super.key,
+  });
+
+  /// Its name.
+  final String title;
+
+  /// What it means.
+  final String hint;
+
+  /// Whether it is the one that is on.
+  final bool selected;
+
+  /// Chooses it; null disables it.
+  final VoidCallback? onSelected;
+
+  /// A picture of it.
+  final IconData? icon;
+
+  /// Why it is disabled.
+  final String? reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.qnColors;
+    final density = context.qnDensity;
+    return QnPressable(
+      role: QnControlRole.choice,
+      selected: selected,
+      fill: true,
+      reason: reason,
+      onPressed: onSelected,
+      builder: (context, state) => Opacity(
+        opacity: state.enabled ? 1 : 0.5,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected || state.lit
+                ? colors.accent.withValues(alpha: 0.1)
+                : null,
+            borderRadius: QnRadius.all,
+            border: Border.all(color: selected ? colors.accent : colors.border),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Icon(
+                selected
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked,
+                size: density.icon,
+                color: selected ? colors.accent : colors.mutedForeground,
+              ),
+              if (icon case final icon?)
+                Icon(icon, size: density.icon, color: colors.accent),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: context.qnText.uiStrong),
+                    Text(hint, style: context.qnText.smMuted),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The way back out of something a section opened over itself, such as an
 /// editor; null when it has nothing open. The page's back button takes it
 /// before it leaves the section.

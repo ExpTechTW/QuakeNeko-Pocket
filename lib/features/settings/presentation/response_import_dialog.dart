@@ -9,6 +9,7 @@ import 'package:quakeneko_pocket/core/display/secret_text.dart';
 import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
 import 'package:quakeneko_pocket/core/engine/model/responses.dart';
 import 'package:quakeneko_pocket/features/settings/domain/engine_text.dart';
+import 'package:quakeneko_pocket/features/settings/presentation/widgets/setting_parts.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
@@ -119,7 +120,7 @@ class _ResponseImportDialogState extends State<ResponseImportDialog> {
                 l10n.responsesUseSavedHint,
               ),
             ])
-              _Option(
+              SettingOption(
                 icon: icon,
                 title: title,
                 hint: hint,
@@ -156,71 +157,4 @@ class _ResponseImportDialogState extends State<ResponseImportDialog> {
         style: context.qnText.micro.copyWith(color: context.qnColors.warn),
       ),
   ];
-}
-
-class _Option extends StatelessWidget {
-  const _Option({
-    required this.icon,
-    required this.title,
-    required this.hint,
-    required this.selected,
-    required this.reason,
-    required this.onSelected,
-  });
-
-  final IconData icon;
-  final String title;
-  final String hint;
-  final bool selected;
-  final String reason;
-  final VoidCallback? onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.qnColors;
-    final density = context.qnDensity;
-    return QnPressable(
-      role: QnControlRole.choice,
-      selected: selected,
-      fill: true,
-      reason: reason,
-      onPressed: onSelected,
-      builder: (context, state) => Opacity(
-        opacity: state.enabled ? 1 : 0.5,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(
-            color: selected || state.lit
-                ? colors.accent.withValues(alpha: 0.1)
-                : null,
-            borderRadius: QnRadius.all,
-            border: Border.all(color: selected ? colors.accent : colors.border),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: [
-              Icon(
-                selected
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
-                size: density.icon,
-                color: selected ? colors.accent : colors.mutedForeground,
-              ),
-              Icon(icon, size: density.icon, color: colors.accent),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: context.qnText.uiStrong),
-                    Text(hint, style: context.qnText.smMuted),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

@@ -1161,7 +1161,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get discordSecretHint =>
-      'Webhook URL は秘密情報です。このデバイスにのみ保存され、設定のエクスポートには含まれません。';
+      'Webhook URL は秘密情報です。この端末にのみ保存され、設定のエクスポートには含まれません。';
 
   @override
   String get discordTest => 'テスト';

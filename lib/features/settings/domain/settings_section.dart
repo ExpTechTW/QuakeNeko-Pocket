@@ -18,6 +18,9 @@ enum SettingsSection {
   /// The auto monitor and its alerts.
   monitor,
 
+  /// Webhooks.
+  discord,
+
   /// Time zone and NTP server.
   time;
 

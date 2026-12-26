@@ -317,7 +317,7 @@
   "discordModeEditHint": "地震ごとに 1 件のメッセージを続報で更新（最短 10 秒間隔）",
   "discordModeNew": "報ごとに新しいメッセージ",
   "discordModeNewHint": "各報を新しいメッセージで送信（続報は最短 30 秒間隔）",
-  "discordSecretHint": "Webhook URL は秘密情報です。このデバイスにのみ保存され、設定のエクスポートには含まれません。",
+  "discordSecretHint": "Webhook URL は秘密情報です。この端末にのみ保存され、設定のエクスポートには含まれません。",
   "discordTest": "テスト",
   "discordTestOk": "テストメッセージを送信しました。Discord のチャンネルを確認してください",
   "discordTestTip": "この webhook にテストメッセージを送ります",
