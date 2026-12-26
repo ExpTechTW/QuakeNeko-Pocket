@@ -1,3 +1,5 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/core/engine/engine_notice.dart';
@@ -374,6 +376,66 @@ void main() {
     await tester.tap(stamp);
     await tester.pump();
     expect(analyze, findsOne);
+  });
+
+  testWidgets('a mouse reads the time it stands on, and marks as it presses', (
+    tester,
+  ) async {
+    final window = FakeWindow();
+    final analyzed = <(double, double)>[];
+    final l10n = await pumpInWindow(
+      tester,
+      window,
+      HelicorderPage(
+        channel: nacb,
+        onAnalyze: (t0, t1) => analyzed.add((t0, t1)),
+      ),
+      size: _tablet,
+    );
+    await settleSpec(tester);
+    window.scope.frames.add(answerSpec(window));
+    await tester.pump();
+    final plot = tester.getRect(find.byType(WavePlot));
+    final outside = Offset(plot.center.dx, plot.bottom + 40);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: outside);
+    addTearDown(mouse.removePointer);
+    final at = _onLine(tester, 0, 48, 0.5);
+    await mouse.moveTo(at);
+    await tester.pump();
+    // The first line starts at 16:15, the day before.
+    final stamp = find.text('2026-07-01 16:22:30 UTC+8');
+    expect(stamp, findsOne);
+    expect(
+      RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+      SystemMouseCursors.precise,
+    );
+    final analyze = find.text(l10n.heliAnalyzeSelection(time: '16:22:30'));
+    expect(analyze, findsNothing);
+
+    await mouse.down(at);
+    await tester.pump();
+    expect(analyze, findsOne);
+    // The time goes with it while the button is down, the mark does not.
+    await mouse.moveTo(_onLine(tester, 0, 48, 0.2));
+    await tester.pump();
+    expect(find.text('2026-07-01 16:18:00 UTC+8'), findsOne);
+    expect(analyze, findsOne);
+    await mouse.up();
+    await mouse.moveTo(outside);
+    await tester.pump();
+    expect(find.text(l10n.heliClickHint), findsOne);
+    expect(analyze, findsOne);
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(analyzed, isEmpty);
+    for (var i = 0; i < 2; i++) {
+      await mouse.down(at);
+      await mouse.up();
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(analyzed, hasLength(1));
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('without the desk a mark goes to the waves', (tester) async {

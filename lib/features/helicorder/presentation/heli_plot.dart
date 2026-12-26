@@ -16,6 +16,7 @@ import 'package:quakeneko_pocket/core/engine/model/viewport.dart';
 import 'package:quakeneko_pocket/features/helicorder/domain/helicorder.dart';
 import 'package:quakeneko_pocket/features/helicorder/presentation/helicorder_controller.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
+import 'package:quakeneko_pocket/shared/ui/pointer_input.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 import 'package:quakeneko_pocket/shared/wave/plot_labels.dart';
 import 'package:quakeneko_pocket/shared/wave/wave_plot.dart';
@@ -30,7 +31,8 @@ const int _labelChars = 11;
 /// The plot of [controller]'s page.
 ///
 /// A touch reads the time under the finger and keeps it; a slide follows the
-/// finger. A tap calls [onTap], a second one soon after it [onDoubleTap].
+/// finger. A tap calls [onTap], a second one soon after it [onDoubleTap]. A
+/// mouse reads the time it stands on, and lets go of it when it leaves.
 class HeliPlot extends StatefulWidget {
   /// The plot.
   const HeliPlot({
@@ -216,8 +218,9 @@ class _HeliPlotState extends State<HeliPlot> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = constraints.biggest;
-        return GestureDetector(
+        final touch = GestureDetector(
           behavior: HitTestBehavior.opaque,
+          supportedDevices: touchKinds,
           onPanDown: (down) => _touch(down.localPosition, size),
           onPanUpdate: (move) => _touch(move.localPosition, size),
           onTapUp: (up) => _tap(up.localPosition, size),
@@ -240,9 +243,39 @@ class _HeliPlotState extends State<HeliPlot> {
             ),
           ),
         );
+        return _pointed(size, child: touch);
       },
     );
   }
+
+  /// The mouse: it marks when the button goes down, as the desktop does.
+  Widget _pointed(Size size, {required Widget child}) => MouseRegion(
+    cursor: SystemMouseCursors.precise,
+    onHover: (event) {
+      if (event.kind == PointerDeviceKind.mouse) {
+        _touch(event.localPosition, size);
+      }
+    },
+    onExit: (event) {
+      if (event.kind == PointerDeviceKind.mouse) {
+        _controller.cursor.value = null;
+      }
+    },
+    child: Listener(
+      onPointerMove: (event) {
+        if (event.kind == PointerDeviceKind.mouse &&
+            size.contains(event.localPosition)) {
+          _touch(event.localPosition, size);
+        }
+      },
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        supportedDevices: mouseKinds,
+        onTapDown: (down) => _tap(down.localPosition, size),
+        child: child,
+      ),
+    ),
+  );
 
   /// Data that stopped is never drawn as current without a word.
   Widget _stopped(QnfrFrame frame) => ValueListenableBuilder(
