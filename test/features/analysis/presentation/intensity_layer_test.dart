@@ -284,7 +284,13 @@ void main() {
   });
 
   testWidgets('shares from the menu of a narrow toolbar', (tester) async {
-    final (window, _, l10n) = await open(tester);
+    // Held back until the menu was tried without one: on a busy computer the
+    // reading is otherwise there before the first tap.
+    final reading = Completer<Object?>();
+    final (window, _, l10n) = await open(
+      tester,
+      answer: (Map<String, Object?> _) => reading.future,
+    );
     Future<void> share() async {
       await tester.tap(find.text('…'));
       await tester.pumpAndSettle();
@@ -299,6 +305,7 @@ void main() {
     expect(window.scope.workspace.state.modal, isNull);
     await tester.tapAt(Offset.zero);
     await tester.pumpAndSettle();
+    reading.complete(mapJson(_view));
     await settle(tester);
     await share();
     expect(
