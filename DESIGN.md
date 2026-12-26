@@ -214,8 +214,8 @@ only a window that was moved into the past stops being live. A live window that
 is zoomed stays live, so its right edge stays at now rather than the point
 between the fingers.
 
-**The wave plot does not follow this table yet.** It still has its own pan and
-pinch, and a double tap that goes back to now. The table is what replaces them.
+On the labels a pinch sets the height of the rows, which the desktop does with
+the edge of a label, and a long press that moves carries the row to another place.
 
 ## Components
 

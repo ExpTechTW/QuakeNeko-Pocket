@@ -35,6 +35,8 @@ lib/
 │   ├── log/{data,domain,presentation}
 │   ├── settings/{data,domain,presentation}
 │   └── wave/{data,domain,presentation}
+
+│   └── wave/{domain,presentation}
 ├── l10n/                  # app_language.dart; the ARB files and gen/ are generated
 └── shared/
     ├── navigation/app_routes.dart
@@ -47,6 +49,10 @@ and settings have only `presentation`; review and wave have all three. `data/` a
 
 has only `presentation`; the others have all three. `data/` and
 `domain/` appear when the feature has a model and a repository. `shared/` is for code used by more
+
+and settings have only `presentation`. `data/` and `domain/` appear when the
+feature has a model and a repository; wave has pure rules in `domain/` and no
+repository, because its data is the window's (see below). `shared/` is for code used by more
 than one feature. `core/` must stay feature-agnostic.
 
 ## Layer rules
@@ -133,9 +139,9 @@ version. `coreProviders` (`lib/core/di/core_providers.dart`) turns it into
 `List<SingleChildWidget>` — a `ChangeNotifierProvider<SettingsStore>`, a
 `Provider<EngineInfo>`, a `Provider<EngineHub>`, and a
 `Provider<EngineTimeSource>`.
-`QnpApp` puts that list in a `MultiProvider`. Feature state, when a feature
-has any, lives in that feature's `presentation` and is added to the same list,
-not as a field on `QnpApp`: `waveProviders` follows `coreProviders` there.
+`QnpApp` puts that list in a `MultiProvider`, followed by `windowProviders`.
+What the engine sent and what the page shows is in the window's scope, for every
+feature. A feature adds only state that is its own, in its `presentation`.
 
 ## Routing
 
@@ -162,7 +168,7 @@ The reading comes from a `TimeSource`. `bootstrap` installs an
 `EngineTimeSource` (`lib/core/realtime/engine_time_source.dart`). It starts at
 offset zero with `isSynced == false`, and stays that way when the engine did
 not start. Each engine `stats` notice carries the engine `NetClock`'s
-`ntp.offset_s` and `ntp.synced`; `WaveController` passes them to
+`ntp.offset_s` and `ntp.synced`; the monitor wall's `WindowScope` passes them to
 `EngineTimeSource.update`. `offset_s` is what `NetClock` adds to the local
 clock, so it has the same sign as `TimeSource.offset` — the derivation is in
 that file's header. `ZeroOffsetTimeSource`
@@ -434,33 +440,29 @@ time, and `LogPage` reads the engine's ring of recent lines.
 
 ## Waveform
 
-`lib/features/wave/` is the live waveform. Presentation depends on the domain
-interface `WaveFeed`; the data layer's `WaveRepository` implements it over the
-live `EngineWindow`, decodes QNFR frames (a payload that does not decode is logged
-and dropped), and splits `status` and `stats` notices into
-`ConnectionState` and `EngineStats`. `QnpApp` hands `WaveRepository.new` to
-`waveProviders`, because presentation may not import data.
+`lib/features/wave/` is the wave pane of both windows. It has no feed of its own:
+frames come from the scope's `FrameStore`, everything else from its
+`EngineSession`, `ConfigMirror` and `WorkspaceController`. `WavePane` is the whole
+of it. What leaves the pane is a callback of its constructor (`WaveLinks`,
+`onImport`), and `WavePaneController` has its actions for the hardware keys.
 
-The viewport is all the feature sends. The engine opens the sources and
-subscribes their channels, so hiding a row only leaves it out of the viewport:
-`unsubscribe_channels` would turn the channel off in the settings.
+The viewport is all it sends. The engine opens the sources and subscribes their
+channels, so hiding a row only leaves it out of the viewport:
+`unsubscribe_channels` would turn the channel off in the settings. The viewport
+lives as long as `WaveStage`, so a window has one. `ViewportSender` waits 40 ms for
+the next change, and 120 ms at most while a finger moves the plot.
 `test/fixtures/viewport/` holds the viewport JSON this side sends, and
 `rust/tests/viewport_json.rs` deserializes the same files into `qn_engine`'s
 `ViewportSpec`, so a wire-format drift fails `tool/dev/rust_check.sh`.
 
-`WaveController` (a `ChangeNotifier`) owns the feed. It keeps the visible
-channels, live or fixed window, span, filter and plot width, and sends one
-`set_viewport` at most every 100 ms, the last change always included. It is
-stale when the link is not `connected` or no frame arrived within 3 s,
-measured on a `Stopwatch`. While stale, `displayLive` is false and
-`displayFixedT1` is the last frame's `now`, so the plot stops instead of
-extrapolating into data that is not there.
+`PlotClock` is the time across the plot. A live window ends at the newest frame's
+`now` plus the time since it came, measured on a `Stopwatch`. When the link is not
+`connected`, or no frame came for 3 s, the clock stops where it is and `outage` says
+for how long: the plot must not run on into data that is not there. The desk's
+window does not follow now, so it has no outage. Anything new that draws live
+data reads this clock.
 
-`WaveStackView` draws the `columns` rows. Geometry — one `Float32List` of
-line segments per row, the row labels, coverage marks — is built in
-`WaveStackLayers` only when the frame, size, span, style or window mode
-changes. Between frames a `Ticker` advances a `ValueNotifier` and the painter
-translates by that many device pixels; nothing is rebuilt on a vsync.
+Nothing is rebuilt between two frames:
 
 The router composes the screen: `HomePage` is a `WorkspaceShell` with
 `statusTrailing`, `sidePanel` and `mainPanel` slots, filled with
@@ -503,3 +505,18 @@ all of it.
 - A second mode is a `MapModeBuilder` that the app layer hands to `MapTab`.
 - The native view does not run in a widget test: call `useFakeMap()` in every
   test that builds a map, and read the sources and the camera from it.
+
+- `WavePlot` (`lib/shared/wave/`) prepares a row when its samples changed, and only
+  paints when the clock moved a device pixel or the rows scrolled.
+- A spectrogram is cut into tiles that stay at their place in time
+  (`SpectroTexture`). A partial frame colours and uploads the tile it changed.
+- Markers, captions and crosshair are painted by `StageOverlayPainter` from
+  laid-out labels it keeps. Only the row labels are widgets.
+- A finger moves a `ValueNotifier`, not the page.
+
+`PlotGestureRecognizer` decides what a touch is, `StageController` what it does, and
+neither draws. The rules themselves (which marker a tap means, how the rows are
+ordered, what a cell of a spectrogram reads) are in `domain/`, without Flutter.
+
+The router composes the screen: `HomePage` is a `WorkspaceShell` with slots. Home
+cannot import another feature's presentation; the app layer can.
