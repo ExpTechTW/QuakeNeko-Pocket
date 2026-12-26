@@ -51,6 +51,15 @@ final class AnalysisUiState {
     spectrum: spectrum ?? this.spectrum,
     engineering: engineering ?? this.engineering,
   );
+
+  @override
+  bool operator ==(Object other) =>
+      other is AnalysisUiState &&
+      other.spectrum == spectrum &&
+      other.engineering == engineering;
+
+  @override
+  int get hashCode => Object.hash(spectrum, engineering);
 }
 
 /// The colour of a status.
