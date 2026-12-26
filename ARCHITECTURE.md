@@ -25,7 +25,7 @@ lib/
 │   ├── home/presentation/home_page.dart
 │   ├── settings/presentation/settings_page.dart
 │   └── wave/{data,domain,presentation}
-├── l10n/                  # ARB sources; gen/ is generated
+├── l10n/                  # app_language.dart; the ARB files and gen/ are generated
 └── shared/
     └── navigation/app_routes.dart
 ```

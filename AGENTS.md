@@ -93,7 +93,9 @@ tool/dev/analyze.sh
 | Regenerate the Rust bridge bindings | `tool/dev/frb_codegen.sh` |
 | Format, clippy and test the bridge crate | `tool/dev/rust_check.sh` |
 | Regenerate the QNFR frame fixtures | `tool/gen/qnfr_fixtures.sh` |
-| Regenerate l10n by hand (a build does it anyway) | `tool/dev/l10n.sh` |
+| Import the desktop's strings, after bumping the QuakeNeko rev | `tool/gen/l10n_from_desktop.sh` |
+| Add or change a Pocket string (edit `tool/gen/l10n/pocket/` first) | `tool/gen/l10n_from_desktop.sh --merge` |
+| Regenerate the l10n getters by hand (a build does it anyway) | `tool/dev/l10n.sh` |
 | Throw away the build output | `tool/dev/clean.sh` |
 | Release build | `tool/dev/build.sh {android\|android-debug\|android-profile\|bundle\|ios\|ios-sim}` |
 | Everything CI runs, plus the local commit-message range | `tool/check.sh` |
@@ -113,11 +115,12 @@ generators, `internal/` pieces other scripts call and nobody runs by hand.
 | `tool/dev/frb_codegen.sh` | regenerates the flutter_rust_bridge bindings |
 | `tool/dev/rust_check.sh` | format, clippy and tests for `rust/` |
 | `tool/gen/qnfr_fixtures.sh` | rewrites `test/fixtures/qnfr/` with `qn-engine`'s own `encode_frame` (the ignored test in `rust/tests/qnfr_fixtures.rs`); `tool/dev/rust_check.sh` only checks that the committed fixtures still `decode_frame`, so run this after bumping the QuakeNeko rev |
+| `tool/gen/l10n_from_desktop.sh` | copies the desktop's five locale files at the rev `rust/Cargo.toml` pins to `tool/gen/l10n/desktop/`, merges them with Pocket's own strings, and writes `lib/l10n/`; run it after bumping the QuakeNeko rev (see [DESIGN.md](DESIGN.md#localization)) |
 | `tool/check/commits.sh` | commit-message gate |
 | `tool/check/workflows.sh` | actionlint, via `tool/internal/pinned_tool.sh` |
 | `tool/check/workflow_security.sh` | zizmor `--offline`, via `tool/internal/pinned_tool.sh` |
 | `tool/check/layering.sh` | import-direction gate |
-| `tool/check/l10n.sh` | ARB parity and hardcoded UI strings |
+| `tool/check/l10n.sh` | the ARB files match their sources, in all five languages; no hardcoded UI strings |
 | `tool/check/storage.sh` | no `shared_preferences`; SQLite only from the allowlist |
 | `tool/check/wall_clock.sh` | every `DateTime.now()` in `lib/` needs a `// wall-clock:` reason |
 | `tool/check/pubspec_lock.sh` | no absolute path in `pubspec.lock` |

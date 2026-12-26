@@ -51,45 +51,86 @@ to be. The one icon in the shell is `Icons.settings_outlined`.
 
 ## Localization
 
-User-facing copy goes through `AppLocalizations`. English is the template and
-the fallback.
+User-facing copy goes through `AppLocalizations`. The wording is the desktop's,
+in the desktop's five languages, and nobody retypes it: a script imports it.
+English is the template and the fallback.
 
 | | |
 |---|---|
-| Config | `l10n.yaml` |
-| Sources | `lib/l10n/app_en.arb` (template), `app_zh.arb`, `app_zh_TW.arb` |
-| Generated | `lib/l10n/gen/`, class `AppLocalizations` |
+| Desktop strings | `tool/gen/l10n/desktop/<lang>.json`, a copy — never edited; `source.json` has the commit |
+| Pocket's strings | `tool/gen/l10n/pocket/<lang>.json`, written by hand |
+| Generated | `lib/l10n/app_*.arb`, then `lib/l10n/gen/` (class `AppLocalizations`) |
 | Import | `package:quakeneko_pocket/l10n/gen/app_localizations.dart` |
+| Languages | `AppLanguage` in `lib/l10n/app_language.dart` |
 
-`zh` and `zh_TW` are both Traditional Chinese, the same wording. `zh` exists
-because gen-l10n wants a base Chinese file when a script or region variant
-exists. The UI locale for Traditional Chinese is `zh_TW`
-(`SettingKeys.localeTraditionalChinese`), so Material's own strings stay
-Traditional. A bare `zh` would pull Simplified Material strings. Absent
-locale means follow the system.
+A desktop key becomes a getter: `wave.reason_ok` is `waveReasonOk`,
+`lang.zh-TW` is `langZhTW`. The key is the getter's doc comment, so searching
+for the desktop's name finds it. Placeholders are named parameters of type
+`Object`: `l10n.statusLatency(t: '1.5 s')`. A placeholder Dart reserves gets an
+underscore (`class_`).
+
+**Look for a desktop string before adding one.** Pocket's file has two parts:
+
+- `strings` — what the desktop does not have: the pick action bar, gestures,
+  the system file picker and share sheet, the background, screen-reader labels.
+  A key the desktop also has fails the merge.
+- `overrides` — the touch wording of a desktop string that names a key, the
+  mouse or a desktop window ("right-click", "（End）"). It keeps the desktop's
+  key, so a call site never chooses between two.
+
+All five languages are filled in for both. After an edit:
+
+```sh
+tool/gen/l10n_from_desktop.sh --merge
+```
+
+After bumping the QuakeNeko rev in `rust/Cargo.toml`:
+
+```sh
+tool/gen/l10n_from_desktop.sh
+```
+
+It prints every overridden string whose desktop text changed. A new desktop
+string that names a key or the mouse stops the merge until it has an override,
+or an entry with a reason in `tool/gen/l10n/reviewed.json`; the word lists are
+in `tool/gen/l10n/generate.py`.
+
+**A key that arrives as data** — a message the engine sends, or a family such
+as `velocity.model.` plus an id — is looked up with `desktopText(l10n, key,
+args)` from `lib/l10n/gen/desktop_text.dart`. It covers only what the import
+finds the desktop looking up that way, and returns null for the rest. When the
+key is known while writing the code, use the getter.
+
+### Which language
+
+`AppLanguage.resolve` maps the device's preferences: `zh` with the script
+`Hant`, or without a script in Taiwan, Hong Kong or Macau, is `zh_TW`. Any
+other `zh`, a bare one included, is `zh_CN`: that is the CLDR default and what
+Material's own strings do. Anything the app does not have is English. An absent
+setting means follow the system.
+
+`app_zh.arb` is the Simplified Chinese file. gen-l10n requires a base `zh` file
+once `zh_TW` exists, and `Locale('zh', 'CN')` resolves to it. Give `MaterialApp`
+`AppLanguage.locales`, not `AppLocalizations.supportedLocales`: the generated
+list has that bare `zh`.
 
 Commit messages are a different list, owned by
 [commit.md](commit.md#語系): required `zh-Hant` and `en-US`, optional
-`zh-Hans` and `ja-JP`. Adding a UI locale is a new `app_<locale>.arb`. Adding
-a changelog locale is a change to `tool/check/commits.sh`, and the two are
-not the same edit.
+`zh-Hans` and `ja-JP`. Adding a changelog locale is a change to
+`tool/check/commits.sh`, and has nothing to do with the languages above.
+
+### The gate
 
 `tool/check/l10n.sh` fails on:
 
-1. **ARB parity.** Every `lib/l10n/app_*.arb`, template included, parses as
-   JSON, does not define the same key twice in one object, and carries
-   `@@locale` and `languageName`. Every non-template file's message keys
-   (everything that does not start with `@`) match the template exactly. A
-   missing key falls back to English with nothing to say so. An extra key is
-   dead. A duplicate key is kept as the last copy only, so the earlier edit
-   is silently ignored.
-2. **No hardcoded UI strings** in `lib/features/*/presentation/` or
-   `lib/shared/widgets/` (that directory is not there yet; the gate still
-   looks). A string literal that contains CJK, kana, Hangul or Thai is a
+1. **A stale or hand-edited file.** It merges the checked-in sources again and
+   compares, so it needs no QuakeNeko source. A language that lacks a key or a
+   placeholder, a key defined twice, and two keys that give one getter fail
+   there too. It prints a note when the strings and `rust/Cargo.toml` are from
+   different commits.
+2. **No hardcoded UI strings** in `lib/features/*/presentation/`, `lib/shared/`
+   or `lib/app/`. A string literal that contains CJK, kana, Hangul or Thai is a
    violation. Comments are exempt. U+30FB (`・`) is exempt. Two escapes:
    `l10n-ignore` on the line or the line above, and `l10n-ignore-file`
    anywhere in the file. An English literal is not what this rule catches —
    it still has to go through `AppLocalizations`.
-
-Regenerate by hand with `tool/dev/l10n.sh`. A build does it anyway
-(`generate: true` in `pubspec.yaml`).

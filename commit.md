@@ -32,7 +32,7 @@ tool/commit.sh
 它只讀不寫——不會 commit、不會 stage、不會 fetch、不改任何檔案——但它會把
 「現在提交會出什麼事」一次講完：分支與 HEAD、落後幾則、有沒有 merge commit、
 staged / unstaged / untracked、這次碰到哪些 feature、是不是只碰單一平台、
-ARB 是否只改了一部分、訊息格式、現有 commit 過不過 gate、CI 的每一道 gate。
+訊息格式、現有 commit 過不過 gate、CI 的每一道 gate。
 
 它預設會把 `.github/workflows/ci.yml` 的內容跑過一遍（`tool/check.sh`）。
 快取的 key 是那一步真正會讀到的檔案的**內容**雜湊，不是 mtime。只有成功會被
@@ -154,7 +154,7 @@ New(zh-Hant): 波形區畫出目前選到的頻道
 | 選填 | `zh-Hans`、`ja-JP` |
 
 這四個是 `tool/check/commits.sh` 的 `KNOWN_LOCALES`。寫成 `en_US`、`zh-TW`、
-或任何不在清單裡的標籤，gate 會擋。UI 的 ARB（`en`、`zh`、`zh_TW`）是另一份
+或任何不在清單裡的標籤，gate 會擋。UI 的五個語言（`AppLanguage`）是另一份
 清單，見 [DESIGN.md](DESIGN.md#localization)。
 
 **gate 會檢查各語言的條目數量對得起來。** 同一個分類裡，`zh-Hant` 寫了兩則、
