@@ -1067,6 +1067,7 @@
   "reviewDeskOpening": "レビューデスクを開いています…",
   "reviewDeskUnsavedClose": "レビューデスクを閉じると、これらの変更は失われます。",
   "reviewDeskUnsavedReplace": "別のデータを読み込むとレビューデスクの内容が置き換わり、これらの変更は失われます。",
+  "reviewDeskWindowAtNow": "時間範囲の終わりは現在です",
   "settingsBackgroundRun": "バックグラウンド動作",
   "settingsBackgroundRunLabel": "ウィンドウを閉じたときトレイで監視を継続",
   "settingsBackgroundRunTip": "メインウィンドウを閉じてもバックグラウンドで監視を続けます。トレイアイコンから再表示・終了できます。",

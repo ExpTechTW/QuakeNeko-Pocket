@@ -5939,6 +5939,10 @@
   "@reviewDeskUnsavedReplace": {
     "description": "review_desk.unsaved_replace (Pocket only)"
   },
+  "reviewDeskWindowAtNow": "The window already ends now",
+  "@reviewDeskWindowAtNow": {
+    "description": "review_desk.window_at_now (Pocket only)"
+  },
   "settingsBackgroundRun": "Background running",
   "@settingsBackgroundRun": {
     "description": "settings.background_run"

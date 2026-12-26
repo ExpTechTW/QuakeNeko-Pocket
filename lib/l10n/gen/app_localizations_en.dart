@@ -4086,6 +4086,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Loading something else replaces what is on the review desk, and these changes are lost.';
 
   @override
+  String get reviewDeskWindowAtNow => 'The window already ends now';
+
+  @override
   String get settingsBackgroundRun => 'Background running';
 
   @override

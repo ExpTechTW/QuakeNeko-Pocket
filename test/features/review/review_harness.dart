@@ -71,3 +71,54 @@ Future<void> pumpWork(WidgetTester tester) async {
     await tester.pump(const Duration(milliseconds: 1));
   }
 }
+
+/// The report of 2026-12-14: stations of one source failed, and another source
+/// gave one of them.
+const Map<String, Object?> fallbackReport = {
+  'requested': 41,
+  'loaded': 27,
+  'via_fallback': 1,
+  'missing': 14,
+  'stations': [
+    {
+      'station': {'net': 'TW', 'sta': 'NACB'},
+      'attempts': [
+        {
+          'source_id': 'exptech-studio-fdsn',
+          'source_name': 'ExpTech Studio (FDSN)',
+          'outcome': 'http',
+          'status': 500,
+          'detail': 'Internal error',
+        },
+        {
+          'source_id': 'earthscope-tw-fdsn',
+          'source_name': 'EarthScope (FDSN)',
+          'outcome': 'ok',
+          'status': null,
+          'detail': '',
+        },
+      ],
+      'loaded_from': 'EarthScope (FDSN)',
+    },
+    {
+      'station': {'net': 'TW', 'sta': 'YULB'},
+      'attempts': [
+        {
+          'source_id': 'exptech-studio-fdsn',
+          'source_name': 'ExpTech Studio (FDSN)',
+          'outcome': 'no_data',
+          'status': 204,
+          'detail': '',
+        },
+        {
+          'source_id': 'earthscope-tw-fdsn',
+          'source_name': '',
+          'outcome': 'timeout',
+          'status': null,
+          'detail': 'transport error: timeout: global',
+        },
+      ],
+      'loaded_from': null,
+    },
+  ],
+};

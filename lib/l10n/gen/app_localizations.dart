@@ -6755,6 +6755,12 @@ abstract class AppLocalizations {
   /// **'Loading something else replaces what is on the review desk, and these changes are lost.'**
   String get reviewDeskUnsavedReplace;
 
+  /// review_desk.window_at_now (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'The window already ends now'**
+  String get reviewDeskWindowAtNow;
+
   /// settings.background_run
   ///
   /// In en, this message translates to:

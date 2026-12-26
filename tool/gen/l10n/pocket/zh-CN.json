@@ -78,7 +78,8 @@
     "review_desk.failed_title": "审阅台无法使用",
     "review_desk.failed": "引擎拒绝了请求：{error}",
     "review_desk.unsaved_close": "关闭审阅台会丢失这些更改。",
-    "review_desk.unsaved_replace": "载入其他数据会取代审阅台目前的内容，这些更改会丢失。"
+    "review_desk.unsaved_replace": "载入其他数据会取代审阅台目前的内容，这些更改会丢失。",
+    "review_desk.window_at_now": "时间窗已到现在"
   },
   "overrides": {
     "analysis.drop_no_response": "选取的文件不是仪器响应文件（SEED RESP、SeisComP XML、StationXML）",

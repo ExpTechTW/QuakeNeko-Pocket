@@ -8,6 +8,7 @@ import 'package:quakeneko_pocket/core/engine/model/notice.dart';
 import 'package:quakeneko_pocket/core/window/window_scope.dart';
 import 'package:quakeneko_pocket/core/workspace/review.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
+import 'package:quakeneko_pocket/features/review/presentation/file_import.dart';
 import 'package:quakeneko_pocket/features/review/presentation/history_query.dart';
 
 /// The logic of one open desk that must not wait for a page.
@@ -28,6 +29,7 @@ final class ReviewDeskController {
       if (!_disposed) _onDesk();
     });
     history = HistoryQuery(_scope);
+    files = FileImport(_scope);
   }
 
   /// The controller of [desk], the same one every time.
@@ -53,6 +55,9 @@ final class ReviewDeskController {
 
   /// The desk's history query.
   late final HistoryQuery history;
+
+  /// The desk's file import.
+  late final FileImport files;
 
   /// A catalogue row's window [t0]–[t1] for the query, for the inspector's
   /// 目錄 list. Does nothing while 檔案 shows: the user works with files.
@@ -88,5 +93,6 @@ final class ReviewDeskController {
     _scope.session.catalog.removeListener(_resolve);
     unawaited(_notices.cancel());
     history.dispose();
+    files.dispose();
   }
 }
