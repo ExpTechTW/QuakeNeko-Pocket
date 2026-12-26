@@ -502,7 +502,7 @@ WaveRowLayer _buildRow({
   final labelOffset = Offset(4 + _labelPad, rowTop + _labelPad);
   return WaveRowLayer(
     clip: Rect.fromLTRB(0, rowTop, width, rowBottom),
-    points: row.mode == 'columns'
+    points: row.mode == QnfrMode.columns
         ? _columnPoints(
             frame: frame,
             row: row,
@@ -531,7 +531,7 @@ WaveCoverageMark? _coverageMark(
   required double span,
   required double width,
 }) {
-  final kind = coverageKindOf(spanCov.state);
+  final kind = coverageKindOf(spanCov.state.wire);
   if (kind == null) {
     return null;
   }

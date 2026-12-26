@@ -178,7 +178,7 @@ void main() {
     });
     final frame = decodeQnfr(buildQnfr(utf8.encode(json), 6));
 
-    expect(frame.rows[0].mode, 'columns');
+    expect(frame.rows[0].mode, QnfrMode.columns);
     expect(frame.rows[0].picks, isEmpty);
     expect(frame.rows[0].arrivals, hasLength(1));
     expect(frame.rows[0].arrivals.single.phase, 'S');
@@ -194,10 +194,19 @@ void main() {
 
     final xy = frame.rows[2].xy;
     expect(xy, isNotNull);
-    expect(xy!.kind, 'particle');
-    expect(xy.xTicks, isEmpty);
-    expect(xy.yTicks, isEmpty);
+    expect(xy!.kind, QnfrXyKind.particle);
+    expect(xy.units, QnfrXyUnits.counts);
     expect(xy.missing, isEmpty);
+    expect(xy.channels, isEmpty);
+    expect(xy.references, isEmpty);
+    expect([
+      xy.t0,
+      xy.t1,
+      xy.filter,
+      xy.welch,
+      xy.response,
+    ], everyElement(null));
+    expect([xy.peak, xy.event], everyElement(null));
     expect(frame.rows[2].samples, isEmpty);
 
     expect(frame.ticks.single.label, isNull);
@@ -287,7 +296,7 @@ void expectRow(QnfrRow row, Map<String, dynamic> json) {
   expectClose(row.yMin, json['yMin']);
   expectClose(row.yMax, json['yMax']);
   expectOptDouble(row.latencyS, json['latencyS']);
-  expect(row.mode, json['mode']);
+  expect(row.mode.wire, json['mode']);
   expectInt(row.count, json['count']);
   expect(row.samples, hasLength(row.count * 2));
   expectCoverage(row.coverage, json['coverage']);
@@ -303,7 +312,7 @@ void expectCoverage(List<QnfrCoverage> spans, dynamic json) {
   expect(spans, hasLength(list.length));
   for (var i = 0; i < spans.length; i++) {
     final span = asMap(list[i], 'coverage');
-    expect(spans[i].state, span['state']);
+    expect(spans[i].state.wire, span['state']);
     expectClose(spans[i].t0, span['t0']);
     expectClose(spans[i].t1, span['t1']);
   }
@@ -316,7 +325,7 @@ void expectPicks(List<QnfrPick> picks, dynamic json) {
     final pick = asMap(list[i], 'pick');
     expect(picks[i].phase, pick['phase']);
     expectClose(picks[i].time, pick['time']);
-    expect(picks[i].polarity, pick['polarity']);
+    expect(picks[i].polarity.wire, pick['polarity']);
     expectInt(picks[i].weight, pick['weight']);
   }
 }
@@ -375,27 +384,15 @@ void expectXy(QnfrXy? xy, dynamic json) {
     return;
   }
   final map = asMap(json, 'xy');
-  expect(xy.kind, map['kind']);
+  expect(xy.kind.wire, map['kind']);
   expectClose(xy.xMin, map['xMin']);
   expectClose(xy.xMax, map['xMax']);
   expectClose(xy.yMin, map['yMin']);
   expectClose(xy.yMax, map['yMax']);
   expect(xy.xLog, map['xLog']);
-  expectAxis(xy.xTicks, map['xTicks']);
-  expectAxis(xy.yTicks, map['yTicks']);
   expect(xy.xLabel, map['xLabel']);
   expect(xy.yLabel, map['yLabel']);
   expect(xy.missing, asList(map['missing'], 'missing'));
-}
-
-void expectAxis(List<QnfrAxisTick> ticks, dynamic json) {
-  final list = asList(json, 'axis');
-  expect(ticks, hasLength(list.length));
-  for (var i = 0; i < ticks.length; i++) {
-    final tick = asMap(list[i], 'axisTick');
-    expectClose(ticks[i].v, tick['v']);
-    expect(ticks[i].label, tick['label']);
-  }
 }
 
 void expectHelicorder(QnfrHelicorder? heli, dynamic json) {
