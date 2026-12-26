@@ -9,6 +9,9 @@ enum SettingsSection {
   /// Where waveforms come from.
   sources(wide: true),
 
+  /// The instrument response library.
+  responses(wide: true),
+
   /// Density, startup span and the spectrogram.
   display,
 

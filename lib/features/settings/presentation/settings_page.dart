@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/features/settings/domain/settings_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/display_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/general_section.dart';
+import 'package:quakeneko_pocket/features/settings/presentation/sections/responses_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/sources_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/time_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/widgets/setting_parts.dart';
@@ -177,6 +178,7 @@ class _SettingsPageState extends State<SettingsPage> {
             onOpenLog: widget.onOpenLog,
           ),
           SettingsSection.sources => SourcesSection(back: _inner),
+          SettingsSection.responses => const ResponsesSection(),
           SettingsSection.display => const DisplaySection(),
           SettingsSection.time => const TimeSection(),
         },
@@ -218,6 +220,7 @@ extension on SettingsSection {
   String title(AppLocalizations l10n) => switch (this) {
     SettingsSection.general => l10n.settingsCatGeneral,
     SettingsSection.sources => l10n.settingsCatSources,
+    SettingsSection.responses => l10n.settingsResponsesTab,
     SettingsSection.display => l10n.settingsCatDisplay,
     SettingsSection.time => l10n.settingsCatTime,
   };
@@ -225,6 +228,7 @@ extension on SettingsSection {
   IconData get icon => switch (this) {
     SettingsSection.general => Icons.tune,
     SettingsSection.sources => Icons.dns_outlined,
+    SettingsSection.responses => Icons.storage,
     SettingsSection.display => Icons.palette_outlined,
     SettingsSection.time => Icons.schedule,
   };

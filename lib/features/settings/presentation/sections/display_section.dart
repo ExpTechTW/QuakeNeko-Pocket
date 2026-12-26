@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:quakeneko_pocket/core/display/row_format.dart';
 import 'package:quakeneko_pocket/core/display/spectro_palette.dart';
 import 'package:quakeneko_pocket/core/engine/model/config.dart';
 import 'package:quakeneko_pocket/core/engine/session/config_mirror.dart';
@@ -14,6 +15,7 @@ import 'package:quakeneko_pocket/features/settings/presentation/widgets/setting_
 import 'package:quakeneko_pocket/l10n/gen/desktop_text.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
+import 'package:quakeneko_pocket/shared/wave/spectro_db_control.dart';
 
 /// Density, the span a live window starts with, and the spectrogram.
 class DisplaySection extends StatelessWidget {
@@ -70,7 +72,7 @@ class DisplaySection extends StatelessWidget {
               },
               options: [
                 for (final span in startupSpanPresets)
-                  (span, _spanLabel(l10n, span)),
+                  (span, formatSpan(span, l10n)),
               ],
             ),
           ],
@@ -90,15 +92,18 @@ class DisplaySection extends StatelessWidget {
             ),
           ],
         ),
+        SettingBlock(
+          line: true,
+          children: [
+            SettingLabel(l10n.waveSpectroDb),
+            SettingHint(l10n.waveSpectroDbTip),
+            const SpectroDbEditor(),
+          ],
+        ),
       ],
     );
   }
 }
-
-/// Every preset is a whole number of minutes or hours.
-String _spanLabel(AppLocalizations l10n, double seconds) => seconds >= 3600
-    ? l10n.heliHours(n: '${seconds ~/ 3600}')
-    : l10n.heliMinutes(n: '${seconds ~/ 60}');
 
 /// The palettes as swatches, two in a row.
 class _Palettes extends StatelessWidget {
@@ -194,17 +199,7 @@ class _Swatch extends StatelessWidget {
                 ),
             ],
           ),
-          Container(
-            height: 10,
-            decoration: BoxDecoration(
-              borderRadius: QnRadius.allSmall,
-              gradient: LinearGradient(
-                colors: [
-                  for (final argb in spectroGradient(palette)) Color(argb),
-                ],
-              ),
-            ),
-          ),
+          SpectroGradientBar(palette: palette),
         ],
       ),
     );
