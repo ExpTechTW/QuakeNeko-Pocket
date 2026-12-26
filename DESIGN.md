@@ -204,6 +204,7 @@ What each desktop input is on a touch screen:
 | P or S at the pointer | arm P or S, then tap; the bubble shows the time until the finger lifts |
 | C D N, 0–4, `[ ]`, `{ }`, A U, X | the pick action bar, while a pick is selected |
 | a window per review desk | one page: *開啟審閱台* on the wall and the desk's role chip list the open ones |
+| drop files on the window | drag them in from an app beside this one; the page says what letting go does |
 | ⌘Z ⇧⌘Z ⌘S ⌘N ⌘G | the top bar or its `⋯`; a hardware keyboard has the desktop's keys, changed in Settings › Shortcuts |
 
 A double tap on the plot does nothing. Following now again is a button.
@@ -238,6 +239,7 @@ is a finger. What a long press opens, the second button opens too.
 | `QnProgressBar`, `QnProgressLabel` | 3 px, in the foreground colour; never 100 % before the work is done |
 | `QnPanelFrame`, `QnBar`, `QnCard`, `QnSectionHeader`, `QnSeparator`, `QnDivider` | frames and lines: a separator stands in a bar, a divider lies across a column. Only the user folds a section |
 | `QnKeepScroll`, `QnOwnScroll` | a list in a tab keeps its place. What scrolls inside it is parted from it, or takes its offset over |
+| `PageNote` | a few seconds of words over the foot of a page, for what no control on it says |
 | `QnListRow`, `QnEmptyState` | selected is `raised` with an accent bar, pressed is only `raised`. An empty area says why and what to do |
 | `QnTextField`, `QnFieldFrame`, `QnFieldNote` | an error is a line under the field, in words |
 | `TimeField` | see below |

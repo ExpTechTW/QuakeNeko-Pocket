@@ -383,10 +383,37 @@ service runs it moves the task to the back instead (`MainActivity.kt`).
 | saved and automatic events | documents, `events/` |
 | station, catalogue and travel-time caches, `resources/` | caches, `engine/` |
 | log files, rotated and compressed | caches, `logs/` |
+| copies of files from other apps, until they are read | caches, `intake/` |
 
 The model grid and the fonts (46 MB) are compiled into the library, once per
 ABI, and written to `resources/` when they are missing. The engine stopped
 embedding them, and a Flutter asset would have to be copied out as well.
+
+### Files of other apps
+
+A file that is dragged in, or a folder that is picked, belongs to another app,
+and the system opens it to this one only for a moment. `FileIntake`
+(`lib/shared/files/`) and its native side, `FileIntake.swift` and
+`FileIntake.kt` behind the channel `qnp/files`, copy it into the cache and hand
+over paths, which is what the engine reads.
+
+- **What another app gives is not trusted.** A name is made safe before it is
+  part of a path, links and hidden files are left out, and files, bytes and
+  depth are counted while they are copied. Too much refuses the whole of it:
+  half a folder must not pass for all of it. Android also refuses an address of
+  this app's own provider, by which another app could choose which private file
+  is read.
+- **Who still needs the copies holds them** (`FileIntake.hold`), and the last to
+  let go deletes them. A question about files is answered long after the drop,
+  so what asks it holds them until then. What a run left behind goes when the
+  next one starts.
+- **`DropRegion` is the part of a page that takes files.** A hit test finds it,
+  so a page that lies over it covers it for a drag too. A dialog inside the
+  region does not: the desk takes files while it asks about others, as on the
+  desktop.
+- **What is not text is not copied out of a picked folder.** It is there for
+  instrument responses and often holds the waveforms too. An empty file stands
+  in for each, because the engine counts the files it looked through.
 
 ## Workspace
 
@@ -501,6 +528,9 @@ app layer makes it once, with a `LocalEventNotifier`.
   shows it, and may be folded meanwhile.
 - **A fetch of another window, or an import that does not append, clears the
   workspace without asking**, as on the desktop: the engine does it.
+- **Dropped files are sorted by the engine** (`routeWindowDrop`), and
+  `DeskDrops` keeps the copies while the desk still asks about them. Waveforms
+  join what is open when files are open already, as on the desktop.
 - **The station map is `HistoryStationMap`, a slot of `DataTab`.** It asks the
   archives for the area it shows once the camera rests. They answer for at most
   60 stations of a source, so a closer look can find more.
