@@ -411,3 +411,19 @@ another feature's presentation; the app layer can. `HomePage` has a
 screen are still `WaveController`'s. When the wave feature moves them over, its
 own older copies of `Nslc`, `TimeWindow`, `WaveFilter` and `EngineStats` in
 `domain/` go too.
+
+## Inspector
+
+`features/inspector` shows the current event of a window; the engine computes
+all of it.
+
+- **`AutoLocateController` belongs to the desk's scope**, through
+  `AutoLocateController.attach`, and `InspectorPanel` only shows its countdown.
+  In a widget's state it would stop with the column folded, and the next edit
+  would never be located.
+- **Nothing measures magnitudes on request.** The engine does it whenever their
+  inputs change, so there is no button to add.
+- **`InspectorPanel.events` is a slot** for the lists of events. It gets a
+  limited height and scrolls by itself.
+- **An export ends in the share sheet.** `EventMenu` waits for the engine's
+  `event.exported`, whose `path` is inside the app and out of the user's reach.
