@@ -1,0 +1,21 @@
+[
+  {"id": "iasp91", "name": "IASP91", "scope": "global", "region": "global", "kind": "table", "locatable": false, "station_terms": false},
+  {"id": "ak135", "name": "AK135", "scope": "global", "region": "global", "kind": "table", "locatable": false, "station_terms": false},
+  {"id": "ak135_depth_phases", "name": "AK135 depth phases", "scope": "global", "region": "global", "kind": "depth_phase_table", "locatable": false, "station_terms": false},
+  {"id": "taiwan_1d", "name": "Taiwan 1-D", "scope": "regional", "region": "taiwan", "kind": "layers", "locatable": true, "station_terms": true},
+  {"id": "taiwan_h14_1d", "name": "Taiwan H14 1-D", "scope": "regional", "region": "taiwan", "kind": "layers", "locatable": true, "station_terms": true},
+  {"id": "tw_ps_h14", "name": "TW-PS-H14 3-D", "scope": "regional", "region": "taiwan", "kind": "grid3d", "locatable": true, "station_terms": true},
+  {"id": "jma2001", "name": "JMA2001", "scope": "regional", "region": "japan", "kind": "table", "locatable": true, "station_terms": false},
+  {"id": "jma2020a", "name": "JMA2020A", "scope": "regional", "region": "japan", "kind": "table", "locatable": true, "station_terms": false},
+  {"id": "jma2020b", "name": "JMA2020B", "scope": "regional", "region": "japan", "kind": "table", "locatable": true, "station_terms": false},
+  {"id": "jma2020c", "name": "JMA2020C", "scope": "regional", "region": "japan", "kind": "table", "locatable": true, "station_terms": false},
+  {"id": "neic_wus", "name": "NEIC WUS", "scope": "regional", "region": "usa", "kind": "table", "locatable": true, "station_terms": false},
+  {"id": "neic_cus", "name": "NEIC CUS", "scope": "regional", "region": "usa", "kind": "table", "locatable": true, "station_terms": false},
+  {"id": "neic_ogs", "name": "NEIC OGS", "scope": "regional", "region": "usa", "kind": "table", "locatable": true, "station_terms": false},
+  {"id": "scsn_hk", "name": "SCSN Hadley-Kanamori", "scope": "regional", "region": "usa", "kind": "layers", "locatable": true, "station_terms": false},
+  {"id": "neic_cia", "name": "NEIC CIA", "scope": "regional", "region": "italy", "kind": "table", "locatable": true, "station_terms": false},
+  {"id": "ncs_india", "name": "NCS India", "scope": "regional", "region": "india", "kind": "layers", "locatable": true, "station_terms": false},
+  {"id": "ncs_delhi", "name": "NCS Delhi", "scope": "regional", "region": "india", "kind": "layers", "locatable": true, "station_terms": false},
+  {"id": "ncs_chamoli", "name": "NCS Chamoli", "scope": "regional", "region": "india", "kind": "layers", "locatable": true, "station_terms": false},
+  {"id": "swarm_default", "name": "Swarm default", "scope": "generic", "region": "generic", "kind": "layers", "locatable": true, "station_terms": false}
+]
