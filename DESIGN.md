@@ -1,8 +1,129 @@
 # QuakeNeko Pocket design
 
-Phase 0 has a landscape shell, a Material 3 theme from one seed colour, and
-two locales. Tokens for spacing, type and motion are not defined yet — use
-the theme's own sizes until they are.
+Pocket works the way the QuakeNeko desktop app works: the same tokens, the same
+page state, the same rules about what moves by itself. What differs is the
+input, which is a finger, and the room, which is a phone held sideways. Where
+this file is silent, the desktop's `docs/DESIGN.md` applies; where that and the
+desktop's code differ, the code does.
+
+| | |
+|---|---|
+| Tokens | `lib/app/theme/`, imported as `qn_theme.dart` |
+| Components | `lib/shared/ui/`, imported as `ui.dart` |
+| Page layout | `lib/shared/shell/` |
+| Page state | `lib/core/workspace/`, see [ARCHITECTURE.md § Workspace](ARCHITECTURE.md#workspace) |
+
+## Principles
+
+- **The waves come first.** Everything else folds away and nothing covers them
+  unasked.
+- **Only the user moves the page.** A fold, a tab, a width, a row or the window
+  changes because someone touched it. The two exceptions are the desktop's: a
+  hand-off to the review desk, and an automatic pick, which each show the panel
+  that holds their result.
+- **Status is an icon and a colour, never a colour alone.** Red means failed
+  and nothing else.
+- **A disabled control says why.** There is no hover to explain it, so a tap or
+  a long press shows the reason.
+- **Progress is measured or absent.** A bar is as long as a fraction the engine
+  reported. An unknown total breathes; it never creeps forward.
+- **A trace that stopped is not drawn as live.** See
+  [ARCHITECTURE.md § Waveform](ARCHITECTURE.md#waveform).
+
+## Tokens
+
+A widget or a painter takes every colour, size and text style from the context:
+`context.qnColors`, `context.qnDensity`, `context.qnText`. A hex value copied
+into a widget is right in one theme only, and nothing fails when it is wrong in
+the other.
+
+### Colour
+
+`QnColors` holds the desktop stylesheet's values, dark and light. Dark is the
+default: an unset theme is dark, not the system's, because a monitor is watched
+at night and should not switch at sunrise. `SettingKeys.themeMode` holds a
+`ThemeSetting` name.
+
+| Token | Dark | Light | Use |
+|---|---|---|---|
+| `background` | `#0A0C0E` | `#F6F7F8` | plot and app background |
+| `panel` | `#0F1215` | `#EDEFF1` | bars, panels, dialogs |
+| `raised` | `#171B20` | `#E2E5E8` | pressed and selected rows, menus |
+| `border` | `#252B31` | `#C9CED3` | every line, 1 px; `chartAxis` |
+| `input` | `#5A646E` | `#7F8891` | the border that says "type here" |
+| `foreground` | `#D6DDE4` | `#1B2025` | primary text |
+| `mutedForeground` | `#7C8792` | `#56606A` | labels, secondary text, neutral status |
+| `dim` | `#525C66` | `#8A939C` | ticks and disabled marks, never text to read |
+| `accent` | `#E5A23A` | `#8A5806` | selection, and the one primary action |
+| `accentForeground` | `#0A0C0E` | `#FFFFFF` | text on `accent` |
+| `live`, `ok` | `#3ECF7E` | `#157A45` | connected, live, synced |
+| `warn` | `#E3C64A` | `#7A6000` | degraded |
+| `danger` | `#F0564A` | `#B42318` | failed |
+| `phaseP` | `#38BDF8` | `#0369A1` | a picked P |
+| `phaseS` | `#C084FC` | `#7C3AED` | a picked S |
+| `phasePPred` | `#2DD4BF` | `#0E716A` | a theoretical P, dashed |
+| `phaseSPred` | `#F472B6` | `#BE185D` | a theoretical S, dashed |
+| `trace` | `#CFE2F3` | `#1B2A38` | waveform ink |
+| `traceAlt` | `#8FB3D4` | `#3D5F7D` | a second line in the same chart |
+| `chartGrid` | `#1A1F24` | `#DDE1E5` | grid, quieter than the axis |
+| `chartModel` | `#E879F9` | `#A21CAF` | a fitted model over measured data |
+| `compNs` | `#CF8D00` | `#A36200` | north–south |
+| `compEw` | `#009E73` | `#00805C` | east–west |
+| `compUd` | `#3A9AD6` | `#0072B2` | vertical |
+
+`test/app/theme/qn_colors_test.dart` holds the floors: text 4.5:1 on every
+surface it stands on, controls and marks 3:1, the four phase colours and the
+three components far enough apart in hue, and nothing but `danger` red. Change
+a value there and here together, and on the desktop first.
+
+A theme change is a cut, not a blend. Half-way colours are colours no contrast
+test has seen, and the painters cache per colour.
+
+### Density
+
+The engine's setting `Density` chooses one of three `QnDensity` tables. The
+control sizes are for fingers, and the compact text is the desktop's spacious
+text. Logical pixels:
+
+| | compact | standard | spacious |
+|---|---|---|---|
+| `control`: buttons, inputs, segments | 32 | 36 | 42 |
+| `listRow`: list rows, menu entries (at least 36) | 34 | 38 | 44 |
+| `toolbar`: top bar, wave toolbar, tab bars | 38 | 42 | 48 |
+| `statusBar` | 24 | 26 | 28 |
+| `sectionHeader`: a folded panel, a section title | 38 | 42 | 48 |
+| `labelColumn`: labels left of the waves | 112 | 136 | 168 |
+| `rowMin`: the shortest wave row | 48 | 64 | 80 |
+| `fontLg` / `font` / `fontSm` / `fontMicro` | 16 / 15 / 13 / 12 | 17 / 16 / 14 / 13 | 18 / 17 / 15 / 14 |
+
+`QnDensity.minTouch` is 36. A control drawn shorter takes the difference as
+invisible margin. The one place below it is a compact list row, 34 px high,
+which fills the width of its panel.
+
+### Text
+
+Four sizes, each for interface text and for figures: `context.qnText.lg`, `ui`,
+`sm`, `micro` and `monoLg`, `mono`, `monoSm`, `monoMicro`. Numbers, times and
+channel codes are monospaced with tabular figures, so that a value that changes
+ten times a second does not push its neighbours. The interface font is the
+platform's. Naming a Chinese face here would draw Japanese with Chinese glyphs.
+
+Text follows the system's text size. Nothing overflows at 1.3 times, at 320 px
+wide; `test/app/debug/no_overflow_test.dart` checks every component and the
+shell, in all densities.
+
+### Lines, corners, motion
+
+- Surfaces are told apart by 1 px lines and by `panel` and `raised`. Only a
+  menu and a dialog cast a shadow.
+- Corners are 3 px, marks inside a control 2 px (`QnRadius`).
+- What moves: 120 ms for a colour or a panel after a touch, 150 ms for a bar
+  that grows to its next fraction, 1.6 s for one breath of an unknown total
+  (`QnMotion`). Pass a duration through `QnMotion.of(context, …)`, which is zero
+  when the system asks for less motion.
+
+A Material widget that has no component here is themed to match in
+`qnThemeData`: dense, flat, 1 px lines, no ripple. Prefer the component.
 
 ## Landscape-first layout
 
@@ -16,38 +137,134 @@ The app is landscape only.
 - Dart: `bootstrap` calls `SystemChrome.setPreferredOrientations` with
   `landscapeLeft` and `landscapeRight`.
 
-Android 16 ignores that lock on a large screen (smallest width ≥ 600 dp). A
-window that is taller than it is wide must still layout. `HomePage` is the
-example (`lib/features/home/presentation/home_page.dart`):
+Android 16 ignores that lock on a large screen (smallest width ≥ 600 dp), and a
+split-screen window has the shape its user gives it. A window that is taller
+than it is wide must still layout.
 
-- A status row stays on top in both shapes: name, engine version, the
-  connection chip, and the settings button at the far end.
-- When `maxWidth >= maxHeight`, a row: the channel list at 280 px (or the
-  window, if that is narrower) and the waveform filling the rest.
-- When `maxWidth < maxHeight`, a column: the channel list, then the waveform
-  at twice that flex.
+`AppShell` places a top bar, a left panel, the waves, a right panel and a
+status bar. `ShellMode.of` picks the arrangement from the window's size, and
+`ShellGeometry` holds the arithmetic:
 
-`HomePage` only lays out its three slots; the router fills them (see
-[ARCHITECTURE.md § Waveform](ARCHITECTURE.md#waveform)). Channel rows are
-one line, short enough that the eight defaults fit a phone held sideways.
-Controls drawn over the plot sit in one rounded, mostly opaque pill at the
-top right, and row labels have a backing, so neither reads as part of a
-trace.
+| Mode | When | Panels |
+|---|---|---|
+| phone | anything smaller than a tablet | rails; one opens **over** the waves, `min(340, 46%)` wide |
+| tablet | at least 1000 × 600 | columns beside the waves, resizable |
+| portrait | taller than wide | stacked under the waves; a folded one is a bar |
 
-## Theme
+- A folded panel is a rail of its tabs' icons, 40 px wide (the height of a
+  section title in the larger densities). Touching an icon opens the panel on
+  that tab. On a phone the chevron or a touch on the waves closes it; that touch
+  does nothing else.
+- On a tablet the edge of a panel is a 16 px grip. The left panel is 240 to
+  680 px wide, the right one 280 to 720. The waves keep 320 px: when a window is
+  too narrow both panels give way, and the chosen widths are kept for a wider
+  one.
+- A panel that is folded away can stay alive (`keepAlive`), for a map that is
+  expensive to build again. It is told that it is not `visible`.
+- Bars run under the notch and the home indicator, and their content stays
+  clear of both. So do menus and dialogs. A panel ends above the keyboard; the
+  waves stay where they are under it.
 
-`QnpApp` builds a light `ThemeData` and a dark one. Each is
-`ColorScheme.fromSeed` with seed `0xFF1F4B99` and that brightness. There is
-no other token.
+A page gives `WorkspaceShell` its tabs and its `WorkspaceController`. Folds,
+tabs, widths and the open dialog are then the controller's, and `HomePage` is
+the example. A phone starts with the waves alone.
 
-`SettingKeys.themeMode` selects `ThemeMode.light`, `ThemeMode.dark`, or the
-system when the key is absent. The settings page is what writes it.
+Two open panels on a phone leave about 70 px of waves. That is allowed, since
+only the user opens them.
+
+### Bars that fit
+
+A toolbar neither wraps nor scrolls: a control that scrolled away is a control
+nobody finds. `FittingRow` moves the groups that do not fit into its `⋯` menu,
+least essential first, and brings them back when there is room. A group moves
+whole, with every less essential one, so the order never changes while a panel
+is being resized. In the menu it has the same state and the same reasons.
+
+The enum is the priority. For the wave toolbar (`WaveToolbarGroup`): live, P and
+S, filter, view, spectrogram, pick display, sorting, row height, channels,
+legend. For the top bar (`TopBarGroup`): data, actions, problems, time, monitor,
+tools. One action may be marked `primary`: it never moves, and shows its icon
+alone when its label does not fit.
+
+## Gestures
+
+What each desktop input is on a touch screen:
+
+| Desktop | Touch |
+|---|---|
+| crosshair under the pointer, its readout | the last touched time keeps the crosshair; holding one finger moves it |
+| click a row or a pick marker | tap; within 22 px of a marker, the current event's first, then the nearest |
+| ⌘ or ⇧ click | tap a row's label to add it to the selection; tap the plot to select that row only |
+| ⌥-drag, wheel | drag sideways with one finger |
+| ⌘-wheel, trackpad pinch | pinch, around the point between the fingers |
+| drag a box | long-press, then drag; at least 0.5 s and 4 px |
+| vertical wheel | drag up or down: the rows scroll |
+| right click | long-press without moving |
+| double click on a label | double-tap on the label: the helicorder |
+| drag a pick marker | drag the *selected* marker; a bubble magnifies it |
+| P or S at the pointer | arm P or S, then tap; the bubble shows the time until the finger lifts |
+| C D N, 0–4, `[ ]`, `{ }`, A U, X | the pick action bar, while a pick is selected |
+| ⌘Z ⇧⌘Z ⌘S ⌘N ⌘G | the top bar or its `⋯`; a hardware keyboard has the desktop's keys |
+
+A double tap on the plot does nothing. Following now again is a button.
+
+The window arithmetic behind them is `WorkspaceController`'s: `beginGesture`
+keeps the time under the fingers where it was, a gesture is one step back, and
+only a window that was moved into the past stops being live. A live window that
+is zoomed stays live, so its right edge stays at now rather than the point
+between the fingers.
+
+**The wave plot does not follow this table yet.** It still has its own pan and
+pinch, and a double tap that goes back to now. The table is what replaces them.
+
+## Components
+
+`lib/shared/ui/`. The gallery shows each in every state.
+
+| Component | Rule |
+|---|---|
+| `QnButton` | one height; one `primary` in a view. Without `onPressed` it needs a `reason` |
+| `QnSegmented` | exclusive choices are one control. Two buttons beside each other say that both can be on |
+| `QnTabs` | a strip of tabs; the host shows the panel |
+| `QnMenu`, `QnMenuButton`, `QnContextMenu` | a submenu replaces the list and has a way back: there is no room beside it |
+| `QnPopover` | floats beside its anchor, in the page's own tree. A touch outside closes it and does nothing else |
+| `QnModalFrame`, `QnModalHost`, `showQnModal` | one dialog at a time. The body scrolls, the actions stay |
+| `StatusIcon`, `QnChip`, `QnCount`, `QnDot` | every `StatusLevel` has its own shape |
+| `QnProgressBar`, `QnProgressLabel` | 3 px, in the foreground colour; never 100 % before the work is done |
+| `QnPanelFrame`, `QnBar`, `QnCard`, `QnSectionHeader`, `QnSeparator` | frames and lines. Only the user folds a section |
+| `QnListRow`, `QnEmptyState` | selected is `raised` with an accent bar, pressed is only `raised`. An empty area says why and what to do |
+| `QnTextField`, `QnFieldFrame`, `QnFieldNote` | an error is a line under the field, in words |
+| `TimeField` | see below |
+
+`QnPressable` is what they are built on: the touch margin, the focus ring, the
+reason of a disabled control, the semantics. Use it before a `GestureDetector`.
+
+`TimeField` takes what a person types: `2026-11-10 03:43:20` with or without a
+zone, a bare `03:43` on the day being shown, `-10m`, `now`. While nobody edits
+it, it follows the value; while someone does, nothing changes under the finger.
+A time outside the data says so and offers the nearest one there is.
+
+### Looking at them
+
+A debug build has a "Component gallery" button at the end of the settings page
+(`AppRoutes.gallery`): every component in both themes and all densities, and the
+shell with sample content. A release build has neither the button nor the page.
+
+To draw the same to PNG files, without a device:
+
+```sh
+PREVIEW_DIR=/some/dir tool/dev/test.sh --run-skipped --tags preview
+```
+
+It needs macOS, for its fonts, and a directory outside the repository. Look at
+the pictures after a change here: a test sees an overflow, not an ugly bar.
 
 ## Icons
 
 Use an `Icons.*` constant. Never construct an `IconData` from a guessed
 codepoint: the type is valid, and the glyph is whatever that number happens
-to be. The one icon in the shell is `Icons.settings_outlined`.
+to be. The size is `context.qnDensity.icon`, and an icon without words needs a
+`tooltip`, which is also what a screen reader says.
 
 ## Localization
 
