@@ -18,6 +18,8 @@ import 'package:quakeneko_pocket/features/settings/domain/response_text.dart';
 import 'package:quakeneko_pocket/features/settings/domain/settings_files.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/widgets/setting_parts.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
+import 'package:quakeneko_pocket/shared/files/drop_region.dart';
+import 'package:quakeneko_pocket/shared/files/file_intake.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
 /// The most temporary epochs the section lists.
@@ -166,6 +168,33 @@ class _ResponsesSectionState extends State<ResponsesSection> {
     await _run(() => _engine.importResponseFiles(paths));
   }
 
+  /// Every response file in a folder the user picks, subfolders included.
+  Future<void> _importFolder() async {
+    final intake = context.read<FileIntake>();
+    final l10n = AppLocalizations.of(context);
+    // Busy from here on: copying the folder takes a while.
+    await _run(() async {
+      final ReceivedFiles? files;
+      try {
+        files = await intake.pickTextFolder();
+      } on IntakeException catch (error) {
+        _fail(intakeText(l10n, error));
+        return;
+      }
+      if (files == null) return;
+      try {
+        if (files.paths.isNotEmpty) {
+          await _engine.importResponseFiles(files.paths);
+        }
+      } finally {
+        files.release?.call();
+      }
+      if (files.unread.isNotEmpty) {
+        _fail(unreadText(l10n, files.unread));
+      }
+    });
+  }
+
   Future<void> _clear() async {
     setState(() => _confirmClear = false);
     await _run(() async {
@@ -196,6 +225,12 @@ class _ResponsesSectionState extends State<ResponsesSection> {
               busy: _busy,
               reason: l10n.filesReading,
               onPressed: _busy ? null : () => unawaited(_import()),
+            ),
+            QnButton(
+              label: l10n.responsesImportFolder,
+              icon: Icons.drive_folder_upload,
+              reason: l10n.filesReading,
+              onPressed: _busy ? null : () => unawaited(_importFolder()),
             ),
             if (hasSaved && !_confirmClear)
               QnButton(

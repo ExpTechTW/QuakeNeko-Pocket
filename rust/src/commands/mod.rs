@@ -256,7 +256,7 @@ pub(crate) const OMITTED: &[(&str, &str)] = &[
     ),
     (
         "pick_and_import_response_folders",
-        "pick the files, then import_response_files",
+        "copy the picked folder into the cache, then import_response_files",
     ),
     (
         "pick_mseed_files",

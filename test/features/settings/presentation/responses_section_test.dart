@@ -1,9 +1,13 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
 import 'package:quakeneko_pocket/core/engine/engine_notice.dart';
 import 'package:quakeneko_pocket/features/settings/domain/settings_section.dart';
+import 'package:quakeneko_pocket/shared/files/file_intake.dart';
 
+import '../../../support/fake_native_files.dart';
 import '../../../support/window_harness.dart';
 import 'fake_settings_files.dart';
 import 'settings_harness.dart';
@@ -123,6 +127,98 @@ void main() {
     files.failure = null;
     await tapOn(tester, find.text(l10n.responsesImport));
     expect(find.text('disk full'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 200));
+  });
+
+  Provider<FileIntake> intake() => Provider<FileIntake>(
+    lazy: false,
+    create: (_) => FileIntake(),
+    dispose: (_, intake) => intake.dispose(),
+  );
+
+  testWidgets('a picked folder is imported whole', (tester) async {
+    final native = FakeNativeFiles();
+    final window = _window();
+    window.engine.answers['import_response_files'] = _summary();
+    final l10n = await pumpSettings(
+      tester,
+      window,
+      section: SettingsSection.responses,
+      providers: [files.provider, intake()],
+    );
+    // The user changes their mind.
+    await tapOn(tester, find.text(l10n.responsesImportFolder));
+    expect(window.engine.lastArgs('import_response_files'), isNull);
+
+    native.picked = {
+      'folder': '/nowhere/1',
+      'paths': ['/nowhere/1/0/TW'],
+      'unread': [
+        {'name': 'late.xml', 'why': 'not downloaded'},
+      ],
+    };
+    await tapOn(tester, find.text(l10n.responsesImportFolder));
+    expect(window.engine.lastArgs('import_response_files'), {
+      'paths': ['/nowhere/1/0/TW'],
+    });
+    expect(
+      find.text(
+        l10n.filesReadFailed(name: 'late.xml', error: 'not downloaded'),
+      ),
+      findsOneWidget,
+    );
+
+    window.engine.calls.clear();
+    native.picked = PlatformException(code: 'too_much');
+    await tapOn(tester, find.text(l10n.responsesImportFolder));
+    expect(window.engine.lastArgs('import_response_files'), isNull);
+    expect(
+      find.text(l10n.intakeTooMuch(files: '5000', megabytes: '512')),
+      findsOneWidget,
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+  });
+
+  testWidgets('files dropped anywhere on the page are imported', (
+    tester,
+  ) async {
+    final native = FakeNativeFiles();
+    final window = _window();
+    window.engine.answers['import_response_files'] = _summary();
+    final l10n = await pumpSettings(
+      tester,
+      window,
+      section: SettingsSection.responses,
+      providers: [files.provider, intake()],
+    );
+    // The list of sections and the bar over it, too.
+    for (final at in const [Offset(40, 380), Offset(420, 10)]) {
+      expect(await native.drag(at), isTrue, reason: '$at');
+    }
+    await tester.pump();
+    expect(find.text(l10n.responsesDropHint), findsOneWidget);
+    final id = await native.drop(const Offset(420, 200));
+    await native.received(id!, '/nowhere/2', ['/nowhere/2/0/a.mseed']);
+    await tester.pumpAndSettle();
+    // Not sorted first: the library's page takes them all, as the desktop's.
+    expect(window.engine.lastArgs('classify_dropped_paths'), isNull);
+    expect(window.engine.lastArgs('import_response_files'), {
+      'paths': ['/nowhere/2/0/a.mseed'],
+    });
+    await tester.pump(const Duration(milliseconds: 200));
+  });
+
+  testWidgets('another section takes no files', (tester) async {
+    final native = FakeNativeFiles();
+    final l10n = await pumpSettings(
+      tester,
+      _window(),
+      section: SettingsSection.display,
+      providers: [files.provider, intake()],
+    );
+    expect(await native.drag(const Offset(420, 200)), isFalse);
+    await tapOn(tester, find.text(l10n.settingsResponsesTab));
+    expect(await native.drag(const Offset(420, 200)), isTrue);
     await tester.pump(const Duration(milliseconds: 200));
   });
 
