@@ -4097,6 +4097,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewDeskWindowAtNow => 'The window already ends now';
 
   @override
+  String get settingsAboutCommit => 'Commit';
+
+  @override
+  String get settingsAboutData => 'Data, models and fonts';
+
+  @override
+  String get settingsAboutDataHint =>
+      'What QuakeNeko is built on, with the terms each comes under. Tap one to open its source.';
+
+  @override
+  String get settingsAboutEngine => 'Engine';
+
+  @override
+  String get settingsAboutFonts => 'Fonts of the report image';
+
+  @override
+  String get settingsAboutLicense =>
+      'Free software under the GNU Affero General Public License, version 3 only.';
+
+  @override
+  String get settingsAboutLicenseText => 'Licence text';
+
+  @override
+  String get settingsAboutLicenseTitle => 'Licence';
+
+  @override
+  String settingsAboutLinkFailed({required Object error}) {
+    return 'The link could not be opened: $error';
+  }
+
+  @override
+  String get settingsAboutMaps => 'Maps';
+
+  @override
+  String get settingsAboutPackages => 'Package licences';
+
+  @override
+  String get settingsAboutPicking => 'Automatic picking and depth';
+
+  @override
+  String get settingsAboutSource => 'Source code';
+
+  @override
+  String get settingsAboutVelocity => 'Velocity models and travel times';
+
+  @override
   String get settingsBackgroundRun => 'Background running';
 
   @override
@@ -4116,7 +4162,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsCatAbout => 'About & updates';
+  String get settingsCatAbout => 'About';
 
   @override
   String get settingsCatBackup => 'Backup';

@@ -3990,6 +3990,52 @@ class AppLocalizationsJa extends AppLocalizations {
   String get reviewDeskWindowAtNow => '時間範囲の終わりは現在です';
 
   @override
+  String get settingsAboutCommit => 'コミット';
+
+  @override
+  String get settingsAboutData => 'データ・モデル・フォント';
+
+  @override
+  String get settingsAboutDataHint =>
+      'QuakeNeko が使っているものと、それぞれの利用条件です。タップすると出典を開きます。';
+
+  @override
+  String get settingsAboutEngine => 'エンジン';
+
+  @override
+  String get settingsAboutFonts => 'レポート画像のフォント';
+
+  @override
+  String get settingsAboutLicense =>
+      'GNU Affero General Public License バージョン 3（AGPL-3.0-only）のもとで公開されている自由ソフトウェアです。';
+
+  @override
+  String get settingsAboutLicenseText => 'ライセンス全文';
+
+  @override
+  String get settingsAboutLicenseTitle => 'ライセンス';
+
+  @override
+  String settingsAboutLinkFailed({required Object error}) {
+    return 'リンクを開けませんでした: $error';
+  }
+
+  @override
+  String get settingsAboutMaps => '地図';
+
+  @override
+  String get settingsAboutPackages => 'パッケージのライセンス';
+
+  @override
+  String get settingsAboutPicking => '自動検測と深さ';
+
+  @override
+  String get settingsAboutSource => 'ソースコード';
+
+  @override
+  String get settingsAboutVelocity => '速度構造と走時表';
+
+  @override
   String get settingsBackgroundRun => 'バックグラウンド動作';
 
   @override
@@ -4008,7 +4054,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get settingsCatAbout => 'バージョン・更新';
+  String get settingsCatAbout => 'このアプリについて';
 
   @override
   String get settingsCatBackup => 'バックアップ';

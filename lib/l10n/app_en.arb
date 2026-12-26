@@ -5951,6 +5951,67 @@
   "@reviewDeskWindowAtNow": {
     "description": "review_desk.window_at_now (Pocket only)"
   },
+  "settingsAboutCommit": "Commit",
+  "@settingsAboutCommit": {
+    "description": "settings.about_commit (Pocket only)"
+  },
+  "settingsAboutData": "Data, models and fonts",
+  "@settingsAboutData": {
+    "description": "settings.about_data (Pocket only)"
+  },
+  "settingsAboutDataHint": "What QuakeNeko is built on, with the terms each comes under. Tap one to open its source.",
+  "@settingsAboutDataHint": {
+    "description": "settings.about_data_hint (Pocket only)"
+  },
+  "settingsAboutEngine": "Engine",
+  "@settingsAboutEngine": {
+    "description": "settings.about_engine (Pocket only)"
+  },
+  "settingsAboutFonts": "Fonts of the report image",
+  "@settingsAboutFonts": {
+    "description": "settings.about_fonts (Pocket only)"
+  },
+  "settingsAboutLicense": "Free software under the GNU Affero General Public License, version 3 only.",
+  "@settingsAboutLicense": {
+    "description": "settings.about_license (Pocket only)"
+  },
+  "settingsAboutLicenseText": "Licence text",
+  "@settingsAboutLicenseText": {
+    "description": "settings.about_license_text (Pocket only)"
+  },
+  "settingsAboutLicenseTitle": "Licence",
+  "@settingsAboutLicenseTitle": {
+    "description": "settings.about_license_title (Pocket only)"
+  },
+  "settingsAboutLinkFailed": "The link could not be opened: {error}",
+  "@settingsAboutLinkFailed": {
+    "description": "settings.about_link_failed (Pocket only)",
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "settingsAboutMaps": "Maps",
+  "@settingsAboutMaps": {
+    "description": "settings.about_maps (Pocket only)"
+  },
+  "settingsAboutPackages": "Package licences",
+  "@settingsAboutPackages": {
+    "description": "settings.about_packages (Pocket only)"
+  },
+  "settingsAboutPicking": "Automatic picking and depth",
+  "@settingsAboutPicking": {
+    "description": "settings.about_picking (Pocket only)"
+  },
+  "settingsAboutSource": "Source code",
+  "@settingsAboutSource": {
+    "description": "settings.about_source (Pocket only)"
+  },
+  "settingsAboutVelocity": "Velocity models and travel times",
+  "@settingsAboutVelocity": {
+    "description": "settings.about_velocity (Pocket only)"
+  },
   "settingsBackgroundRun": "Background running",
   "@settingsBackgroundRun": {
     "description": "settings.background_run"
@@ -5979,9 +6040,9 @@
       }
     }
   },
-  "settingsCatAbout": "About & updates",
+  "settingsCatAbout": "About",
   "@settingsCatAbout": {
-    "description": "settings.cat_about"
+    "description": "settings.cat_about (Pocket wording)"
   },
   "settingsCatBackup": "Backup",
   "@settingsCatBackup": {

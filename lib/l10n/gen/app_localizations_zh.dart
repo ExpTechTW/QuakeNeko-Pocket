@@ -3971,6 +3971,51 @@ class AppLocalizationsZh extends AppLocalizations {
   String get reviewDeskWindowAtNow => '时间窗已到现在';
 
   @override
+  String get settingsAboutCommit => '提交版本';
+
+  @override
+  String get settingsAboutData => '数据、模型与字体';
+
+  @override
+  String get settingsAboutDataHint => 'QuakeNeko 使用的数据与各自的许可条件。点一下可打开来源。';
+
+  @override
+  String get settingsAboutEngine => '引擎';
+
+  @override
+  String get settingsAboutFonts => '报告图的字体';
+
+  @override
+  String get settingsAboutLicense =>
+      '本程序是自由软件，采用 GNU Affero 通用公共许可证第 3 版（AGPL-3.0-only）。';
+
+  @override
+  String get settingsAboutLicenseText => '许可证全文';
+
+  @override
+  String get settingsAboutLicenseTitle => '许可证';
+
+  @override
+  String settingsAboutLinkFailed({required Object error}) {
+    return '无法打开链接：$error';
+  }
+
+  @override
+  String get settingsAboutMaps => '地图';
+
+  @override
+  String get settingsAboutPackages => '软件包许可证';
+
+  @override
+  String get settingsAboutPicking => '自动拾取与深度';
+
+  @override
+  String get settingsAboutSource => '源代码';
+
+  @override
+  String get settingsAboutVelocity => '速度模型与走时表';
+
+  @override
   String get settingsBackgroundRun => '后台运行';
 
   @override
@@ -3989,7 +4034,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settingsCatAbout => '关于与更新';
+  String get settingsCatAbout => '关于';
 
   @override
   String get settingsCatBackup => '备份';
@@ -9318,6 +9363,51 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get reviewDeskWindowAtNow => '時間窗已到現在';
 
   @override
+  String get settingsAboutCommit => '提交版本';
+
+  @override
+  String get settingsAboutData => '資料、模型與字型';
+
+  @override
+  String get settingsAboutDataHint => 'QuakeNeko 使用的資料與各自的授權條件。點一下可開啟來源。';
+
+  @override
+  String get settingsAboutEngine => '引擎';
+
+  @override
+  String get settingsAboutFonts => '報告圖的字型';
+
+  @override
+  String get settingsAboutLicense =>
+      '本程式是自由軟體，採用 GNU Affero 通用公共授權條款第 3 版（AGPL-3.0-only）。';
+
+  @override
+  String get settingsAboutLicenseText => '授權全文';
+
+  @override
+  String get settingsAboutLicenseTitle => '授權';
+
+  @override
+  String settingsAboutLinkFailed({required Object error}) {
+    return '無法開啟連結：$error';
+  }
+
+  @override
+  String get settingsAboutMaps => '地圖';
+
+  @override
+  String get settingsAboutPackages => '套件授權';
+
+  @override
+  String get settingsAboutPicking => '自動挑選與深度';
+
+  @override
+  String get settingsAboutSource => '原始碼';
+
+  @override
+  String get settingsAboutVelocity => '速度模型與走時表';
+
+  @override
   String get settingsBackgroundRun => '背景運作';
 
   @override
@@ -9336,7 +9426,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get settingsCatAbout => '關於與更新';
+  String get settingsCatAbout => '關於';
 
   @override
   String get settingsCatBackup => '備份';

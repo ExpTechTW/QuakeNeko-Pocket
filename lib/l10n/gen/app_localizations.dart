@@ -6773,6 +6773,90 @@ abstract class AppLocalizations {
   /// **'The window already ends now'**
   String get reviewDeskWindowAtNow;
 
+  /// settings.about_commit (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Commit'**
+  String get settingsAboutCommit;
+
+  /// settings.about_data (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Data, models and fonts'**
+  String get settingsAboutData;
+
+  /// settings.about_data_hint (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'What QuakeNeko is built on, with the terms each comes under. Tap one to open its source.'**
+  String get settingsAboutDataHint;
+
+  /// settings.about_engine (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Engine'**
+  String get settingsAboutEngine;
+
+  /// settings.about_fonts (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Fonts of the report image'**
+  String get settingsAboutFonts;
+
+  /// settings.about_license (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Free software under the GNU Affero General Public License, version 3 only.'**
+  String get settingsAboutLicense;
+
+  /// settings.about_license_text (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Licence text'**
+  String get settingsAboutLicenseText;
+
+  /// settings.about_license_title (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Licence'**
+  String get settingsAboutLicenseTitle;
+
+  /// settings.about_link_failed (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'The link could not be opened: {error}'**
+  String settingsAboutLinkFailed({required Object error});
+
+  /// settings.about_maps (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Maps'**
+  String get settingsAboutMaps;
+
+  /// settings.about_packages (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Package licences'**
+  String get settingsAboutPackages;
+
+  /// settings.about_picking (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic picking and depth'**
+  String get settingsAboutPicking;
+
+  /// settings.about_source (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get settingsAboutSource;
+
+  /// settings.about_velocity (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Velocity models and travel times'**
+  String get settingsAboutVelocity;
+
   /// settings.background_run
   ///
   /// In en, this message translates to:
@@ -6803,10 +6887,10 @@ abstract class AppLocalizations {
   /// **'Exported {name} ({size})'**
   String settingsBackupShared({required Object name, required Object size});
 
-  /// settings.cat_about
+  /// settings.cat_about (Pocket wording)
   ///
   /// In en, this message translates to:
-  /// **'About & updates'**
+  /// **'About'**
   String get settingsCatAbout;
 
   /// settings.cat_backup

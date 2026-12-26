@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/features/settings/domain/notification_access.dart';
 import 'package:quakeneko_pocket/features/settings/domain/settings_section.dart';
+import 'package:quakeneko_pocket/features/settings/presentation/sections/about_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/backup_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/discord_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/display_section.dart';
@@ -204,6 +205,7 @@ class _SettingsPageState extends State<SettingsPage> {
           SettingsSection.discord => const DiscordSection(),
           SettingsSection.time => const TimeSection(),
           SettingsSection.backup => BackupSection(back: _inner),
+          SettingsSection.about => const AboutSection(),
         },
       ),
     ),
@@ -249,6 +251,7 @@ extension on SettingsSection {
     SettingsSection.discord => l10n.settingsCatDiscord,
     SettingsSection.time => l10n.settingsCatTime,
     SettingsSection.backup => l10n.settingsCatBackup,
+    SettingsSection.about => l10n.settingsCatAbout,
   };
 
   IconData get icon => switch (this) {
@@ -260,5 +263,6 @@ extension on SettingsSection {
     SettingsSection.discord => Icons.webhook,
     SettingsSection.time => Icons.schedule,
     SettingsSection.backup => Icons.archive_outlined,
+    SettingsSection.about => Icons.info_outline,
   };
 }

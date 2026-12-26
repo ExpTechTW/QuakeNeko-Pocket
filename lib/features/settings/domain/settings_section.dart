@@ -25,7 +25,10 @@ enum SettingsSection {
   time,
 
   /// Export and import.
-  backup(wide: true);
+  backup(wide: true),
+
+  /// Version, licences and whose data it uses.
+  about;
 
   const SettingsSection({this.wide = false});
 
