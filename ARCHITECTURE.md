@@ -210,8 +210,7 @@ Keys are a `SettingKey<T>` from `SettingKeys`
 can only be minted in that library. `SettingsStore` has no `String` overload.
 Reads are synchronous (the table is loaded once). Writes update memory, notify
 listeners, and reach SQLite in the background; a failed write is logged, not
-thrown. The keys that exist are `app.locale`, `app.themeMode` and
-`app.bootCache`. Never change an existing key string without a migration.
+thrown. Never change an existing key string without a migration.
 
 `app.bootCache` is a copy, not a setting: the theme, density, language and page
 layout the engine last had, for the frame drawn before its settings arrive.
@@ -530,6 +529,11 @@ all of it.
   `AutoLocateController.attach`, and `InspectorPanel` only shows its countdown.
   In a widget's state it would stop with the column folded, and the next edit
   would never be located.
+- **`AutoTablesController` is the phone's form of the desktop's
+  `auto_build_tables3d`**: off until the user turns it on, for the picked
+  stations only, and up to `autoTablesLimit` of them, whose comment has what a
+  table costs. It asks the engine and does nothing else; as on the desktop, no
+  finished table makes a location again.
 - **Nothing measures magnitudes on request.** The engine does it whenever their
   inputs change, so there is no button to add.
 - **`InspectorPanel.events` is a slot** for the lists of events. It gets a

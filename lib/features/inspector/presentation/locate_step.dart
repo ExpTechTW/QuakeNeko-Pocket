@@ -7,9 +7,12 @@ import 'package:quakeneko_pocket/core/engine/model/commands.dart';
 import 'package:quakeneko_pocket/core/engine/model/config.dart';
 import 'package:quakeneko_pocket/core/engine/model/event.dart';
 import 'package:quakeneko_pocket/core/engine/session/config_mirror.dart';
+import 'package:quakeneko_pocket/core/settings/setting_keys.dart';
+import 'package:quakeneko_pocket/core/settings/settings_store.dart';
 import 'package:quakeneko_pocket/core/window/event_actions.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart'
     show EventSection;
+import 'package:quakeneko_pocket/features/inspector/domain/auto_tables.dart';
 import 'package:quakeneko_pocket/features/inspector/presentation/arrivals_table.dart';
 import 'package:quakeneko_pocket/features/inspector/presentation/auto_locate_controller.dart';
 import 'package:quakeneko_pocket/features/inspector/presentation/global_stations_button.dart';
@@ -193,7 +196,10 @@ class _SolverCard extends StatelessWidget {
               ),
           ],
         ),
-        if (buildsTables(models, model)) _TablesLine(event),
+        if (buildsTables(models, model)) ...[
+          _TablesLine(event),
+          const _AutoTables(),
+        ],
       ],
     );
   }
@@ -221,6 +227,35 @@ class _Check extends StatelessWidget {
     reason: reason,
     onPressed: onPressed,
   );
+}
+
+/// The switch that builds the tables by itself, and what that costs. What it
+/// switches is `AutoTablesController`, which outlives the column.
+class _AutoTables extends StatelessWidget {
+  const _AutoTables();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final settings = context.watch<SettingsStore>();
+    final on = settings.getBool(SettingKeys.autoTables3d) ?? false;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Check(
+          label: l10n.tables3dAuto,
+          checked: on,
+          reason: null,
+          onPressed: () =>
+              unawaited(settings.setBool(SettingKeys.autoTables3d, !on)),
+        ),
+        Text(
+          l10n.tables3dAutoHint(n: autoTablesLimit),
+          style: context.qnText.microMuted,
+        ),
+      ],
+    );
+  }
 }
 
 /// How many stations have their 3-D travel-time tables.

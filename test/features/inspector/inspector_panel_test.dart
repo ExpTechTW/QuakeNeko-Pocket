@@ -1,9 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:quakeneko_pocket/core/settings/setting_keys.dart';
+import 'package:quakeneko_pocket/core/settings/settings_store.dart';
 import 'package:quakeneko_pocket/core/window/window_scope.dart';
 import 'package:quakeneko_pocket/core/workspace/time_window.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_controller.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
+import 'package:quakeneko_pocket/features/inspector/domain/auto_tables.dart';
 import 'package:quakeneko_pocket/features/inspector/presentation/auto_locate_controller.dart';
 import 'package:quakeneko_pocket/features/inspector/presentation/event_detail_cards.dart';
 import 'package:quakeneko_pocket/features/inspector/presentation/event_table.dart';
@@ -73,6 +77,9 @@ void main() {
       ),
       size: size,
       language: language,
+      providers: [
+        ChangeNotifierProvider(create: (_) => SettingsStore.inMemory()),
+      ],
     );
     if (event != null) await update(tester, event);
   }
@@ -361,6 +368,28 @@ void main() {
       expect(find.text(l10n.eventTablesBuild), findsNothing);
     });
 
+    testWidgets('switches the tables that build by themselves', (tester) async {
+      await show(tester, only: only);
+      final label = find.text(l10n.tables3dAuto);
+      expect(label, findsNothing);
+      window.settings
+        ..put('locate', {'model': 'tw_ps_h14', 'station_terms': true})
+        ..notify();
+      await tester.pump();
+      expect(
+        find.text(l10n.tables3dAutoHint(n: autoTablesLimit)),
+        findsOneWidget,
+      );
+      final settings = tester.element(label).read<SettingsStore>();
+      expect(settings.getBool(SettingKeys.autoTables3d), isNull);
+      await tester.ensureVisible(label);
+      await tester.tap(label);
+      await tester.pump();
+      expect(settings.getBool(SettingKeys.autoTables3d), isTrue);
+      await tester.tap(label);
+      expect(settings.getBool(SettingKeys.autoTables3d), isFalse);
+    });
+
     testWidgets('offers the global stations when the engine does', (
       tester,
     ) async {
@@ -420,6 +449,22 @@ void main() {
             expect(tester.takeException(), isNull);
           });
         }
+
+        testWidgets('$name, ${language.name}, the 3-D tables', (tester) async {
+          await show(
+            tester,
+            size: size,
+            width: size.width < 400 ? size.width : 280,
+            language: language,
+            only: const {EventSection.locate},
+          );
+          window.settings
+            ..put('locate', {'model': 'tw_ps_h14', 'station_terms': true})
+            ..notify();
+          await tester.pump();
+          expect(find.text(l10n.tables3dAuto), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
 
         testWidgets('$name, ${language.name}, the read-only cards', (
           tester,

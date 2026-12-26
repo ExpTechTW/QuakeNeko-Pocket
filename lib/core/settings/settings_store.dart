@@ -62,12 +62,18 @@ final class SettingsStore extends ChangeNotifier {
   }
 
   /// Writes [value] for [key].
-  Future<void> setString(SettingKey<String> key, String value) async {
-    if (_values[key.name] == value) return;
-    _values[key.name] = value;
-    notifyListeners();
-    await _persist(key.name, value);
+  Future<void> setString(SettingKey<String> key, String value) =>
+      _set(key.name, value);
+
+  /// The switch stored for [key], or null when absent or not a switch.
+  bool? getBool(SettingKey<bool> key) {
+    final stored = _values[key.name];
+    return stored is bool ? stored : null;
   }
+
+  /// Writes [value] for [key].
+  Future<void> setBool(SettingKey<bool> key, bool value) =>
+      _set(key.name, value);
 
   /// Removes [key]. Absence is how "follow the system" is stored.
   Future<void> remove<T>(SettingKey<T> key) async {
@@ -81,6 +87,13 @@ final class SettingsStore extends ChangeNotifier {
     } catch (error, stackTrace) {
       Log.handle(error, stackTrace, 'removing setting ${key.name}');
     }
+  }
+
+  Future<void> _set(String name, Object value) async {
+    if (_values[name] == value) return;
+    _values[name] = value;
+    notifyListeners();
+    await _persist(name, value);
   }
 
   Future<void> _persist(String name, Object value) async {

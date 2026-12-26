@@ -123,11 +123,14 @@ impl Shell {
             data_dir,
             events_dir,
             offline: mode == Mode::Manual,
-            // On for the desktop. One station's table takes 0.3 to 0.5 GB while
-            // it is built and over 40 s on a Mac: a phone would run hot, and
-            // the system ends an app of that size. A location uses the 1-D
-            // model for every station without a table, and
-            // `build_tables3d` still builds them when the user asks.
+            // On for the desktop, where every station the engine knows gets
+            // its table. Each keeps 8 MB of memory until the process ends, and
+            // the one being built takes 0.3 GB more, for 6 s of a fast core of
+            // an M4 Max or 22 s of a slow one: a phone would run hot, and the
+            // system ends an app that holds the hundreds of a live wall. A
+            // location uses the 1-D model for every station without a table.
+            // `build_tables3d` builds for the picked stations only, when the
+            // user asks or has the desk ask (`AutoTablesController`).
             auto_build_tables3d: false,
             shared: Some(Arc::clone(&shared)),
             startup_steps: startup_steps(mode),

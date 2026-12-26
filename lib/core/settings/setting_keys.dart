@@ -53,4 +53,12 @@ abstract final class SettingKeys {
   static const SettingKey<String> tappedNotifications = SettingKey<String>._(
     'events.tappedNotifications',
   );
+
+  /// Whether the desk builds the 3-D travel-time tables of the picked stations
+  /// by itself. Off until the user turns it on.
+  ///
+  /// Pocket's own: the desktop always builds them, for every station it knows.
+  static const SettingKey<bool> autoTables3d = SettingKey<bool>._(
+    'inspector.autoTables3d',
+  );
 }

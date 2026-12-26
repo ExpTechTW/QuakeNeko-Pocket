@@ -8,6 +8,7 @@ import 'package:quakeneko_pocket/app/window/follow_location.dart';
 import 'package:quakeneko_pocket/core/di/shared_deps.dart';
 import 'package:quakeneko_pocket/core/engine/model/catalog.dart';
 import 'package:quakeneko_pocket/core/engine/session/settings_boot_storage.dart';
+import 'package:quakeneko_pocket/core/settings/settings_store.dart';
 import 'package:quakeneko_pocket/core/window/desk_host.dart';
 import 'package:quakeneko_pocket/core/window/language_sync.dart';
 import 'package:quakeneko_pocket/core/window/window_scope.dart';
@@ -16,6 +17,7 @@ import 'package:quakeneko_pocket/features/events/data/local_event_notifier.dart'
 import 'package:quakeneko_pocket/features/events/domain/event_notifier.dart';
 import 'package:quakeneko_pocket/features/events/presentation/monitor_alerts.dart';
 import 'package:quakeneko_pocket/features/inspector/presentation/auto_locate_controller.dart';
+import 'package:quakeneko_pocket/features/inspector/presentation/auto_tables_controller.dart';
 import 'package:quakeneko_pocket/features/review/presentation/review_desk_controller.dart';
 import 'package:quakeneko_pocket/features/review/presentation/review_handoff.dart';
 
@@ -36,7 +38,8 @@ final class AppWindows {
          storage: SettingsBootStorage(deps.settings),
          time: deps.time,
        ),
-       notifier = notifier ?? LocalEventNotifier(deps.settings) {
+       notifier = notifier ?? LocalEventNotifier(deps.settings),
+       _settings = deps.settings {
     language = LanguageSync(deps.settings, live.config);
     if (playTone == null) {
       final sound = AlertSound();
@@ -75,6 +78,12 @@ final class AppWindows {
   /// The ways to a desk and out of it.
   late final ReviewHandoff handoff;
 
+  final SettingsStore _settings;
+
+  /// The stations a desk built tables for by itself. The engine keeps the
+  /// tables until the app ends, so this outlives the desks.
+  final Set<String> _tableStations = {};
+
   final Map<WindowScope, AutoLocateController> _autoLocate = {};
 
   /// What locates the event of [desk] by itself; null once it has closed, and
@@ -83,6 +92,7 @@ final class AppWindows {
 
   void _onDeskOpen(WindowScope desk) {
     ReviewDeskController.attach(desk);
+    AutoTablesController.attach(desk, _settings, held: _tableStations);
     _autoLocate[desk] = AutoLocateController.attach(desk);
     desk
       ..attach(followLocation(desk))

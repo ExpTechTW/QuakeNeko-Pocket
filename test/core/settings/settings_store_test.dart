@@ -23,6 +23,28 @@ void main() {
     expect(reopened.getString(SettingKeys.bootCache), '{}');
   });
 
+  test('a switch is stored as one, and told', () async {
+    final db = _openMemoryDb();
+    addTearDown(db.close);
+    final store = await SettingsStore.open(db);
+    var told = 0;
+    store.addListener(() => told++);
+    expect(store.getBool(SettingKeys.autoTables3d), isNull);
+    await store.setBool(SettingKeys.autoTables3d, false);
+    await store.setBool(SettingKeys.autoTables3d, true);
+    await store.setBool(SettingKeys.autoTables3d, true);
+    expect(told, 2);
+
+    final reopened = await SettingsStore.open(db);
+    expect(reopened.getBool(SettingKeys.autoTables3d), isTrue);
+    // A value of another type is no answer.
+    expect(
+      SettingsStore.inMemory({SettingKeys.autoTables3d.name: 'yes'})
+          .getBool(SettingKeys.autoTables3d),
+      isNull,
+    );
+  });
+
   test('in-memory store round-trips two keys', () async {
     final store = SettingsStore.inMemory();
     await store.setString(SettingKeys.language, 'chosen');
