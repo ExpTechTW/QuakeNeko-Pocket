@@ -11,6 +11,8 @@
 /// on it need one: a full date reads before the engine has told the time.
 library;
 
+export 'package:quakeneko_pocket/core/display/event_format.dart' show zoneLabel;
+
 /// The epoch [text] means, or null when it means none.
 ///
 /// [now] is the calibrated clock (NaN before there is one), [offsetSeconds]
@@ -119,16 +121,6 @@ double? dateTimeLocalToEpoch(String value, double offsetSeconds) {
     value.substring(split + 1),
     offsetSeconds,
   );
-}
-
-/// The display zone's name beside a time: `UTC`, `UTC+8`, `UTC+5:30`.
-String zoneLabel(double offsetSeconds) {
-  final whole = offsetSeconds.isFinite ? offsetSeconds.round() : 0;
-  if (whole == 0) return 'UTC';
-  final minutes = whole.abs() ~/ 60;
-  final rest = minutes % 60;
-  return 'UTC${whole < 0 ? '-' : '+'}${minutes ~/ 60}'
-      '${rest == 0 ? '' : ':${_pad(rest)}'}';
 }
 
 final RegExp _relative = RegExp(r'^-\s*(\d+(?:\.\d+)?)\s*([smhd])$');
