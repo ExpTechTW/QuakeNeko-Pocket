@@ -480,8 +480,12 @@ pub(crate) fn spawn_forwarder(shell: &Arc<Shell>) {
                 if shared.stop.load(Ordering::Relaxed) {
                     break;
                 }
-                if let EngineEvent::Stats(stats) = &event {
-                    lock(&shared.beat).saw(stats.now);
+                let beat = match &event {
+                    EngineEvent::Stats(stats) => Some(stats.now),
+                    _ => None,
+                };
+                if let Some(now) = beat {
+                    lock(&shared.beat).saw(now);
                 }
                 match event {
                     EngineEvent::Frame(bytes) => publish_frame(&shared, bytes),
@@ -497,6 +501,14 @@ pub(crate) fn spawn_forwarder(shell: &Arc<Shell>) {
                                 publish_notice(&shared, notice);
                             }
                         }
+                    }
+                }
+                // After the notice went out, which is how a page that is gone
+                // shows.
+                if let Some(now) = beat {
+                    let hub = lock(&shared.hub).upgrade();
+                    if let Some(hub) = hub.filter(|hub| Arc::ptr_eq(&hub.live, &shared)) {
+                        hub.watch(now);
                     }
                 }
             }

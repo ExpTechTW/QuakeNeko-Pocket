@@ -321,7 +321,7 @@ mod tests {
         };
         wait("fresh frame", 120, &mut fresh_frame);
 
-        hub.suspend();
+        hub.suspend(false);
         thread::sleep(Duration::from_secs(1));
         let _ = frames_of(&rx);
         thread::sleep(Duration::from_secs(3));

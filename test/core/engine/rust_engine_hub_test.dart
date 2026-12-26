@@ -330,6 +330,48 @@ void main() {
       await expectLater(hub.openDesk(), throwsA(isA<EngineCommandException>()));
       go([AppLifecycleState.resumed]);
     });
+
+    testWidgets('the engine hears whether the monitor goes on', (tester) async {
+      final hub = await _open();
+      addTearDown(hub.dispose);
+      void go(List<AppLifecycleState> states) =>
+          states.forEach(tester.binding.handleAppLifecycleStateChanged);
+      void leave() => go([
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]);
+      void comeBack() => go([
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]);
+
+      hub.keepMonitor(outOfSight: true);
+      await tester.pump();
+      expect(_rust.lifecycle, isEmpty, reason: 'on screen it changes nothing');
+      leave();
+      await tester.pump();
+      expect(_rust.lifecycle, ['suspend, monitor kept']);
+
+      // What kept it ended, and came back, before the return.
+      hub
+        ..keepMonitor(outOfSight: false)
+        ..keepMonitor(outOfSight: false);
+      await tester.pump();
+      hub.keepMonitor(outOfSight: true);
+      await tester.pump();
+      expect(_rust.lifecycle.skip(1), ['suspend', 'suspend, monitor kept']);
+
+      comeBack();
+      await tester.pump();
+      _rust.lifecycle.clear();
+      hub.keepMonitor(outOfSight: false);
+      leave();
+      await tester.pump();
+      expect(_rust.lifecycle, ['suspend']);
+      comeBack();
+    });
   });
 
   test('a hub that did not start says so and refuses every command', () async {
@@ -344,6 +386,7 @@ void main() {
     );
     await expectLater(hub.openDesk(), throwsA(isA<EngineCommandException>()));
     await hub.closeDesk('manual-1');
+    hub.keepMonitor(outOfSight: true);
     await hub.dispose();
   });
 }
@@ -408,8 +451,8 @@ final class _FakeRust implements RustLibApi {
   Future<void> crateApiHubHubClose() async => lifecycle.add('close');
 
   @override
-  Future<void> crateApiHubHubSuspend() async {
-    lifecycle.add('suspend');
+  Future<void> crateApiHubHubSuspend({required bool keepMonitor}) async {
+    lifecycle.add(keepMonitor ? 'suspend, monitor kept' : 'suspend');
     await suspendTakes?.future;
   }
 

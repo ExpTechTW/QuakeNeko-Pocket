@@ -19,8 +19,14 @@ import 'package:quakeneko_pocket/core/logging/log.dart';
 final class RustEngineHub implements EngineHub {
   RustEngineHub._() : live = RustEngineWindow(liveWindow()) {
     _lifecycle = EngineLifecycle(
-      onHide: () => _inTurn(hubSuspend, 'suspend'),
-      onShow: () => _inTurn(hubResume, 'resume'),
+      onHide: () {
+        _hidden = true;
+        _suspend();
+      },
+      onShow: () {
+        _hidden = false;
+        _inTurn(hubResume, 'resume');
+      },
       onDetach: () => unawaited(dispose()),
     );
   }
@@ -57,6 +63,8 @@ final class RustEngineHub implements EngineHub {
   Future<void> _deskTurn = Future<void>.value();
   Future<void> _turn = Future<void>.value();
   bool _closed = false;
+  bool _hidden = false;
+  bool _keepMonitor = false;
 
   @override
   List<EngineWindow> get desks => List.unmodifiable(_desks.values);
@@ -84,6 +92,18 @@ final class RustEngineHub implements EngineHub {
     await deskClose(window: label);
     await open.close();
   });
+
+  @override
+  void keepMonitor({required bool outOfSight}) {
+    if (_keepMonitor == outOfSight) return;
+    _keepMonitor = outOfSight;
+    if (_hidden && !_closed) _suspend();
+  }
+
+  void _suspend() {
+    final keep = _keepMonitor;
+    _inTurn(() => hubSuspend(keepMonitor: keep), 'suspend');
+  }
 
   @override
   Future<void> dispose() async {

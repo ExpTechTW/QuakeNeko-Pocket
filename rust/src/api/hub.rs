@@ -72,10 +72,12 @@ pub fn hub_close() {
     startup::close();
 }
 
-/// The app went out of sight: no window gets frames until [`hub_resume`].
-pub fn hub_suspend() {
+/// The app went out of sight: no window gets frames until [`hub_resume`], and
+/// the monitor stops until then, unless `keep_monitor`: only for as long as
+/// the system lets the process run. Call it again when that changes.
+pub fn hub_suspend(keep_monitor: bool) {
     if let Ok(hub) = startup::hub() {
-        hub.suspend();
+        hub.suspend(keep_monitor);
     }
 }
 

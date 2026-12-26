@@ -31,6 +31,11 @@ abstract interface class EngineHub {
   /// Does nothing when no such desk is open.
   Future<void> closeDesk(String label);
 
+  /// Whether the monitor may go on while the app is out of sight; until this
+  /// is told so, it stops there. True only while something keeps the process
+  /// running. A change counts at once, also while the app is hidden.
+  void keepMonitor({required bool outOfSight});
+
   /// Stops every engine. A second call is safe.
   Future<void> dispose();
 }
@@ -113,6 +118,9 @@ final class UnavailableEngineHub implements EngineHub {
 
   @override
   Future<void> closeDesk(String label) async {}
+
+  @override
+  void keepMonitor({required bool outOfSight}) {}
 
   @override
   Future<void> dispose() async {}

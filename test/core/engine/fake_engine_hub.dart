@@ -57,6 +57,12 @@ final class FakeEngineHub implements EngineHub {
     desks.removeWhere((desk) => desk.label == label);
   }
 
+  /// What the hub was last told, null when nothing.
+  bool? keepsMonitor;
+
+  @override
+  void keepMonitor({required bool outOfSight}) => keepsMonitor = outOfSight;
+
   @override
   Future<void> dispose() async {}
 

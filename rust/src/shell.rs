@@ -150,7 +150,7 @@ impl Shell {
                     .config
                     .view()
                     .is_ok_and(|view| view.monitor.autostart),
-            paused: false,
+            ..MonitorRun::default()
         };
         let shell = Self::new(Engine::spawn(config, clock), shared);
         *lock(&shell.monitor) = monitor;

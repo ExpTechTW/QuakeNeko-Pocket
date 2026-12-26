@@ -42,8 +42,11 @@ Future<void> hubOpen({
 /// Stops the engines. Does nothing when none runs.
 Future<void> hubClose() => RustLib.instance.api.crateApiHubHubClose();
 
-/// The app went out of sight: no window gets frames until [`hub_resume`].
-Future<void> hubSuspend() => RustLib.instance.api.crateApiHubHubSuspend();
+/// The app went out of sight: no window gets frames until [`hub_resume`], and
+/// the monitor stops until then, unless `keep_monitor`: only for as long as
+/// the system lets the process run. Call it again when that changes.
+Future<void> hubSuspend({required bool keepMonitor}) =>
+    RustLib.instance.api.crateApiHubHubSuspend(keepMonitor: keepMonitor);
 
 /// The app is back: every window gets the latest frame of each viewport,
 /// the clock syncs, and sources that did not survive are started again.
