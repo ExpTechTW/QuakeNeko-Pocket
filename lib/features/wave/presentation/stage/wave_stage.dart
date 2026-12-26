@@ -160,6 +160,10 @@ class WaveStageState extends State<WaveStage> with TickerProviderStateMixin {
   /// Ends the touch in progress and undoes it; false when there is none.
   bool cancelTouch() => _stage.cancelTouch();
 
+  /// The height a row is drawn with; null while there is none.
+  double? get rowPx =>
+      _scope.frames.wave.value.frame == null ? null : _stage.layout.rowPx;
+
   // ------------------------------------------------------------------- menus
 
   void _openMenu(StageMenu target, Offset at) {

@@ -9,12 +9,12 @@ import 'package:flutter/widgets.dart';
 import 'package:quakeneko_pocket/core/display/channels.dart';
 import 'package:quakeneko_pocket/core/engine/frame/qnfr.dart';
 import 'package:quakeneko_pocket/core/engine/model/nslc.dart';
-import 'package:quakeneko_pocket/core/logging/log.dart';
 import 'package:quakeneko_pocket/core/window/window_scope.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_controller.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
 import 'package:quakeneko_pocket/features/wave/domain/wave_marks.dart';
 import 'package:quakeneko_pocket/features/wave/domain/wave_rows.dart';
+import 'package:quakeneko_pocket/features/wave/presentation/save_display.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/pick_commands.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/plot_clock.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/stage/plot_gestures.dart';
@@ -308,13 +308,11 @@ final class StageController implements PlotTouch, RowLabelActions {
 
   /// The height as drawn stays until the settings hold it.
   Future<void> _saveHeight(int px) async {
-    try {
-      await scope.config.updateDisplay(
-        (display) => display.copyWith(rowHeightPx: px),
-      );
-    } catch (error, stackTrace) {
-      Log.handle(error, stackTrace, 'the row height was not saved');
-    }
+    await saveDisplay(
+      scope.config,
+      (display) => display.copyWith(rowHeightPx: px),
+      what: 'the row height',
+    );
     if (_heights == null && rowHeight.value == px) rowHeight.value = null;
   }
 
