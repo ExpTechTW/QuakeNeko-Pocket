@@ -33,6 +33,7 @@ class WorkspaceController extends ChangeNotifier {
   final Duration Function() _elapsed;
   WorkspaceState _state;
   Duration? _lastWindowMove;
+  bool _onePanel = false;
 
   /// The page as it is.
   WorkspaceState get state => _state;
@@ -49,10 +50,34 @@ class WorkspaceController extends ChangeNotifier {
   /// Replaces the state with what [change] makes of it. Listeners hear only a
   /// real change.
   void update(WorkspaceState Function(WorkspaceState state) change) {
-    final next = change(_state);
+    final next = _fitPanels(_state, change(_state));
     if (identical(next, _state)) return;
     _state = next;
     notifyListeners();
+  }
+
+  /// Whether the screen has room for one open side panel only, as a phone
+  /// does: they lie over the waves there, and two leave nothing to see between
+  /// them. Opening one then folds the other.
+  ///
+  /// The shell sets it, after a frame rather than while it builds.
+  bool get onePanel => _onePanel;
+  set onePanel(bool value) {
+    if (_onePanel == value) return;
+    _onePanel = value;
+    update((s) => s);
+  }
+
+  /// [next] with one panel open at most when there is room for one: the one
+  /// that was just opened, and the left when both were.
+  WorkspaceState _fitPanels(WorkspaceState before, WorkspaceState next) {
+    if (!_onePanel || next.left.collapsed || next.eventPanel.collapsed) {
+      return next;
+    }
+    final rightOpened = before.eventPanel.collapsed && !before.left.collapsed;
+    return rightOpened
+        ? next.setLeft(collapsed: true)
+        : next.setEventPanel(collapsed: true);
   }
 
   /// One part of the state as a listenable of its own.
@@ -96,9 +121,13 @@ class WorkspaceController extends ChangeNotifier {
   void applyPreset(Iterable<String> nslcs) =>
       update((s) => s.replaceRows(nslcs));
 
-  /// Shows what a file or a history query brought in.
+  /// Shows what a file or a history query brought in. With room for one panel
+  /// the folds stay: unfolding the left one would cover what was loaded.
   void showLoaded(List<String> channels, {double? t0, double? t1}) =>
-      update((s) => s.showLoaded(channels, t0: t0, t1: t1));
+      update((s) {
+        final next = s.showLoaded(channels, t0: t0, t1: t1);
+        return _onePanel ? next.setLeft(collapsed: s.left.collapsed) : next;
+      });
 
   /// See [WorkspaceActions.enterEventRows].
   void enterEventRows(Iterable<String> nslcs) =>
@@ -262,11 +291,19 @@ class WorkspaceController extends ChangeNotifier {
   /// The inspector has scrolled for request [seq].
   void clearReveal(int seq) => update((s) => s.clearReveal(seq));
 
-  /// The desk's layout for an automatic pick.
-  void showAutoPickLayout() => update((s) => s.showAutoPickLayout());
+  /// The desk's layout for an automatic pick. With room for one panel it is
+  /// the location section, where the result comes.
+  void showAutoPickLayout() => update((s) {
+    final next = s.showAutoPickLayout();
+    return _onePanel ? next.setLeft(collapsed: true) : next;
+  });
 
-  /// The desk's layout for an event handed to it.
-  void showHandOffLayout() => update((s) => s.showHandOffLayout());
+  /// The desk's layout for an event handed to it. With room for one panel it is
+  /// the data tab, which shows the event's scope being fetched.
+  void showHandOffLayout() => update((s) {
+    final next = s.showHandOffLayout();
+    return _onePanel ? next.setEventPanel(collapsed: true) : next;
+  });
 }
 
 /// One gesture on a plot: fingers that drag it, scale it, or both.

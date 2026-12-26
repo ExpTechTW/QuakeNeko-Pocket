@@ -10,7 +10,8 @@ import 'package:quakeneko_pocket/core/engine/engine_notice.dart';
 /// Windows a test answers for.
 final class FakeEngineHub implements EngineHub {
   @override
-  final FakeEngineWindow live = FakeEngineWindow();
+  final FakeEngineWindow live = FakeEngineWindow()
+    ..answers['open_manual_window'] = 'manual-1';
 
   @override
   FakeEngineWindow? desk;
@@ -46,8 +47,8 @@ final class FakeEngineWindow implements EngineWindow {
   /// Every command so far, with its arguments.
   final List<(String, Map<String, Object?>)> calls = [];
 
-  /// What a command answers: a value, or an [Exception] to throw. Null for
-  /// a command that is not here.
+  /// What a command answers: a value, an [Exception] to throw, or a function
+  /// of its arguments that gives either. Null for a command that is not here.
   final Map<String, Object?> answers = {};
 
   /// Arguments of the last [command], or null when it was not called.
@@ -82,7 +83,8 @@ final class FakeEngineWindow implements EngineWindow {
     Map<String, Object?> args = const {},
   ]) async {
     calls.add((command, args));
-    final answer = answers[command];
+    var answer = answers[command];
+    if (answer is Object? Function(Map<String, Object?>)) answer = answer(args);
     if (answer is Exception) throw answer;
     return answer;
   }
