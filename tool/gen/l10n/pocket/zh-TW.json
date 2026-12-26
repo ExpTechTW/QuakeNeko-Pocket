@@ -99,7 +99,10 @@
     "settings.about_velocity": "速度模型與走時表",
     "settings.about_picking": "自動挑選與深度",
     "settings.about_fonts": "報告圖的字型",
-    "settings.about_link_failed": "無法開啟連結：{error}"
+    "settings.about_link_failed": "無法開啟連結：{error}",
+    "log.hint": "長按一行可以複製。密碼與權杖會遮起來。",
+    "log.share_none": "還沒有紀錄檔",
+    "log.failed": "無法取得紀錄：{error}"
   },
   "overrides": {
     "analysis.drop_no_response": "選取的檔案不是儀器響應檔（SEED RESP、SeisComP XML、StationXML）",

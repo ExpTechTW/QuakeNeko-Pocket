@@ -3284,13 +3284,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get logEmpty => '메시지가 없습니다.';
 
   @override
+  String logFailed({required Object error}) {
+    return '로그를 가져올 수 없습니다: $error';
+  }
+
+  @override
   String get logHeader => '실행 로그';
+
+  @override
+  String get logHint => '줄을 길게 누르면 복사됩니다. 비밀번호와 토큰은 가려집니다.';
 
   @override
   String get logOpenFolder => '로그 폴더 열기';
 
   @override
   String get logSearch => '대상 또는 메시지 필터…';
+
+  @override
+  String get logShareNone => '아직 로그 파일이 없습니다';
 
   @override
   String get mapAutoHint => '탭하여 이 자동 이벤트 열기';

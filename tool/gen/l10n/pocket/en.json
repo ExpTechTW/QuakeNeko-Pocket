@@ -99,7 +99,10 @@
     "settings.about_velocity": "Velocity models and travel times",
     "settings.about_picking": "Automatic picking and depth",
     "settings.about_fonts": "Fonts of the report image",
-    "settings.about_link_failed": "The link could not be opened: {error}"
+    "settings.about_link_failed": "The link could not be opened: {error}",
+    "log.hint": "Press and hold a line to copy it. Passwords and tokens are masked.",
+    "log.share_none": "There is no log file yet",
+    "log.failed": "The log is not available: {error}"
   },
   "overrides": {
     "analysis.drop_no_response": "None of the chosen files is an instrument response file (SEED RESP, SeisComP XML, StationXML)",

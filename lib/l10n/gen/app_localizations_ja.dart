@@ -3273,13 +3273,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get logEmpty => 'メッセージはありません。';
 
   @override
+  String logFailed({required Object error}) {
+    return 'ログを取得できません: $error';
+  }
+
+  @override
   String get logHeader => '実行ログ';
+
+  @override
+  String get logHint => '行を長押しするとコピーできます。パスワードとトークンは伏せられます。';
 
   @override
   String get logOpenFolder => 'ログフォルダを開く';
 
   @override
   String get logSearch => 'モジュール・メッセージを検索…';
+
+  @override
+  String get logShareNone => 'ログファイルはまだありません';
 
   @override
   String get mapAutoHint => 'タップでこの自動イベントを開く';

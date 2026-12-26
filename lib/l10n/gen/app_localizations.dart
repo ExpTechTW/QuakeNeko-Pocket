@@ -5531,11 +5531,23 @@ abstract class AppLocalizations {
   /// **'No messages.'**
   String get logEmpty;
 
+  /// log.failed (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'The log is not available: {error}'**
+  String logFailed({required Object error});
+
   /// log.header
   ///
   /// In en, this message translates to:
   /// **'Runtime log'**
   String get logHeader;
+
+  /// log.hint (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold a line to copy it. Passwords and tokens are masked.'**
+  String get logHint;
 
   /// log.open_folder
   ///
@@ -5548,6 +5560,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filter target or message…'**
   String get logSearch;
+
+  /// log.share_none (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'There is no log file yet'**
+  String get logShareNone;
 
   /// map.auto_hint (Pocket wording)
   ///

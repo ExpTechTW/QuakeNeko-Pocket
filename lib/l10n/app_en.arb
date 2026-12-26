@@ -4900,9 +4900,22 @@
   "@logEmpty": {
     "description": "log.empty"
   },
+  "logFailed": "The log is not available: {error}",
+  "@logFailed": {
+    "description": "log.failed (Pocket only)",
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
   "logHeader": "Runtime log",
   "@logHeader": {
     "description": "log.header"
+  },
+  "logHint": "Press and hold a line to copy it. Passwords and tokens are masked.",
+  "@logHint": {
+    "description": "log.hint (Pocket only)"
   },
   "logOpenFolder": "Open log folder",
   "@logOpenFolder": {
@@ -4911,6 +4924,10 @@
   "logSearch": "Filter target or message…",
   "@logSearch": {
     "description": "log.search"
+  },
+  "logShareNone": "There is no log file yet",
+  "@logShareNone": {
+    "description": "log.share_none (Pocket only)"
   },
   "mapAutoHint": "Tap to open this automatic event",
   "@mapAutoHint": {

@@ -3362,13 +3362,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logEmpty => 'No messages.';
 
   @override
+  String logFailed({required Object error}) {
+    return 'The log is not available: $error';
+  }
+
+  @override
   String get logHeader => 'Runtime log';
+
+  @override
+  String get logHint =>
+      'Press and hold a line to copy it. Passwords and tokens are masked.';
 
   @override
   String get logOpenFolder => 'Open log folder';
 
   @override
   String get logSearch => 'Filter target or message…';
+
+  @override
+  String get logShareNone => 'There is no log file yet';
 
   @override
   String get mapAutoHint => 'Tap to open this automatic event';

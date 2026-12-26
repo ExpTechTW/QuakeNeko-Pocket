@@ -3259,13 +3259,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get logEmpty => '没有消息。';
 
   @override
+  String logFailed({required Object error}) {
+    return '无法获取日志：$error';
+  }
+
+  @override
   String get logHeader => '运行日志';
+
+  @override
+  String get logHint => '长按一行可以复制。密码与令牌会遮住。';
 
   @override
   String get logOpenFolder => '打开日志文件夹';
 
   @override
   String get logSearch => '搜索模块或消息…';
+
+  @override
+  String get logShareNone => '还没有日志文件';
 
   @override
   String get mapAutoHint => '点击打开这个自动事件';
@@ -8651,13 +8662,24 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get logEmpty => '沒有訊息。';
 
   @override
+  String logFailed({required Object error}) {
+    return '無法取得紀錄：$error';
+  }
+
+  @override
   String get logHeader => '執行紀錄';
+
+  @override
+  String get logHint => '長按一行可以複製。密碼與權杖會遮起來。';
 
   @override
   String get logOpenFolder => '開啟紀錄檔資料夾';
 
   @override
   String get logSearch => '搜尋模組或訊息…';
+
+  @override
+  String get logShareNone => '還沒有紀錄檔';
 
   @override
   String get mapAutoHint => '點一下開啟這個自動事件';

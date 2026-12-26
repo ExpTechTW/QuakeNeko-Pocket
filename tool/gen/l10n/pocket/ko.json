@@ -99,7 +99,10 @@
     "settings.about_velocity": "속도 모델과 주시표",
     "settings.about_picking": "자동 결정과 깊이",
     "settings.about_fonts": "보고서 이미지 글꼴",
-    "settings.about_link_failed": "링크를 열 수 없습니다: {error}"
+    "settings.about_link_failed": "링크를 열 수 없습니다: {error}",
+    "log.hint": "줄을 길게 누르면 복사됩니다. 비밀번호와 토큰은 가려집니다.",
+    "log.share_none": "아직 로그 파일이 없습니다",
+    "log.failed": "로그를 가져올 수 없습니다: {error}"
   },
   "overrides": {
     "analysis.drop_no_response": "선택한 파일 중 기기 응답 파일(SEED RESP, SeisComP XML, StationXML)이 없습니다",

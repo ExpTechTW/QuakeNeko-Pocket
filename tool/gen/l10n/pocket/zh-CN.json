@@ -99,7 +99,10 @@
     "settings.about_velocity": "速度模型与走时表",
     "settings.about_picking": "自动拾取与深度",
     "settings.about_fonts": "报告图的字体",
-    "settings.about_link_failed": "无法打开链接：{error}"
+    "settings.about_link_failed": "无法打开链接：{error}",
+    "log.hint": "长按一行可以复制。密码与令牌会遮住。",
+    "log.share_none": "还没有日志文件",
+    "log.failed": "无法获取日志：{error}"
   },
   "overrides": {
     "analysis.drop_no_response": "选取的文件不是仪器响应文件（SEED RESP、SeisComP XML、StationXML）",

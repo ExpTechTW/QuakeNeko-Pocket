@@ -99,7 +99,10 @@
     "settings.about_velocity": "速度構造と走時表",
     "settings.about_picking": "自動検測と深さ",
     "settings.about_fonts": "レポート画像のフォント",
-    "settings.about_link_failed": "リンクを開けませんでした: {error}"
+    "settings.about_link_failed": "リンクを開けませんでした: {error}",
+    "log.hint": "行を長押しするとコピーできます。パスワードとトークンは伏せられます。",
+    "log.share_none": "ログファイルはまだありません",
+    "log.failed": "ログを取得できません: {error}"
   },
   "overrides": {
     "analysis.drop_no_response": "選択したファイルに計器応答ファイル（SEED RESP・SeisComP XML・StationXML）がありません",
