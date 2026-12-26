@@ -9,7 +9,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:quakeneko_pocket/core/engine/engine_info.dart';
-import 'package:quakeneko_pocket/core/realtime/app_time.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_controller.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
@@ -20,7 +19,7 @@ import 'package:quakeneko_pocket/shared/shell/workspace_shell.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
 /// Home: status, channels, waveform.
-class HomePage extends StatefulWidget {
+class HomePage extends StatelessWidget {
   /// [statusTrailing] is the connection summary. [sidePanel] is the channel
   /// list. [mainPanel] is the waveform.
   const HomePage({
@@ -40,42 +39,15 @@ class HomePage extends StatefulWidget {
   final Widget mainPanel;
 
   @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  WorkspaceController? _workspace;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Once: after that the folds are the user's, and turning the screen does
-    // not change them. A phone starts with the waves alone; three columns do
-    // not fit it.
-    _workspace ??= WorkspaceController(
-      initial: WorkspaceState.monitor(
-        folded: ShellMode.of(MediaQuery.sizeOf(context)) == ShellMode.phone,
-      ).copyWith.left(tab: LeftTab.channels),
-      now: () => AppTime.utc.microsecondsSinceEpoch / 1e6,
-    );
-  }
-
-  @override
-  void dispose() {
-    _workspace?.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = context.qnText;
     void openSettings() => context.pushNamed(AppRoutes.settings);
     return WorkspaceShell(
-      workspace: _workspace!,
+      workspace: context.read<WorkspaceController>(),
       topBar: TopBarFrame(
         brand: Text(l10n.appName, maxLines: 1, style: text.uiStrong),
-        role: widget.statusTrailing,
+        role: statusTrailing,
         tools: FittingGroup(
           id: TopBarGroup.tools,
           child: QnButton.icon(
@@ -111,10 +83,10 @@ class _HomePageState extends State<HomePage> {
           id: LeftTab.channels,
           label: l10n.panelChannels,
           icon: Icons.sensors,
-          builder: (context, {required visible}) => widget.sidePanel,
+          builder: (context, {required visible}) => sidePanel,
         ),
       ],
-      center: widget.mainPanel,
+      center: mainPanel,
     );
   }
 }

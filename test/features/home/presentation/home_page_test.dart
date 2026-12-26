@@ -2,8 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:quakeneko_pocket/core/engine/engine_info.dart';
+import 'package:quakeneko_pocket/core/window/window_scope.dart';
 import 'package:quakeneko_pocket/features/home/presentation/home_page.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
+
+import '../../../support/window_harness.dart';
 
 void main() {
   const cases = <(String, Size, Locale)>[
@@ -27,8 +30,11 @@ void main() {
         engineVersion: '9.9.9-test',
       );
       await tester.pumpWidget(
-        Provider<EngineInfo>.value(
-          value: engine,
+        MultiProvider(
+          providers: [
+            ...windowProviders(FakeWindow().scope),
+            Provider<EngineInfo>.value(value: engine),
+          ],
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
             locale: locale,

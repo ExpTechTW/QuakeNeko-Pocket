@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quakeneko_pocket/core/engine/model/config.dart';
 import 'package:quakeneko_pocket/core/settings/setting_keys.dart';
 import 'package:quakeneko_pocket/core/settings/settings_store.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite3;
@@ -8,32 +7,32 @@ import 'package:sqlite_async/sqlite_async.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('memory database round-trips locale and themeMode', () async {
+  test('memory database round-trips two keys', () async {
     final db = _openMemoryDb();
     addTearDown(db.close);
 
     final store = await SettingsStore.open(db);
-    expect(store.getString(SettingKeys.locale), isNull);
-    expect(store.getString(SettingKeys.themeMode), isNull);
+    expect(store.getString(SettingKeys.language), isNull);
+    expect(store.getString(SettingKeys.bootCache), isNull);
 
-    await store.setString(SettingKeys.locale, 'zh-TW');
-    await store.setString(SettingKeys.themeMode, ThemeSetting.dark.wire);
+    await store.setString(SettingKeys.language, 'chosen');
+    await store.setString(SettingKeys.bootCache, '{}');
 
     final reopened = await SettingsStore.open(db);
-    expect(reopened.getString(SettingKeys.locale), 'zh-TW');
-    expect(reopened.getString(SettingKeys.themeMode), ThemeSetting.dark.wire);
+    expect(reopened.getString(SettingKeys.language), 'chosen');
+    expect(reopened.getString(SettingKeys.bootCache), '{}');
   });
 
-  test('in-memory store round-trips locale and themeMode', () async {
+  test('in-memory store round-trips two keys', () async {
     final store = SettingsStore.inMemory();
-    await store.setString(SettingKeys.locale, 'en');
-    await store.setString(SettingKeys.themeMode, ThemeSetting.light.wire);
+    await store.setString(SettingKeys.language, 'chosen');
+    await store.setString(SettingKeys.bootCache, '{"revision":1}');
 
-    expect(store.getString(SettingKeys.locale), 'en');
-    expect(store.getString(SettingKeys.themeMode), ThemeSetting.light.wire);
+    expect(store.getString(SettingKeys.language), 'chosen');
+    expect(store.getString(SettingKeys.bootCache), '{"revision":1}');
 
-    await store.remove(SettingKeys.locale);
-    expect(store.getString(SettingKeys.locale), isNull);
+    await store.remove(SettingKeys.language);
+    expect(store.getString(SettingKeys.language), isNull);
   });
 }
 

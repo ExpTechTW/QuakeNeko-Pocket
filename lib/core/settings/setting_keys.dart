@@ -25,16 +25,14 @@ final class SettingKey<T> {
 abstract final class SettingKeys {
   const SettingKeys._();
 
-  /// Selected UI language, an `AppLanguage` tag (`en`, `zh-TW`).
+  /// `chosen` once the user picked a language; absent while the app follows
+  /// the system's.
   ///
-  /// Absent means follow the system.
-  static const SettingKey<String> locale = SettingKey<String>._('app.locale');
-
-  /// Selected theme mode, a `ThemeSetting` name (`dark`, `light`, `system`).
-  ///
-  /// Absent means dark, the default.
-  static const SettingKey<String> themeMode = SettingKey<String>._(
-    'app.themeMode',
+  /// The language itself is the engine's `general.locale`, which also decides
+  /// the language of a share image and of a Discord message. Only following
+  /// the system is Pocket's own: the desktop has no such choice.
+  static const SettingKey<String> language = SettingKey<String>._(
+    'app.language',
   );
 
   /// The look of the first frame, as JSON: theme, density, language, time zone

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:quakeneko_pocket/app/router/app_router.dart';
 import 'package:quakeneko_pocket/core/engine/engine_info.dart';
 import 'package:quakeneko_pocket/core/realtime/engine_time_source.dart';
+import 'package:quakeneko_pocket/core/window/window_scope.dart';
 import 'package:quakeneko_pocket/features/wave/data/wave_repository.dart';
 import 'package:quakeneko_pocket/features/wave/domain/default_channels.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/wave_channel_panel.dart';
@@ -13,6 +14,7 @@ import 'package:quakeneko_pocket/shared/ui/buttons.dart';
 
 import '../core/engine/fake_engine_hub.dart';
 import '../features/wave/fake_wave_feed.dart';
+import '../support/window_harness.dart';
 
 void main() {
   const sizes = <(String, Size)>[
@@ -40,6 +42,7 @@ void main() {
       await tester.pumpWidget(
         MultiProvider(
           providers: [
+            ...windowProviders(FakeWindow(folded: true).scope),
             Provider<EngineInfo>.value(value: engine),
             ChangeNotifierProvider<WaveController>.value(value: controller),
           ],
@@ -84,6 +87,7 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          ...windowProviders(FakeWindow(folded: true).scope),
           Provider<EngineInfo>.value(value: engine),
           ChangeNotifierProvider<WaveController>.value(value: controller),
         ],

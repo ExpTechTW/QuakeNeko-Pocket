@@ -25,6 +25,7 @@ lib/
 │   ├── logging/           # the Log facade
 │   ├── realtime/          # AppTime + TimeSource
 │   ├── settings/          # SettingKey registry + SettingsStore
+│   ├── window/            # one window's session, settings, frames and page; the desk
 │   └── workspace/         # the state of a page: rows, window, filter, panels
 ├── features/
 │   ├── home/presentation/home_page.dart
@@ -338,13 +339,39 @@ desk each have their own.
 - **`LayoutSync`** keeps the layout in the engine's `workspace` section, in the
   desktop's own shape, for the live page only. A save names the revision it was
   made on, and the engine refuses one that is out of date. It takes functions to
-  load and save; no page connects it yet.
+  load and save; `WindowScope` connects it.
 - **`ReviewDesk`** and `ReviewLoader` decide what the desk loads for an event,
   and when the user has to be asked first.
 
 `WorkspaceShell` (`lib/shared/shell/`) draws a page from a controller: which
 panel is open, on which tab, how wide, and which dialog is up. How it looks is
 in [DESIGN.md](DESIGN.md#landscape-first-layout).
+
+## Windows and their scope
+
+`lib/core/window/` joins the two sections above. A `WindowScope` is one window
+of the desktop: its engine window, `EngineSession`, `ConfigMirror`, `FrameStore`,
+`WorkspaceController` and `EventActions`. `windowProviders(scope)` puts them
+above a page, so a feature reads `context.read<EngineSession>()` and gets the
+one of the window it is in. The same widget works on both.
+
+- **The monitor wall's scope lives as long as the app**, above the router. The
+  desk's lives in `DeskHost`, from when the desk opens to when it closes, and
+  outlasts its page: going back to the monitor wall keeps the edits.
+- **Logic that must go on without its page** belongs to the scope, through
+  `WindowScope.attach`, and not to a widget's state.
+- **Opening an event has two steps.** `EventActions.open` sends the command;
+  `EventActions.load` tells when the engine has answered. Move the waves on the
+  second.
+- **Losing edits is an exception.** `DeskHost` throws `DeskUnsavedException`
+  unless it is told to discard, so a caller cannot forget to ask.
+- **A phone has room for one side panel.** The shell sets
+  `WorkspaceController.onePanel`, and opening a panel then folds the other.
+- **The language is the engine's setting.** `LanguageSync` only adds following
+  the system, which the desktop does not have.
+
+Tests use `FakeWindow` and `pumpInWindow` from `test/support/`: a scope over a
+fake engine whose settings behave like the store.
 
 ## Waveform
 

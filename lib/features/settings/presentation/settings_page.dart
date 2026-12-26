@@ -1,4 +1,4 @@
-/// Language and theme. Both are written through [SettingsStore].
+/// Language and theme. Both are the engine's settings.
 library;
 
 import 'dart:async';
@@ -7,9 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:quakeneko_pocket/core/engine/model/wire.dart';
-import 'package:quakeneko_pocket/core/settings/setting_keys.dart';
-import 'package:quakeneko_pocket/core/settings/settings_store.dart';
+import 'package:quakeneko_pocket/core/engine/session/config_mirror.dart';
+import 'package:quakeneko_pocket/core/window/language_sync.dart';
 import 'package:quakeneko_pocket/l10n/app_language.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/navigation/app_routes.dart';
@@ -23,7 +22,8 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final settings = context.watch<SettingsStore>();
+    final language = context.watch<LanguageSync>();
+    final config = context.read<ConfigMirror>();
     return Scaffold(
       backgroundColor: context.qnColors.panel,
       body: SafeArea(
@@ -49,17 +49,16 @@ class SettingsPage extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             children: [
               _Language(
-                value: AppLanguage.fromTag(
-                  settings.getString(SettingKeys.locale),
-                ),
-                onSelected: (value) =>
-                    unawaited(_writeLanguage(settings, value)),
+                value: language.followsSystem ? null : language.language,
+                onSelected: (value) => unawaited(language.choose(value)),
               ),
               _Choice<ThemeSetting>(
                 title: l10n.settingsTheme,
-                value: _themeOf(settings),
+                value: context.select<ConfigMirror, ThemeSetting>(
+                  (config) => config.general.value.theme,
+                ),
                 onSelected: (value) => unawaited(
-                  settings.setString(SettingKeys.themeMode, value.wire),
+                  config.updateGeneral((g) => g.copyWith(theme: value)),
                 ),
                 options: [
                   (ThemeSetting.dark, l10n.settingsThemeDark),
@@ -156,16 +155,3 @@ class _Language extends StatelessWidget {
     );
   }
 }
-
-Future<void> _writeLanguage(SettingsStore settings, AppLanguage? language) {
-  return language == null
-      ? settings.remove(SettingKeys.locale)
-      : settings.setString(SettingKeys.locale, language.tag);
-}
-
-/// Absent means dark, as on the desktop.
-ThemeSetting _themeOf(SettingsStore settings) => wireEnum(
-  ThemeSetting.values,
-  settings.getString(SettingKeys.themeMode),
-  ThemeSetting.dark,
-);

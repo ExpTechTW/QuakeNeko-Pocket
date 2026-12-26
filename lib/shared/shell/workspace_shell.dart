@@ -13,7 +13,7 @@ export 'package:quakeneko_pocket/shared/shell/app_shell.dart';
 ///
 /// It listens to those fields only: the crosshair and the time window change
 /// many times a second, and nothing here depends on them.
-class WorkspaceShell extends StatelessWidget {
+class WorkspaceShell extends StatefulWidget {
   /// The shell of [workspace].
   const WorkspaceShell({
     required this.workspace,
@@ -60,8 +60,35 @@ class WorkspaceShell extends StatelessWidget {
   final Widget Function(BuildContext context, WorkspaceModal modal)? modal;
 
   @override
+  State<WorkspaceShell> createState() => _WorkspaceShellState();
+}
+
+class _WorkspaceShellState extends State<WorkspaceShell> {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _fitPanels();
+  }
+
+  @override
+  void didUpdateWidget(WorkspaceShell old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.workspace, widget.workspace)) _fitPanels();
+  }
+
+  /// Tells the page how many panels fit. After the frame: it may fold one, and
+  /// a listener cannot be told to rebuild while the tree is being built.
+  void _fitPanels() {
+    final onePanel =
+        ShellMode.of(MediaQuery.sizeOf(context)) == ShellMode.phone;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.workspace.onePanel = onePanel;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: workspace.slice(
+    valueListenable: widget.workspace.slice(
       (state) => (
         left: state.left,
         rightFolded: state.eventPanel.collapsed,
@@ -71,30 +98,33 @@ class WorkspaceShell extends StatelessWidget {
       ),
     ),
     builder: (context, state, _) {
-      final right = this.right;
+      final right = widget.right;
       final open = state.modal;
       final l10n = AppLocalizations.of(context);
       return AppShell(
-        topBar: topBar,
-        center: center,
-        statusBar: statusBar,
-        left: leftTabs.isEmpty
+        topBar: widget.topBar,
+        center: widget.center,
+        statusBar: widget.statusBar,
+        left: widget.leftTabs.isEmpty
             ? null
             : ShellPanel<LeftTab>(
-                tabs: leftTabs,
-                selected: state.left.tab,
+                tabs: widget.leftTabs,
+                // A stored layout can name a tab this window does not have.
+                selected: widget.leftTabs.any((tab) => tab.id == state.left.tab)
+                    ? state.left.tab
+                    : widget.leftTabs.first.id,
                 collapsed: state.left.collapsed,
                 // Choosing a tab opens the panel, from the rail too.
                 onSelected: (tab) =>
-                    workspace.setLeft(tab: tab, collapsed: false),
+                    widget.workspace.setLeft(tab: tab, collapsed: false),
                 onCollapsed: (collapsed) =>
-                    workspace.setLeft(collapsed: collapsed),
+                    widget.workspace.setLeft(collapsed: collapsed),
                 width: state.leftWidth,
                 limits: leftWidthLimits,
-                onWidth: workspace.setLeftWidth,
+                onWidth: widget.workspace.setLeftWidth,
                 collapseLabel: l10n.panelCollapse,
                 expandLabel: l10n.panelExpand,
-                actions: leftActions,
+                actions: widget.leftActions,
               ),
         right: right == null
             ? null
@@ -102,19 +132,20 @@ class WorkspaceShell extends StatelessWidget {
                 tabs: [right],
                 selected: right.id,
                 collapsed: state.rightFolded,
-                onSelected: (_) => workspace.setEventPanel(collapsed: false),
+                onSelected: (_) =>
+                    widget.workspace.setEventPanel(collapsed: false),
                 onCollapsed: (collapsed) =>
-                    workspace.setEventPanel(collapsed: collapsed),
+                    widget.workspace.setEventPanel(collapsed: collapsed),
                 width: state.rightWidth,
                 limits: rightWidthLimits,
-                onWidth: workspace.setRightWidth,
+                onWidth: widget.workspace.setRightWidth,
                 collapseLabel: l10n.eventpanelCollapse,
                 expandLabel: l10n.eventpanelExpand,
-                bar: rightBar,
-                actions: rightActions,
+                bar: widget.rightBar,
+                actions: widget.rightActions,
               ),
-        modal: open == null ? null : modal?.call(context, open),
-        onCloseModal: workspace.closeModal,
+        modal: open == null ? null : widget.modal?.call(context, open),
+        onCloseModal: widget.workspace.closeModal,
       );
     },
   );
