@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
 import 'pump.dart';
@@ -8,16 +9,10 @@ import 'pump.dart';
 // 2026-11-10 03:43:20 UTC, 11:43:20 in Taipei.
 const double t = 1794282200;
 
-const TimeFieldMessages messages = TimeFieldMessages(
-  invalid: 'Not a time',
-  range: 'Outside the data',
-  future: 'Not yet',
-  snap: 'Nearest',
-);
-
 void main() {
   late List<(double, TimeFieldVia)> commits;
   late TimeFieldController field;
+  final l10n = lookupAppLocalizations(const Locale('en'));
 
   setUp(() {
     commits = [];
@@ -39,11 +34,7 @@ void main() {
       children: [
         SizedBox(
           width: 280,
-          child: TimeField(
-            controller: field,
-            label: 'Start',
-            messages: messages,
-          ),
+          child: TimeField(controller: field, label: 'Start'),
         ),
         const SizedBox(height: 40),
         const Text('Elsewhere'),
@@ -71,11 +62,11 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
     expect(commits, isEmpty);
-    expect(find.text('Not a time'), findsOneWidget);
+    expect(find.text(l10n.topGotoInvalid), findsOneWidget);
     expect(find.text('noon'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '11:45');
     await tester.pump();
-    expect(find.text('Not a time'), findsNothing);
+    expect(find.text(l10n.topGotoInvalid), findsNothing);
     await tester.testTextInput.receiveAction(TextInputAction.done);
     expect(commits, [(t + 100, TimeFieldVia.enter)]);
   });
@@ -115,8 +106,8 @@ void main() {
     await tester.enterText(find.byType(TextField), '12:30');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
-    expect(find.text('Outside the data'), findsOneWidget);
-    await tester.tap(find.text('Nearest'));
+    expect(find.text(l10n.topGotoOutOfRange), findsOneWidget);
+    await tester.tap(find.text(l10n.topGotoSnap));
     await tester.pump();
     expect(find.text('2026-11-10 11:53:20'), findsOneWidget);
     expect(commits, isEmpty);

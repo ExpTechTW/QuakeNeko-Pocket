@@ -41,12 +41,6 @@ void main() {
       tester,
       WorkspaceShell(
         workspace: workspace,
-        labels: const ShellLabels(
-          collapseLeft: 'Fold left',
-          expandLeft: 'Unfold left',
-          collapseRight: 'Fold right',
-          expandRight: 'Unfold right',
-        ),
         topBar: const Text('Top'),
         statusBar: const Text('Status'),
         center: GestureDetector(

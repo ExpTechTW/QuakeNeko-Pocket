@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/app/theme/qn_theme.dart';
+import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/ui/buttons.dart';
 
 /// How large a dialog may be. All of them shrink to the screen.
@@ -162,8 +163,7 @@ class QnModalFrame extends StatelessWidget {
         ),
         QnButton.icon(
           icon: Icons.close,
-          tooltip:
-              closeLabel ?? MaterialLocalizations.of(context).closeButtonLabel,
+          tooltip: closeLabel ?? AppLocalizations.of(context).actionClose,
           onPressed: onClose,
         ),
       ],

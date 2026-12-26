@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/app/theme/qn_theme.dart';
+import 'package:quakeneko_pocket/l10n/app_language.dart';
+import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 
 /// Shows [child] in the app's theme on a screen of [size].
 Future<void> pumpUi(
@@ -19,6 +21,9 @@ Future<void> pumpUi(
   await tester.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
+      locale: const Locale('en'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLanguage.locales,
       theme: qnThemeData(brightness: brightness, density: density),
       builder: (context, page) => MediaQuery(
         data: MediaQuery.of(context).copyWith(

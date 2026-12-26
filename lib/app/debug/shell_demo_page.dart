@@ -1,6 +1,8 @@
 /// The shell with made-up content, for a look at its three arrangements.
 ///
 /// Debug builds only, like the gallery that opens it.
+///
+/// l10n-ignore-file: made-up stations and events that no user sees.
 library;
 
 import 'dart:math' as math;
@@ -73,12 +75,6 @@ class _ShellDemoPageState extends State<ShellDemoPage> {
       child: Builder(
         builder: (context) => WorkspaceShell(
           workspace: workspace,
-          labels: const ShellLabels(
-            collapseLeft: 'Fold the panel',
-            expandLeft: 'Unfold the panel',
-            collapseRight: 'Fold the events',
-            expandRight: 'Unfold the events',
-          ),
           topBar: _TopBar(review: widget.review),
           statusBar: const _StatusBar(),
           center: _Waves(workspace: workspace, review: widget.review),
@@ -145,7 +141,6 @@ class _TopBar extends StatelessWidget {
     final colors = context.qnColors;
     final canPop = Navigator.of(context).canPop();
     return TopBarFrame(
-      moreLabel: 'More',
       brand: canPop
           ? QnButton.icon(
               icon: Icons.arrow_back,
@@ -407,7 +402,6 @@ class _WaveToolbar extends StatelessWidget {
     ];
     return FittingRow<WaveToolbarGroup>(
       semanticLabel: 'Wave toolbar',
-      moreLabel: 'More',
       priority: WaveToolbarGroup.values,
       leading: Row(
         mainAxisSize: MainAxisSize.min,

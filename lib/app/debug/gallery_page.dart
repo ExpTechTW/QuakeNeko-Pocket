@@ -1,8 +1,9 @@
 /// Every component in every state, for a look at them side by side.
 ///
 /// Debug builds only: the router registers it behind `kDebugMode`, so a
-/// release build does not contain it. Its words are therefore not translated,
-/// and the localisation rules do not apply to them.
+/// release build does not contain it.
+///
+/// l10n-ignore-file: sample words in both scripts, to see how they are drawn.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -524,12 +525,6 @@ class _FieldsState extends State<_Fields> {
 
   @override
   Widget build(BuildContext context) {
-    const messages = TimeFieldMessages(
-      invalid: 'Not a time',
-      range: 'Outside the loaded data',
-      future: 'Not yet',
-      snap: 'Go to the nearest',
-    );
     return _Group(
       title: 'Input',
       children: [
@@ -548,9 +543,9 @@ class _FieldsState extends State<_Fields> {
           mono: true,
           error: 'A port is 1 to 65535',
         ),
-        TimeField(controller: _start, label: 'Start', messages: messages),
-        TimeField(controller: _outside, label: 'End', messages: messages),
-        TimeField(controller: _wrong, label: 'Origin', messages: messages),
+        TimeField(controller: _start, label: 'Start'),
+        TimeField(controller: _outside, label: 'End'),
+        TimeField(controller: _wrong, label: 'Origin'),
       ],
     );
   }

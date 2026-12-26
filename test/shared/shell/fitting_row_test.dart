@@ -34,7 +34,6 @@ void main() {
   }) => SizedBox(
     width: width,
     child: FittingRow<String>(
-      moreLabel: 'More',
       leading: const SizedBox(width: 60, child: Text('Time')),
       // Reading order is not the priority: b is the most essential.
       priority: const ['b', 'a', 'c'],
@@ -107,11 +106,11 @@ void main() {
     await tester.pump();
     expect(find.semantics.byLabel('c'), findsNothing);
     expect(find.semantics.byLabel('b'), findsOne);
-    expect(find.semantics.byLabel('More'), findsOne);
+    expect(find.semantics.byLabel('More tools'), findsOne);
     await pumpUi(tester, row(500));
     await tester.pump();
     expect(find.semantics.byLabel('c'), findsOne);
-    expect(find.semantics.byLabel('More'), findsNothing);
+    expect(find.semantics.byLabel('More tools'), findsNothing);
     semantics.dispose();
   });
 

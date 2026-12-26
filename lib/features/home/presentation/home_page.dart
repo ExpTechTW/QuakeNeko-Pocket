@@ -73,14 +73,7 @@ class _HomePageState extends State<HomePage> {
     void openSettings() => context.pushNamed(AppRoutes.settings);
     return WorkspaceShell(
       workspace: _workspace!,
-      labels: ShellLabels(
-        collapseLeft: l10n.panelCollapse,
-        expandLeft: l10n.panelExpand,
-        collapseRight: l10n.eventpanelCollapse,
-        expandRight: l10n.eventpanelExpand,
-      ),
       topBar: TopBarFrame(
-        moreLabel: l10n.waveToolbarMore,
         brand: Text(l10n.appName, maxLines: 1, style: text.uiStrong),
         role: widget.statusTrailing,
         tools: FittingGroup(

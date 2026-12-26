@@ -4,33 +4,10 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_controller.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
+import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/shell/app_shell.dart';
 
 export 'package:quakeneko_pocket/shared/shell/app_shell.dart';
-
-/// The names of the buttons that fold and unfold the side panels.
-@immutable
-class ShellLabels {
-  /// The names, in the app's language.
-  const ShellLabels({
-    required this.collapseLeft,
-    required this.expandLeft,
-    required this.collapseRight,
-    required this.expandRight,
-  });
-
-  /// Folds the left panel.
-  final String collapseLeft;
-
-  /// Unfolds the left panel.
-  final String expandLeft;
-
-  /// Folds the right panel.
-  final String collapseRight;
-
-  /// Unfolds the right panel.
-  final String expandRight;
-}
 
 /// An [AppShell] whose tabs, folds, widths and dialog are the workspace's.
 ///
@@ -41,7 +18,6 @@ class WorkspaceShell extends StatelessWidget {
   const WorkspaceShell({
     required this.workspace,
     required this.center,
-    required this.labels,
     this.topBar,
     this.statusBar,
     this.leftTabs = const [],
@@ -58,9 +34,6 @@ class WorkspaceShell extends StatelessWidget {
 
   /// The waves.
   final Widget center;
-
-  /// The names of the fold buttons.
-  final ShellLabels labels;
 
   /// Across the top.
   final Widget? topBar;
@@ -100,6 +73,7 @@ class WorkspaceShell extends StatelessWidget {
     builder: (context, state, _) {
       final right = this.right;
       final open = state.modal;
+      final l10n = AppLocalizations.of(context);
       return AppShell(
         topBar: topBar,
         center: center,
@@ -118,8 +92,8 @@ class WorkspaceShell extends StatelessWidget {
                 width: state.leftWidth,
                 limits: leftWidthLimits,
                 onWidth: workspace.setLeftWidth,
-                collapseLabel: labels.collapseLeft,
-                expandLabel: labels.expandLeft,
+                collapseLabel: l10n.panelCollapse,
+                expandLabel: l10n.panelExpand,
                 actions: leftActions,
               ),
         right: right == null
@@ -134,8 +108,8 @@ class WorkspaceShell extends StatelessWidget {
                 width: state.rightWidth,
                 limits: rightWidthLimits,
                 onWidth: workspace.setRightWidth,
-                collapseLabel: labels.collapseRight,
-                expandLabel: labels.expandRight,
+                collapseLabel: l10n.eventpanelCollapse,
+                expandLabel: l10n.eventpanelExpand,
                 bar: rightBar,
                 actions: rightActions,
               ),

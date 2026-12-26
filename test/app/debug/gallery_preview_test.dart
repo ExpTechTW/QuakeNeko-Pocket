@@ -13,6 +13,8 @@ import 'package:quakeneko_pocket/app/debug/shell_demo_page.dart';
 import 'package:quakeneko_pocket/app/theme/qn_theme.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_actions.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
+import 'package:quakeneko_pocket/l10n/app_language.dart';
+import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 
 /// Draws the gallery and the shell to PNG files, to be looked at.
 ///
@@ -77,6 +79,9 @@ void main() {
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: qnThemeData(brightness: brightness),
+          locale: const Locale('zh', 'TW'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLanguage.locales,
           home: page,
         ),
       ),

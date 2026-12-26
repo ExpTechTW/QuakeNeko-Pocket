@@ -5,6 +5,8 @@ import 'package:quakeneko_pocket/app/debug/shell_demo_page.dart';
 import 'package:quakeneko_pocket/app/theme/qn_theme.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_actions.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
+import 'package:quakeneko_pocket/l10n/app_language.dart';
+import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 
 /// Every component and the shell on every kind of screen, with large text.
 /// An overflow is an exception in a test, so there is nothing else to expect.
@@ -38,6 +40,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: qnThemeData(brightness: Brightness.dark),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLanguage.locales,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(textScale)),

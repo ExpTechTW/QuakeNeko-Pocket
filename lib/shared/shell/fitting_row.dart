@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/app/theme/qn_theme.dart';
+import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/shell/toolbar_fit.dart';
 import 'package:quakeneko_pocket/shared/ui/buttons.dart';
 import 'package:quakeneko_pocket/shared/ui/menu.dart';
@@ -70,7 +71,6 @@ class FittingRow<K> extends StatefulWidget {
   const FittingRow({
     required this.groups,
     required this.priority,
-    required this.moreLabel,
     this.leading = const SizedBox.shrink(),
     this.primary,
     this.status,
@@ -90,9 +90,6 @@ class FittingRow<K> extends StatefulWidget {
 
   /// Every group there can be, most essential first.
   final List<K> priority;
-
-  /// The name of `⋯`.
-  final String moreLabel;
 
   /// The action that never moves.
   final FittingPrimary<K>? primary;
@@ -142,6 +139,7 @@ class _FittingRowState<K> extends State<FittingRow<K>> {
       for (final group in groups)
         if (_moved.contains(group.id)) group,
     ];
+    final more = AppLocalizations.of(context).waveToolbarMore;
     final row = _FittingRowRenderWidget(
       groups: [
         for (final group in groups)
@@ -190,7 +188,7 @@ class _FittingRowState<K> extends State<FittingRow<K>> {
           padding: const EdgeInsetsDirectional.only(start: 2),
           child: QnMenu(
             controller: _menu,
-            semanticLabel: widget.moreLabel,
+            semanticLabel: more,
             entries: (context, _) => [
               for (final (index, group) in waiting.indexed) ...[
                 if (index > 0) const QnMenuDivider(),
@@ -201,7 +199,7 @@ class _FittingRowState<K> extends State<FittingRow<K>> {
               excluding: waiting.isEmpty,
               child: QnButton.icon(
                 icon: Icons.more_horiz,
-                tooltip: widget.moreLabel,
+                tooltip: more,
                 expanded: controller.isOpen,
                 onPressed: controller.isOpen
                     ? controller.close

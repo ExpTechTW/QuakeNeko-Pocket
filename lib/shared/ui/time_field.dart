@@ -6,6 +6,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/app/theme/qn_theme.dart';
+import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/ui/fields.dart';
 import 'package:quakeneko_pocket/shared/ui/pressable.dart';
 import 'package:quakeneko_pocket/shared/ui/status.dart';
@@ -13,37 +14,6 @@ import 'package:quakeneko_pocket/shared/ui/time_field_controller.dart';
 import 'package:quakeneko_pocket/shared/ui/time_parse.dart';
 
 export 'package:quakeneko_pocket/shared/ui/time_field_controller.dart';
-
-/// What a [TimeField] says when it refuses an entry.
-@immutable
-class TimeFieldMessages {
-  /// The messages, in the app's language.
-  const TimeFieldMessages({
-    required this.invalid,
-    required this.range,
-    required this.future,
-    required this.snap,
-  });
-
-  /// The text means no time.
-  final String invalid;
-
-  /// The time is outside the data.
-  final String range;
-
-  /// The time has not come yet.
-  final String future;
-
-  /// The button that moves the entry into the data.
-  final String snap;
-
-  /// The message of [error].
-  String of(TimeFieldError error) => switch (error) {
-    TimeFieldError.invalid => invalid,
-    TimeFieldError.range => range,
-    TimeFieldError.future => future,
-  };
-}
 
 /// The input of a [TimeFieldController].
 ///
@@ -55,7 +25,6 @@ class TimeField extends StatefulWidget {
   const TimeField({
     required this.controller,
     required this.label,
-    required this.messages,
     this.focusNode,
     this.autofocus = false,
     super.key,
@@ -66,9 +35,6 @@ class TimeField extends StatefulWidget {
 
   /// The name above the input.
   final String label;
-
-  /// What it says when it refuses an entry.
-  final TimeFieldMessages messages;
 
   /// A focus node of the host.
   final FocusNode? focusNode;
@@ -169,6 +135,7 @@ class _TimeFieldState extends State<TimeField> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.qnColors;
     final text = context.qnText;
     final controller = widget.controller;
@@ -247,7 +214,7 @@ class _TimeFieldState extends State<TimeField> {
           ),
           if (error != null)
             QnFieldNote(
-              message: widget.messages.of(error),
+              message: _reason(l10n, error),
               level: level!,
               action: controller.canSnap
                   ? QnPressable(
@@ -255,7 +222,7 @@ class _TimeFieldState extends State<TimeField> {
                       builder: (context, state) => Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         child: Text(
-                          widget.messages.snap,
+                          l10n.topGotoSnap,
                           style: text.micro.copyWith(
                             fontWeight: FontWeight.w500,
                             color: state.lit
@@ -273,3 +240,9 @@ class _TimeFieldState extends State<TimeField> {
     );
   }
 }
+
+String _reason(AppLocalizations l10n, TimeFieldError error) => switch (error) {
+  TimeFieldError.invalid => l10n.topGotoInvalid,
+  TimeFieldError.range => l10n.topGotoOutOfRange,
+  TimeFieldError.future => l10n.topGotoFuture,
+};

@@ -34,7 +34,6 @@ class TopBarFrame extends StatelessWidget {
   /// A top bar.
   const TopBarFrame({
     required this.role,
-    required this.moreLabel,
     this.brand,
     this.data,
     this.monitor,
@@ -50,9 +49,6 @@ class TopBarFrame extends StatelessWidget {
 
   /// What the window is: live, or a review. It never moves.
   final Widget role;
-
-  /// The name of `⋯`.
-  final String moreLabel;
 
   /// See [TopBarGroup.data].
   final FittingGroup<TopBarGroup>? data;
@@ -91,7 +87,6 @@ class TopBarFrame extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 8),
     child: FittingRow<TopBarGroup>(
       priority: TopBarGroup.values,
-      moreLabel: moreLabel,
       // The tools stand at the edge of the screen and are the first to go.
       reserveMore: false,
       leading: Row(
