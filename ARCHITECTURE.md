@@ -29,6 +29,7 @@ lib/
 │   └── workspace/         # the state of a page: rows, window, filter, panels
 ├── features/
 │   ├── home/presentation/home_page.dart
+│   ├── review/{data,domain,presentation}
 │   ├── settings/presentation/settings_page.dart
 │   └── wave/{data,domain,presentation}
 ├── l10n/                  # app_language.dart; the ARB files and gen/ are generated
@@ -39,7 +40,7 @@ lib/
 ```
 
 A feature's folder is `lib/features/<name>/{data,domain,presentation}`. Home
-and settings have only `presentation`; wave has all three. `data/` and
+and settings have only `presentation`; review and wave have all three. `data/` and
 `domain/` appear when the feature has a model and a repository. `shared/` is for code used by more
 than one feature. `core/` must stay feature-agnostic.
 
@@ -389,6 +390,25 @@ app layer makes it once, with a `LocalEventNotifier`.
   user turns that setting on. An alert that may not be posted stays a banner.
 - The monitor stops while the app is hidden ([Leaving the
   screen](#leaving-the-screen)), so nothing is posted from the background.
+
+## Review desk
+
+`lib/features/review/` opens the desk, loads its data and closes it.
+
+- **Everything that opens, replaces or closes the desk goes through
+  `ReviewHandoff`.** It asks about unsaved edits before it lets `DeskHost`
+  discard them, and `ReviewHandoffPrompts` draws the question above whichever
+  page is in front. `DeskHost.close(discard: true)` anywhere else loses edits
+  in silence.
+- **`ReviewDeskController` belongs to the desk's scope**, through `attach`,
+  which is what `DeskHost.onOpen` calls. A hand-off fetches first and opens its
+  event after: a fetch that lands replaces the workspace. The 資料 tab only
+  shows it, and may be folded meanwhile.
+- **A fetch of another window, or an import that does not append, clears the
+  workspace without asking**, as on the desktop: the engine does it.
+- **The station map is `HistoryStationMap`, a slot of `DataTab`.** It asks the
+  archives for the area it shows once the camera rests. They answer for at most
+  60 stations of a source, so a closer look can find more.
 
 ## Waveform
 
