@@ -4,12 +4,12 @@
 #     tool/check/workflow_security.sh
 #
 # zizmor, at the release tool/internal/pinned_tool.sh pins and verifies, over
-# everything under .github/ — the workflows and dependabot.yml. It is what keeps
-# them the way they are now: every action pinned to a commit, no job token left
+# everything under .github/. It is what keeps the workflows
+# the way they are now: every action pinned to a commit, no job token left
 # on disk where nothing pushes, no job holding more permission than it uses, no
 # value pasted into a script, and no secret-holding trigger that runs a pull
 # request's code. Each of those is a one-line regression nobody would notice in
-# review, and the workflows hold the store signing keys.
+# review.
 #
 # Every finding at zizmor's default persona and severity fails. A finding that
 # is accepted on purpose is marked on its own line — `# zizmor: ignore[<audit>]`

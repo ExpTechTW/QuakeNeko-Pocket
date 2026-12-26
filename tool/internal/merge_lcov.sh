@@ -3,10 +3,9 @@
 #
 #     tool/internal/merge_lcov.sh <out> <report>...
 #
-# CI runs the suite in shards (`tool/dev/coverage.sh --shard K/N`), and each
-# shard reports on the files it ran. Codecov is sent the merge, one upload, so
-# its numbers and its checks are those of the whole suite rather than of
-# whichever part arrived first.
+# For a suite that is run in shards (`tool/dev/coverage.sh --shard K/N`): each
+# shard reports on the files it ran, and the merge has the numbers of the whole
+# suite. Nothing calls it yet, because CI runs the suite in one job.
 #
 # A file is in the merge if any report has it, and a line is hit if any report
 # hit it: hit counts are summed per file and line, and each file's LF and LH are

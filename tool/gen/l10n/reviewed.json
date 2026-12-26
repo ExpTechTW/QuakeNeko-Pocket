@@ -1,12 +1,5 @@
 {
   "desktop_only": {
-    "the shortcut editor is not ported": [
-      "keys.click_to_record",
-      "keys.conflict",
-      "keys.record_hint",
-      "keys.recording",
-      "keys.recording_tip"
-    ],
     "a phone app has no tray and no window to restore": [
       "settings.background_run_label",
       "settings.background_run_tip"
@@ -17,6 +10,11 @@
   },
   "fits_touch": {
     "names the shortcuts of a hardware keyboard, which Pocket honours": [
+      "keys.click_to_record",
+      "keys.conflict",
+      "keys.record_hint",
+      "keys.recording",
+      "keys.recording_tip",
       "keys.shortcuts",
       "top.shortcuts"
     ],

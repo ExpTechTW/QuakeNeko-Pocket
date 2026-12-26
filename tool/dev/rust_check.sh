@@ -3,9 +3,9 @@
 #
 #     tool/dev/rust_check.sh
 #
-# Host only, for the crate at rust/. Cross compilation for iOS and Android
-# happens inside `tool/dev/build.sh`, where cargokit invokes the same pinned
-# toolchain.
+# Host only, for the crate at rust/. Cross compilation happens inside a build,
+# with the same pinned toolchain: cargokit does it for Android, and
+# rust_builder/hook/build.dart for iOS.
 source "$(dirname "${BASH_SOURCE[0]}")/_lib.sh"
 cd "$(repo_root)"
 

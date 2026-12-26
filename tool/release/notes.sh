@@ -390,8 +390,7 @@ repo="${GITHUB_REPOSITORY:-ExpTechTW/QuakeNeko-Pocket}"
       "$repo" "$since" "$label"
   fi
 
-  # Machine-readable, and invisible in rendered Markdown: the app compares this
-  # against its own ordinal to decide whether to offer an update. See
-  # `buildCodeOf` in lib/features/changelog/domain/update_check.dart.
+  # Machine-readable, and invisible in rendered Markdown: which build the note
+  # is of. DPIP's app reads its own to offer an update; nothing here does yet.
   printf '<!-- qnp-build: %s -->\n' "$code"
 }

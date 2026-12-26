@@ -49,14 +49,14 @@ fi
 # Deletes the kernel snapshots earlier runs left inside the simulator.
 #
 # Every `flutter run` builds its DevFS root inside the app's own sandbox as
-# `tmp/QNP<6 random>/QNP/`, and three separate things stop it being cleaned
-# up. The VM hands the tool back the *inner* path, so even a clean `q` orphans
+# `tmp/QuakeNeko-Pocket<6 random>/QuakeNeko-Pocket/`, and three separate things
+# stop it being cleaned up. The VM hands the tool back the *inner* path, so even a clean `q` orphans
 # the outer directory. `cleanupAfterSignal()` never calls `_cleanupDevFS()`, so
 # Ctrl-C orphans the ~190 MB of dills inside it. And SIGHUP is not handled at
 # all, so closing the terminal window orphans everything. Nothing in the tool
 # or in Xcode ever sweeps them.
 #
-# `QNP` is the prefix this sweep matches, not the bundle id. The DevFS outer
+# `QuakeNeko-Pocket` is the prefix this sweep matches, not the bundle id. The DevFS outer
 # directory is `basename(projectRootPath)` plus six random characters. A prefix
 # that does not match the directory name does nothing rather than deleting the
 # wrong thing.
@@ -79,10 +79,11 @@ sweep_leaked_devfs() {
   pgrep -qf 'flutter_tools\.snapshot run' && return 0
   pgrep -qf '/Runner\.app/Runner' && return 0
 
-  # Every component up to the leaf is literal, and the leaf is the project folder name (`QuakeNeko-Pocket`, which is what flutter_tools names its DevFS temp dir after) plus
-  # exactly six characters directly under a container's own `tmp/` — there is
-  # no path this can reach outside a simulator's app data. `nullglob` is what
-  # keeps "nothing leaked" from handing the pattern itself to `rm`.
+  # Every component up to the leaf is literal, and the leaf is the project's
+  # folder name, which flutter_tools gives its DevFS directory, plus exactly six
+  # characters directly under a container's own `tmp/` — there is no path this
+  # can reach outside a simulator's app data. `nullglob` is what keeps "nothing
+  # leaked" from handing the pattern itself to `rm`.
   local -a leaked=()
   shopt -s nullglob
   leaked=("$devices"/*/data/Containers/Data/Application/*/tmp/QuakeNeko-Pocket??????)

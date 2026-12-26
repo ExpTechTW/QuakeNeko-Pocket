@@ -20,7 +20,7 @@ import 'package:quakeneko_pocket/shared/ui/ui.dart';
 /// to the desk instead, through [onOpenManual].
 ///
 /// An export goes on to the system's share sheet once the engine has written
-/// it: on a phone nobody can open the folder it is in.
+/// it: nobody can open the folder it is in on Android.
 class EventMenu extends StatefulWidget {
   /// The menu of [event].
   const EventMenu({

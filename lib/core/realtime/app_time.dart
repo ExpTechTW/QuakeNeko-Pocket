@@ -1,8 +1,8 @@
-/// Calibrated time, and the source that will supply it.
+/// Calibrated time, and the source that supplies it.
 ///
-/// [TimeSource] is the seam the Rust engine's NTP clock will implement.
-/// Until [AppTime.install] replaces it, [ZeroOffsetTimeSource] reports the
-/// device clock with a zero correction.
+/// `EngineTimeSource` is the [TimeSource] of the Rust engine's NTP clock. Until
+/// [AppTime.install] puts it in place, [ZeroOffsetTimeSource] reports the device
+/// clock with a zero correction.
 library;
 
 /// A replaceable reading of "now".

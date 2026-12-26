@@ -19,7 +19,7 @@ class SharedDeps {
     required this.time,
   });
 
-  /// Persistence for locale and theme.
+  /// The app's own settings. The engine keeps the ones it has.
   final SettingsStore settings;
 
   /// Bridge and engine versions, read once during startup.

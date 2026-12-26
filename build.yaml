@@ -11,8 +11,7 @@ targets:
       # leaves out every file that says `// coverage:ignore-file`, so CI's
       # report and the editor's agree without a list of suffixes kept in step.
       # freezed writes the comment into `.freezed.dart` on its own; this puts
-      # it into every `.g.dart`. test/tool/generated_code_coverage_test.dart
-      # fails when a generated file comes out without it.
+      # it into every `.g.dart`.
       source_gen:combining_builder:
         options:
           preamble: "// coverage:ignore-file"

@@ -1,6 +1,6 @@
 /// The application's route table.
 ///
-/// The only file that imports page widgets. Navigate with [AppRoutes].
+/// Only `app/` imports a page widget. Navigate with [AppRoutes].
 library;
 
 import 'dart:async';

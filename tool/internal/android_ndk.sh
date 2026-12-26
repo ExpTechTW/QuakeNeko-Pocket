@@ -11,8 +11,7 @@
 #
 # The Android workflows call this before the build. The platform the app
 # compiles against is Flutter's own default, which the runner image carries
-# and AGP downloads when it does not, so there is no sibling of DPIP's
-# `android_platform.sh` here.
+# and AGP downloads when it does not.
 source "$(dirname "${BASH_SOURCE[0]}")/../dev/_lib.sh"
 cd "$(repo_root)"
 

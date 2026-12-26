@@ -1,26 +1,19 @@
 #!/usr/bin/env bash
-# A release build, for the platform named first.
+# A build, for the platform and the mode named first.
 #
 #     tool/dev/build.sh android      # APK  → build/app/outputs/flutter-apk/
 #     tool/dev/build.sh android-debug   # debug-signed APK, installable over run.sh
-#     tool/dev/build.sh android-profile # profile APK — what tool/dev/bench_map.sh measures
+#     tool/dev/build.sh android-profile # profile APK, for measuring
 #     tool/dev/build.sh bundle       # AAB  → what Play actually takes
 #     tool/dev/build.sh ios          # unsigned device build, for a local check
 #     tool/dev/build.sh ios-sim      # unsigned iOS simulator build
 #
-# Any further arguments go to `flutter build` untouched, which is how the
-# release workflow passes its `--dart-define`s. The release build and a local
-# one therefore run the same command — the alternative is a build that only
-# fails on a tag.
+# Any further arguments go to `flutter build` untouched. android.yml and ios.yml
+# call this script too, so a build in CI and a local one run the same command.
 #
 # iOS is always `--no-codesign` here, so this script cannot create a
 # certificate: the pinned SDK adds `-allowProvisioningUpdates` only when
 # codesigning is on, and otherwise forces CODE_SIGNING_ALLOWED=NO.
-#
-# Signing on a developer's machine and signing in the release workflow are
-# different problems, and the workflow drives xcodebuild itself for the second
-# one — see .github/workflows/release.yml, and tool/release/ios_keychain.sh for
-# why the runner has to be handed a development identity before it starts.
 source "$(dirname "${BASH_SOURCE[0]}")/_lib.sh"
 cd "$(repo_root)"
 

@@ -3,9 +3,9 @@
 #
 #     tool/dev/coverage.sh                # always runs
 #     tool/dev/coverage.sh --if-changed   # skips when nothing it reads changed
-#     tool/dev/coverage.sh --shard 2/4    # one share of the suite, for CI
+#     tool/dev/coverage.sh --shard 2/4    # one share of the suite
 #
-# It writes `coverage/lcov.info` — what CI uploads to Codecov, what the editor
+# It writes `coverage/lcov.info` — what CI keeps as an artifact, what the editor
 # reads, and what genhtml turns into `coverage/html/` wherever lcov is installed
 # (`brew install lcov`). Both are gitignored.
 #
@@ -13,7 +13,7 @@
 # `// coverage:ignore-file`, which build.yaml and l10n.yaml put into everything
 # the generators write.
 #
-# This *is* the test suite, not a run beside it: CI's test jobs are this script,
+# This *is* the test suite, not a run beside it: CI's test job is this script,
 # and so is tool/check.sh's. A failing test fails here exactly as it does in
 # tool/dev/test.sh.
 #
@@ -22,8 +22,9 @@
 # and costs a hash instead of a minute.
 #
 # `--shard K/N` runs every N-th test file, starting from the K-th, and writes
-# the report for those alone. CI runs the N shards side by side and merges the
-# reports with tool/internal/merge_lcov.sh; between them the shards run exactly
+# the report for those alone. CI runs the whole suite in one job; to split it, run
+# the N shards side by side and merge the reports with
+# tool/internal/merge_lcov.sh. Between them the shards run exactly
 # the files a full run does, each one once. A shard always runs and never
 # leaves a stamp, because a share of the suite passing says nothing about the
 # rest of it.
@@ -32,8 +33,8 @@
 # every file, so each shard would still compile all of them — and compiling is
 # where the time goes. flutter_tools compiles test files one at a time, through
 # a single frontend server (the queue in its TestCompiler), whatever
-# `--concurrency` says. On a GitHub runner that was about 1.5 s a file against
-# 0.4 s for the tests in it, and over 617 files most of a 16-minute run.
+# `--concurrency` says. On a GitHub runner DPIP measured about 1.5 s a file
+# against 0.4 s for the tests in it.
 # Splitting the files splits the queue.
 source "$(dirname "${BASH_SOURCE[0]}")/_lib.sh"
 cd "$(repo_root)"
@@ -109,7 +110,7 @@ run_coverage() {
   pinned flutter test --coverage "$@" || return
 
   # The browsable report, where lcov is installed — one `brew install lcov`
-  # away, and CI does not need it because Codecov renders the same numbers. A
+  # away, and CI does not need it because nobody opens pages there. A
   # missing or failing genhtml costs the pages and nothing else. Not for a
   # shard: pages for a quarter of the suite would show three quarters of lib/
   # as untested.

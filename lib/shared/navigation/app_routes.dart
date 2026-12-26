@@ -1,7 +1,7 @@
 /// Central registry of the app's locations.
 ///
-/// Pages do not declare their own path. The router is the only place that
-/// imports a page widget; everything else navigates by what is here.
+/// Pages do not declare their own path. Only `app/` imports a
+/// page widget; everything else navigates by what is here.
 library;
 
 import 'package:quakeneko_pocket/core/window/event_actions.dart';

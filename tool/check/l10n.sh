@@ -78,8 +78,8 @@ if [ -n "$files" ]; then
 import sys
 
 # Characters that make a string literal "user-facing text" rather than data.
-# The '・' KATAKANA MIDDLE DOT (U+30FB) is deliberately EXCLUDED: it's used as a
-# coordinate/data separator (see region_city_page.dart), not display prose.
+# The '・' KATAKANA MIDDLE DOT (U+30FB) is deliberately EXCLUDED: it separates
+# data, and is not display prose.
 def is_display_char(ch):
     o = ord(ch)
     if o == 0x30FB:                       # ・ data separator — allowed

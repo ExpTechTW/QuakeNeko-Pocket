@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fail if pubspec.lock embeds a machine-local path dependency.
 #
-# `pubspec_overrides.yaml` is gitignored for local maplibre fork work, but
+# `pubspec_overrides.yaml` is gitignored for work on a local fork, but
 # `flutter pub get` with it active rewrites maplibre_gl in pubspec.lock to
 # `source: path` + an absolute /Users/... path. Committing that makes CI's
 # `pub get` rewrite the lock back to git → dirty tree → false "codegen stale".
