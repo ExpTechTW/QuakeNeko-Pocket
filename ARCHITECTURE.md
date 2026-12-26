@@ -373,6 +373,23 @@ one of the window it is in. The same widget works on both.
 Tests use `FakeWindow` and `pumpInWindow` from `test/support/`: a scope over a
 fake engine whose settings behave like the store.
 
+## Monitor alerts
+
+`lib/features/events/` tells the user about an earthquake. `MonitorAlerts` holds
+the waiting alerts and belongs to the live `WindowScope`, not to a page, so one
+that comes while the review desk is on screen is in the banner afterwards. The
+app layer makes it once, with a `LocalEventNotifier`.
+
+- **Only the engine's `monitor_alert` is an alert.** Dart never compares a
+  magnitude with the threshold to raise one; it only finds the new events that
+  get no alert, for the softer sound.
+- **`monitor.popup` is the notification's switch here.** On the desktop it raises
+  the window, which a phone does not have.
+- **Only `EventNotifier.request` asks for the permission**, and only when the
+  user turns that setting on. An alert that may not be posted stays a banner.
+- The monitor stops while the app is hidden ([Leaving the
+  screen](#leaving-the-screen)), so nothing is posted from the background.
+
 ## Waveform
 
 `lib/features/wave/` is the live waveform. Presentation depends on the domain
