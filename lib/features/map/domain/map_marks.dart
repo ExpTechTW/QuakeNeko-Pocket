@@ -17,12 +17,6 @@ import 'package:quakeneko_pocket/core/engine/model/stations.dart';
 import 'package:quakeneko_pocket/core/engine/model/workspace_event.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
 
-/// The place [lat], [lon]; null unless both are finite.
-LatLon? placeOf(double? lat, double? lon) =>
-    lat != null && lon != null && lat.isFinite && lon.isFinite
-    ? (lat: lat, lon: lon)
-    : null;
-
 /// Where the event's origin is.
 LatLon? originPlace(EventView? event) =>
     placeOf(event?.origin?.lat, event?.origin?.lon);

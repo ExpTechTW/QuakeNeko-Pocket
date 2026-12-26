@@ -14,13 +14,14 @@ import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
 /// A point on the map, degrees.
 typedef LatLon = ({double lat, double lon});
 
+/// The place [lat], [lon]; null unless both are finite.
+LatLon? placeOf(double? lat, double? lon) =>
+    lat != null && lon != null && lat.isFinite && lon.isFinite
+    ? (lat: lat, lon: lon)
+    : null;
+
 /// Where [station] stands; null when its coordinates are not known.
-LatLon? latLonOf(Station station) {
-  final Station(:lat, :lon) = station;
-  return lat != null && lon != null && lat.isFinite && lon.isFinite
-      ? (lat: lat, lon: lon)
-      : null;
-}
+LatLon? latLonOf(Station station) => placeOf(station.lat, station.lon);
 
 /// Great-circle distance in km, on a sphere of 6371 km.
 double distanceKm(LatLon a, LatLon b) {
