@@ -12,12 +12,12 @@ QuakeNeko 桌面版的手機版:Flutter、**手機只橫向、平板以橫向設
 ```text
 Flutter (lib/)
   app/ core/ shared/ features/<name>/{data,domain,presentation}   ← DPIP 分層,layering.sh 強制
-  core/engine/  EngineHub(監看牆 + 審閱台兩個視窗)、QNFR 影格解碼、指令與通知型別
+  core/engine/  EngineHub(監看牆 + 最多四個審閱台)、QNFR 影格解碼、指令與通知型別
   core/workspace/  頁面狀態:列、選取、時間窗、歷史、濾波、面板(桌面 state/workspace.ts)
         ↕ flutter_rust_bridge (FFI)
 rust/  (crate qnp_bridge)
   依賴 qn-engine(cargo git 依賴,鎖定 rev)
-  移植桌面殼的 hub:一個設定資料庫、一個即時引擎、一個審閱台引擎;
+  移植桌面殼的 hub:一個設定資料庫、一個即時引擎、每個審閱台各一個引擎;
   invoke(視窗, 指令, JSON) 用桌面 Tauri 的指令名稱與參數,frames / notices 轉成 Dart Stream
 ```
 
@@ -111,15 +111,25 @@ QuakeNeko 在 Phase 2 之後改了 184 個 commit:egui 版刪除、介面改成�
 還沒做、往後排:
 
 - 實機:手勢手感、幀率、通知與音效、平板
-- 點通知只會開 App,不會帶到那個事件
-- 3-D 走時表(手機上先關閉)、波形的滑鼠滾輪與觸控板手勢
-- 關於頁沒有列出 Rust crate 的授權;日文、韓文與簡體字串沒有母語者看過
+- 日文、韓文與簡體字串沒有母語者看過
 
-不移植:系統匣、自動更新、GPU 切換、快捷鍵編輯、多視窗位置記憶(手機沒有對應的東西)。
+同一天補上的缺口:
+
+| 項目 | 手機上的做法 |
+|---|---|
+| 多個審閱台 | 最多四個,一次顯示一個;從 `開啟審閱台` 的選單與左上角的名稱切換 |
+| 點通知 | 在監看牆開啟那個事件,App 在前景、背景或沒開都一樣 |
+| 3-D 走時表 | 設定裡的開關,預設關閉;桌面一律自動建立 |
+| 背景監測 | Android 用前景服務,設定裡開啟;iOS 切到背景就停,設定頁會說明 |
+| 快捷鍵、滑鼠、觸控板 | 實體鍵盤的快捷鍵可以改;波形、連續記錄圖與地圖都能用滑鼠與觸控板 |
+| 檔案 | 從別的 App 拖進來(iPad、Android);整個資料夾匯入儀器響應 |
+| 授權 | 關於頁列出 Rust crate 的授權 |
+
+不移植:系統匣、自動更新、GPU 切換、多視窗位置記憶(手機沒有對應的東西)。
 
 ### Phase 4 — 背景與發布
 
-- 背景策略:Android 前景服務、iOS 背景限制;背景時的警報通知
+- iOS 背景:系統不讓 App 一直連線,要警報就得由伺服器推播
 - 體積:PhaseNet、3-D 速度表、GFS1 改為首次使用時下載
 - `release.yml`:snapshot → Play internal track / TestFlight
 - 第一次上架前:Rust 升到 1.101(Cargo `trim-paths` 在這版穩定),`rust/Cargo.toml` 加
