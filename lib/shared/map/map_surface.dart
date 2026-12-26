@@ -185,7 +185,6 @@ class _MapLibreSurfaceState extends State<_MapLibreSurface> {
       // Nothing uses the plugin's own annotations: without them a new style is
       // ready sooner.
       annotationOrder: const [],
-      annotationConsumeTapEvents: const [],
       // The map writes who made its data itself, where it is always read. The
       // plugin cannot switch its button off, so it goes past the edge.
       attributionButtonPosition: AttributionButtonPosition.bottomRight,
