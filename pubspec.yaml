@@ -12,6 +12,8 @@ environment:
   sdk: ^3.13.0
 
 dependencies:
+  # The monitor's two sounds. They are made in Dart, so there is no asset.
+  audioplayers: ^6.8.1
   # The system's file picker: waveform and response files, settings backups.
   file_selector: ^1.1.0
   flutter:
