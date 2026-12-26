@@ -325,7 +325,7 @@ class _ResponsesSectionState extends State<ResponsesSection> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 4,
     children: [
-      const QnSeparator(),
+      const QnDivider(),
       QnTextField(
         controller: _query,
         semanticLabel: l10n.responsesSearchPlaceholder,

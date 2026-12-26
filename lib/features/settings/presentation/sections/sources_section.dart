@@ -175,7 +175,7 @@ class _SourcesSectionState extends State<SourcesSection> {
               ),
           ],
         ),
-        const QnSeparator(),
+        const QnDivider(),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,

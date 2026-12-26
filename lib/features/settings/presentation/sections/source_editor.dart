@@ -319,7 +319,7 @@ class _SourceEditorState extends State<SourceEditor> {
             message: detail,
             level: ok ? StatusLevel.ok : StatusLevel.danger,
           ),
-        const QnSeparator(),
+        const QnDivider(),
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           spacing: 6,

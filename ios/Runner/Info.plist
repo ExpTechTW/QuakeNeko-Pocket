@@ -18,6 +18,12 @@
 	     languages are in InfoPlist.xcstrings. -->
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Saves the reports and maps you share as images.</string>
+	<!-- The Files app shows the saved events: Documents holds nothing else. The
+	     settings, with their webhook addresses, are in Application Support. -->
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>

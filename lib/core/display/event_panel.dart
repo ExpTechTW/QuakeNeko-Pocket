@@ -7,6 +7,7 @@
 library;
 
 import 'package:quakeneko_pocket/core/display/event_format.dart';
+import 'package:quakeneko_pocket/core/display/shown_path.dart';
 import 'package:quakeneko_pocket/core/engine/model/commands.dart';
 import 'package:quakeneko_pocket/core/engine/model/config.dart';
 import 'package:quakeneko_pocket/core/engine/model/event.dart';
@@ -515,6 +516,9 @@ String? messageText(
         farModel: far,
       );
     }
+  }
+  if (args['path'] case final path?) {
+    args = {...args, 'path': shownPath(path)};
   }
   final text = desktopText(l10n, key, args) ?? key;
   return text.isEmpty ? null : text;

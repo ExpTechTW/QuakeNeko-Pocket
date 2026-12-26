@@ -204,6 +204,16 @@ class QnSectionHeader extends StatelessWidget {
   }
 }
 
+/// The line between two groups of a column.
+class QnDivider extends StatelessWidget {
+  /// A line as wide as the column.
+  const QnDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Divider(height: 1, thickness: 1, color: context.qnColors.border);
+}
+
 /// The line between two groups of a bar.
 class QnSeparator extends StatelessWidget {
   /// An upright line.

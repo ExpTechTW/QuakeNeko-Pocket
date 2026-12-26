@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:quakeneko_pocket/core/display/event_format.dart';
+import 'package:quakeneko_pocket/core/display/shown_path.dart';
 import 'package:quakeneko_pocket/core/engine/engine_commands.dart';
 import 'package:quakeneko_pocket/core/engine/session/config_mirror.dart';
 import 'package:quakeneko_pocket/core/engine/session/engine_session.dart';
@@ -143,4 +144,5 @@ class _GeneralSectionState extends State<GeneralSection> {
   }
 }
 
-String _path(String? path) => path == null || path.isEmpty ? dash : path;
+String _path(String? path) =>
+    path == null || path.isEmpty ? dash : shownPath(path);
