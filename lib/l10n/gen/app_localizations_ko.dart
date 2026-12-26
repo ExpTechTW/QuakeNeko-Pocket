@@ -397,7 +397,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get axisPsdCounts => 'PSD (dB re 1 count²/Hz)';
 
   @override
-  String get backgroundJobNote => '앱을 벗어나면 진행 중인 작업이 일시 중지됩니다';
+  String get backgroundJobNote => '앱을 벗어나면 진행 중인 작업이 일시 중지될 수 있습니다';
 
   @override
   String get backgroundMonitorNote =>
@@ -407,9 +407,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get backgroundPaused => '앱이 백그라운드에 있는 동안 실시간 감시가 일시 중지됩니다';
 
   @override
-  String backgroundResuming({required Object age}) {
-    return '다시 연결하여 $age 동안의 데이터를 채우는 중…';
-  }
+  String get backgroundResuming =>
+      '다시 연결하는 중… 10분 넘게 벗어나 있었다면 그 사이의 실시간 데이터는 채워지지 않습니다';
 
   @override
   String backupApplied({required Object n}) {

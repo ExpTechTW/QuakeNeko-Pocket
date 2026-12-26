@@ -404,7 +404,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get axisPsdCounts => 'PSD (dB re 1 count²/Hz)';
 
   @override
-  String get backgroundJobNote => 'Leaving the app pauses the running job';
+  String get backgroundJobNote =>
+      'A running job may pause after you leave the app';
 
   @override
   String get backgroundMonitorNote =>
@@ -415,9 +416,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Live monitoring pauses while the app is in the background';
 
   @override
-  String backgroundResuming({required Object age}) {
-    return 'Reconnecting and filling in the last $age…';
-  }
+  String get backgroundResuming =>
+      'Reconnecting… after more than 10 minutes away, the live data in between is not fetched';
 
   @override
   String backupApplied({required Object n}) {

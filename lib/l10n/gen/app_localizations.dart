@@ -779,7 +779,7 @@ abstract class AppLocalizations {
   /// background.job_note (Pocket only)
   ///
   /// In en, this message translates to:
-  /// **'Leaving the app pauses the running job'**
+  /// **'A running job may pause after you leave the app'**
   String get backgroundJobNote;
 
   /// background.monitor_note (Pocket only)
@@ -797,8 +797,8 @@ abstract class AppLocalizations {
   /// background.resuming (Pocket only)
   ///
   /// In en, this message translates to:
-  /// **'Reconnecting and filling in the last {age}…'**
-  String backgroundResuming({required Object age});
+  /// **'Reconnecting… after more than 10 minutes away, the live data in between is not fetched'**
+  String get backgroundResuming;
 
   /// backup.applied
   ///

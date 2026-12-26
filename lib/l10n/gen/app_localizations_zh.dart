@@ -396,7 +396,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get axisPsdCounts => 'PSD（dB re 1 count²/Hz）';
 
   @override
-  String get backgroundJobNote => '离开 App 会暂停进行中的任务';
+  String get backgroundJobNote => '离开 App 后，进行中的任务可能会暂停';
 
   @override
   String get backgroundMonitorNote => '自动监测只在 App 打开时运行；切到后台或锁定屏幕后会停止，也不会通知。';
@@ -405,9 +405,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backgroundPaused => 'App 在后台时，实时监视会暂停';
 
   @override
-  String backgroundResuming({required Object age}) {
-    return '正在重新连接，并补回 $age 的数据…';
-  }
+  String get backgroundResuming => '重新连接中…离开超过 10 分钟时，中间的实时数据不会补回';
 
   @override
   String backupApplied({required Object n}) {
@@ -5700,7 +5698,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get axisPsdCounts => 'PSD（dB re 1 count²/Hz）';
 
   @override
-  String get backgroundJobNote => '離開 App 會暫停進行中的工作';
+  String get backgroundJobNote => '離開 App 後，進行中的工作可能會暫停';
 
   @override
   String get backgroundMonitorNote => '自動監測只在 App 開著時運作；切到背景或鎖定螢幕後會停止，也不會通知。';
@@ -5709,9 +5707,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get backgroundPaused => 'App 在背景時，即時監看會暫停';
 
   @override
-  String backgroundResuming({required Object age}) {
-    return '重新連線中，正在補回 $age 的資料…';
-  }
+  String get backgroundResuming => '重新連線中…離開超過 10 分鐘時，中間的即時資料不會補回';
 
   @override
   String backupApplied({required Object n}) {

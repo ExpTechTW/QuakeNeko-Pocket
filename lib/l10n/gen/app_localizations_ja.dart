@@ -396,7 +396,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get axisPsdCounts => 'PSD (dB re 1 count²/Hz)';
 
   @override
-  String get backgroundJobNote => 'アプリを離れると実行中の処理は一時停止します';
+  String get backgroundJobNote => 'アプリを離れると、実行中の処理が一時停止することがあります';
 
   @override
   String get backgroundMonitorNote =>
@@ -406,9 +406,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backgroundPaused => 'アプリがバックグラウンドにある間、リアルタイム監視は一時停止します';
 
   @override
-  String backgroundResuming({required Object age}) {
-    return '再接続して $age 分のデータを補完しています…';
-  }
+  String get backgroundResuming => '再接続中…10分以上離れていた場合、その間のリアルタイムデータは補完されません';
 
   @override
   String backupApplied({required Object n}) {
