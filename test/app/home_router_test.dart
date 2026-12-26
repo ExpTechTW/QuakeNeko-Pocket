@@ -9,6 +9,7 @@ import 'package:quakeneko_pocket/features/wave/domain/default_channels.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/wave_channel_panel.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/wave_controller.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
+import 'package:quakeneko_pocket/shared/ui/buttons.dart';
 
 import '../core/engine/fake_engine_hub.dart';
 import '../features/wave/fake_wave_feed.dart';
@@ -98,6 +99,11 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
+    // A phone opens with the waves alone; the list is behind its rail.
+    expect(find.byType(WaveChannelPanel), findsNothing);
+    await tester.tap(find.byIcon(Icons.sensors));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
     final panel = tester.getRect(find.byType(WaveChannelPanel));
     expect(defaultChannels, hasLength(8));
     for (final nslc in defaultChannels) {
@@ -106,8 +112,9 @@ void main() {
       expect(row.bottom, lessThanOrEqualTo(panel.bottom));
     }
     final gear = tester.getRect(
-      find.widgetWithIcon(IconButton, Icons.settings_outlined),
+      find.widgetWithIcon(QnButton, Icons.settings_outlined),
     );
-    expect(gear.right, closeTo(874 - 62, 1));
+    // Clear of the notch, at the end of the bar.
+    expect(gear.right, closeTo(874 - 62 - 8, 1));
   });
 }

@@ -20,6 +20,10 @@ void main() {
     await tester.pump();
 
     expect(store.getString(SettingKeys.themeMode), SettingKeys.themeDark);
+    // "Follow system" is stored too: absent means dark.
+    await tester.tap(find.text(l10n.settingsThemeSystem).last);
+    await tester.pump();
+    expect(store.getString(SettingKeys.themeMode), SettingKeys.themeSystem);
   });
 
   testWidgets('each language can be chosen, and following the system again', (
@@ -27,14 +31,18 @@ void main() {
   ) async {
     final store = SettingsStore.inMemory();
     final l10n = await _show(tester, store);
+    Future<void> choose(String label) async {
+      await tester.tap(find.byIcon(Icons.arrow_drop_down).first);
+      await tester.pump();
+      await tester.tap(find.text(label).last);
+      await tester.pump();
+    }
 
     for (final language in AppLanguage.values) {
-      await tester.tap(find.text(language.label(l10n)));
-      await tester.pump();
+      await choose(language.label(l10n));
       expect(store.getString(SettingKeys.locale), language.tag);
     }
-    await tester.tap(find.text(l10n.settingsLanguageSystem));
-    await tester.pump();
+    await choose(l10n.settingsLanguageSystem);
     expect(store.getString(SettingKeys.locale), isNull);
   });
 }

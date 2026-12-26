@@ -30,12 +30,15 @@ abstract final class SettingKeys {
   /// Absent means follow the system.
   static const SettingKey<String> locale = SettingKey<String>._('app.locale');
 
-  /// Selected theme mode (`light` or `dark`).
+  /// Selected theme mode (`dark`, `light` or `system`).
   ///
-  /// Absent means follow the system.
+  /// Absent means dark, the default.
   static const SettingKey<String> themeMode = SettingKey<String>._(
     'app.themeMode',
   );
+
+  /// Stored [themeMode] value for following the system.
+  static const String themeSystem = 'system';
 
   /// Stored [themeMode] value for the light theme.
   static const String themeLight = 'light';

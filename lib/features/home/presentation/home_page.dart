@@ -1,27 +1,28 @@
-/// Landscape shell: a thin status bar, a channel list, and a waveform pane.
+/// The monitor wall: the shell around the waveform, with the channel list as
+/// its left panel.
 ///
-/// The three panes are slots. Home does not import the waveform feature;
-/// the router is what fills them. When the window is taller than it is wide
-/// (Android 16 can ignore the landscape lock on large screens), the two
-/// panes stack so nothing overflows.
+/// The panes are slots. Home does not import the waveform feature; the router
+/// is what fills them.
 library;
-
-import 'dart:math' show min;
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:quakeneko_pocket/core/engine/engine_info.dart';
+import 'package:quakeneko_pocket/core/realtime/app_time.dart';
+import 'package:quakeneko_pocket/core/workspace/workspace_controller.dart';
+import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 import 'package:quakeneko_pocket/shared/navigation/app_routes.dart';
-
-/// Preferred width of the channel list on a landscape window.
-const double _channelPanelWidth = 280;
+import 'package:quakeneko_pocket/shared/shell/fitting_row.dart';
+import 'package:quakeneko_pocket/shared/shell/top_bar.dart';
+import 'package:quakeneko_pocket/shared/shell/workspace_shell.dart';
+import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
 /// Home: status, channels, waveform.
-class HomePage extends StatelessWidget {
-  /// [statusTrailing] follows the engine version. Settings stays at the
-  /// trailing edge. [sidePanel] is the channel list. [mainPanel] is the waveform.
+class HomePage extends StatefulWidget {
+  /// [statusTrailing] is the connection summary. [sidePanel] is the channel
+  /// list. [mainPanel] is the waveform.
   const HomePage({
     super.key,
     required this.statusTrailing,
@@ -39,86 +40,88 @@ class HomePage extends StatelessWidget {
   final Widget mainPanel;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final status = _StatusBar(
-              label: l10n,
-              engineVersion: context.watch<EngineInfo>().engineVersion,
-              trailing: statusTrailing,
-            );
-            if (constraints.maxWidth < constraints.maxHeight) {
-              return Column(
-                children: [
-                  status,
-                  Expanded(child: sidePanel),
-                  Expanded(flex: 2, child: mainPanel),
-                ],
-              );
-            }
-            final panelWidth = min(_channelPanelWidth, constraints.maxWidth);
-            return Column(
-              children: [
-                status,
-                Expanded(
-                  child: Row(
-                    children: [
-                      SizedBox(width: panelWidth, child: sidePanel),
-                      Expanded(child: mainPanel),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
+  State<HomePage> createState() => _HomePageState();
 }
 
-class _StatusBar extends StatelessWidget {
-  const _StatusBar({
-    required this.label,
-    required this.engineVersion,
-    required this.trailing,
-  });
+class _HomePageState extends State<HomePage> {
+  WorkspaceController? _workspace;
 
-  final AppLocalizations label;
-  final String engineVersion;
-  final Widget trailing;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Once: after that the folds are the user's, and turning the screen does
+    // not change them. A phone starts with the waves alone; three columns do
+    // not fit it.
+    _workspace ??= WorkspaceController(
+      initial: WorkspaceState.monitor(
+        folded: ShellMode.of(MediaQuery.sizeOf(context)) == ShellMode.phone,
+      ).copyWith.left(tab: LeftTab.channels),
+      now: () => AppTime.utc.microsecondsSinceEpoch / 1e6,
+    );
+  }
+
+  @override
+  void dispose() {
+    _workspace?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.labelLarge;
-    return Row(
-      children: [
-        const SizedBox(width: 12),
-        Text(
-          label.appName,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: style,
+    final l10n = AppLocalizations.of(context);
+    final text = context.qnText;
+    void openSettings() => context.pushNamed(AppRoutes.settings);
+    return WorkspaceShell(
+      workspace: _workspace!,
+      labels: ShellLabels(
+        collapseLeft: l10n.panelCollapse,
+        expandLeft: l10n.panelExpand,
+        collapseRight: l10n.eventpanelCollapse,
+        expandRight: l10n.eventpanelExpand,
+      ),
+      topBar: TopBarFrame(
+        moreLabel: l10n.waveToolbarMore,
+        brand: Text(l10n.appName, maxLines: 1, style: text.uiStrong),
+        role: widget.statusTrailing,
+        tools: FittingGroup(
+          id: TopBarGroup.tools,
+          child: QnButton.icon(
+            icon: Icons.settings_outlined,
+            tooltip: l10n.actionSettings,
+            onPressed: openSettings,
+          ),
+          entries: (context) => [
+            QnMenuItem(
+              label: l10n.actionSettings,
+              icon: Icons.settings_outlined,
+              onPressed: openSettings,
+            ),
+          ],
         ),
-        const SizedBox(width: 12),
-        Text(
-          label.engineVersion(version: engineVersion),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: style,
+      ),
+      statusBar: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            l10n.engineVersion(
+              version: context.watch<EngineInfo>().engineVersion,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.microMuted,
+          ),
         ),
-        const SizedBox(width: 12),
-        trailing,
-        const Spacer(),
-        IconButton(
-          tooltip: label.actionSettings,
-          onPressed: () => context.pushNamed(AppRoutes.settings),
-          icon: const Icon(Icons.settings_outlined),
+      ),
+      leftTabs: [
+        ShellTab(
+          id: LeftTab.channels,
+          label: l10n.panelChannels,
+          icon: Icons.sensors,
+          builder: (context, {required visible}) => widget.sidePanel,
         ),
       ],
+      center: widget.mainPanel,
     );
   }
 }

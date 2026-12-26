@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:quakeneko_pocket/app/router/app_router.dart';
+import 'package:quakeneko_pocket/app/theme/qn_theme.dart';
 import 'package:quakeneko_pocket/core/di/core_providers.dart';
 import 'package:quakeneko_pocket/core/di/shared_deps.dart';
 import 'package:quakeneko_pocket/core/settings/setting_keys.dart';
@@ -12,9 +13,6 @@ import 'package:quakeneko_pocket/features/wave/data/wave_repository.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/wave_providers.dart';
 import 'package:quakeneko_pocket/l10n/app_language.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
-
-/// Seed for the Material 3 colour schemes.
-const Color _seed = Color(0xFF1F4B99);
 
 /// The root widget of the application.
 class QnpApp extends StatelessWidget {
@@ -36,8 +34,8 @@ class QnpApp extends StatelessWidget {
           return MaterialApp.router(
             onGenerateTitle: (context) => AppLocalizations.of(context).appName,
             debugShowCheckedModeBanner: false,
-            theme: _theme(Brightness.light),
-            darkTheme: _theme(Brightness.dark),
+            theme: qnThemeData(brightness: Brightness.light),
+            darkTheme: qnThemeData(brightness: Brightness.dark),
             themeMode: _themeModeOf(settings),
             locale: AppLanguage.fromTag(settings.getString(SettingKeys.locale))
                 ?.locale,
@@ -52,21 +50,12 @@ class QnpApp extends StatelessWidget {
   }
 }
 
-/// Material 3 theme for [brightness].
-///
-/// `useMaterial3` defaults to true. The constructor argument is deprecated, so
-/// the scheme comes from [ColorScheme.fromSeed] and the flag is left alone.
-ThemeData _theme(Brightness brightness) {
-  return ThemeData(
-    brightness: brightness,
-    colorScheme: ColorScheme.fromSeed(seedColor: _seed, brightness: brightness),
-  );
-}
-
+/// Dark until the user says otherwise, as on the desktop: a monitor is watched
+/// at night, and a system that switches at sunrise should not switch it.
 ThemeMode _themeModeOf(SettingsStore settings) {
   return switch (settings.getString(SettingKeys.themeMode)) {
     SettingKeys.themeLight => ThemeMode.light,
-    SettingKeys.themeDark => ThemeMode.dark,
-    _ => ThemeMode.system,
+    SettingKeys.themeSystem => ThemeMode.system,
+    _ => ThemeMode.dark,
   };
 }
