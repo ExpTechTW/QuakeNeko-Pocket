@@ -102,6 +102,21 @@ final class WaveMark {
   /// The model's, 0 to 1.
   final double? probability;
 
+  /// The same pick somewhere else, while a finger moves it.
+  WaveMark at(double time) => WaveMark(
+    id: id,
+    nslc: nslc,
+    phase: phase,
+    time: time,
+    owner: owner,
+    polarity: polarity,
+    weight: weight,
+    eventId: eventId,
+    number: number,
+    method: method,
+    probability: probability,
+  );
+
   /// `NET.STA`.
   String get station => stationOf(nslc);
 
@@ -145,11 +160,13 @@ List<WaveMark> waveMarks(EventView event, PickDisplay display) {
 /// same arrival, seconds.
 const double _sameArrivalS = 0.5;
 
-/// The automatic picks that no marker of [shown] stands for already: one of
-/// the same id, or of the same station and phase within half a second.
+/// The live monitor's picks that no marker of [shown] stands for already: one
+/// of the same id, or of the same station and phase within half a second. With
+/// [PickDisplay.current] only those of a monitor event.
 List<WaveMark> autoMarks(
   Iterable<MonitorPickItem> picks,
   Iterable<WaveMark> shown,
+  PickDisplay display,
 ) {
   final ids = {for (final mark in shown) mark.id};
   final times = <String, List<double>>{};
@@ -158,9 +175,10 @@ List<WaveMark> autoMarks(
   }
   return [
     for (final pick in picks)
-      if (!ids.contains(pick.id) &&
+      if ((display == PickDisplay.all || pick.autoId != null) &&
+          !ids.contains(pick.id) &&
           !(times['${stationOf(pick.nslc)} ${pick.phase}'] ?? const []).any(
-            (time) => (time - pick.time).abs() < _sameArrivalS,
+            (time) => (time - pick.time).abs() <= _sameArrivalS,
           ))
         WaveMark.auto(pick),
   ];

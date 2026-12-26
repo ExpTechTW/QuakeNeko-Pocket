@@ -190,15 +190,28 @@ void main() {
 
     test('is left out when a marker stands for it already', () {
       final shown = waveMarks(_workspace(), PickDisplay.all);
-      final marks = autoMarks([
-        _auto('a', 'S', 500),
-        _auto('near', 'P', 100.4),
-        _auto('far', 'P', 101),
-        _auto('phase', 'S', 100),
-        _auto('station', 'P', 100, nslc: 'TW.YULB..BHZ'),
-      ], shown);
+      final marks = autoMarks(
+        [
+          _auto('a', 'S', 500),
+          _auto('near', 'P', 100.4),
+          _auto('far', 'P', 101),
+          _auto('phase', 'S', 100),
+          _auto('station', 'P', 100, nslc: 'TW.YULB..BHZ'),
+        ],
+        shown,
+        PickDisplay.all,
+      );
       expect(marks.map((mark) => mark.id), ['far', 'phase', 'station']);
     });
+  });
+
+  test('an automatic pick of no event is hidden with the others', () {
+    final picks = [_auto('own', 'P', 1, autoId: 'qn-a'), _auto('none', 'P', 2)];
+    List<String> shown(PickDisplay display) => [
+      for (final mark in autoMarks(picks, const [], display)) mark.id,
+    ];
+    expect(shown(PickDisplay.all), ['own', 'none']);
+    expect(shown(PickDisplay.current), ['own']);
   });
 
   test('a row shows what is in the window, and every arrival', () {
