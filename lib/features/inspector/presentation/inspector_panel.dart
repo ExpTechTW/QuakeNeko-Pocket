@@ -37,7 +37,8 @@ final EventView _waiting = EventView.empty.copyWith.prerequisites(
 /// one under another, and the lists of events.
 ///
 /// Each section folds, in the workspace's `eventPanel.open`. A request in
-/// `inspectorReveal` scrolls to its section, once.
+/// `inspectorReveal` scrolls to its section, and stays with it through the job
+/// it was made for: results that come in above would push it off a phone.
 class InspectorPanel extends StatefulWidget {
   /// The column.
   const InspectorPanel({
@@ -65,6 +66,12 @@ class _InspectorPanelState extends State<InspectorPanel> {
   };
   int? _revealed;
 
+  /// The section to stay with, until its job ends or the user scrolls.
+  EventSection? _held;
+
+  /// Whether the job of [_held] has been seen to run.
+  bool _heldRan = false;
+
   /// Under this height the lists of events scroll with the steps: pinned to the
   /// bottom they would leave a phone's steps a strip.
   static const double _pinsEventsFrom = 520;
@@ -79,9 +86,32 @@ class _InspectorPanelState extends State<InspectorPanel> {
   void _reveal(InspectorReveal reveal) {
     if (reveal.seq == _revealed) return;
     _revealed = reveal.seq;
+    _held = reveal.section;
+    _heldRan = false;
+    _scrollTo(
+      reveal.section,
+      // Done, so that a column drawn anew does not scroll again.
+      then: () => context.read<WorkspaceController>().clearReveal(reveal.seq),
+    );
+  }
+
+  /// Keeps [_held] in view after a change of the event, whose job is [pending].
+  void _hold(String? pending) {
+    final held = _held;
+    if (held == null) return;
+    if (pending != null) {
+      _heldRan = true;
+    } else if (_heldRan) {
+      _held = null;
+    }
+    if (_heldRan) _scrollTo(held);
+  }
+
+  /// Scrolls to [id] once this frame is drawn.
+  void _scrollTo(EventSection id, {VoidCallback? then}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final section = _sections[reveal.section]?.currentContext;
+      final section = _sections[id]?.currentContext;
       final viewport = _viewport.currentContext?.findRenderObject();
       if (section?.findRenderObject() case final RenderBox box
           when viewport is RenderBox && _scroll.hasClients) {
@@ -98,8 +128,7 @@ class _InspectorPanelState extends State<InspectorPanel> {
           ),
         );
       }
-      // Done, so that a column drawn anew does not scroll again.
-      context.read<WorkspaceController>().clearReveal(reveal.seq);
+      then?.call();
     });
   }
 
@@ -118,6 +147,7 @@ class _InspectorPanelState extends State<InspectorPanel> {
       (workspace) => workspace.state.inspectorReveal,
     );
     if (reveal != null) _reveal(reveal);
+    _hold(event.pending);
     final rows = eventListRows(event);
     final screen = MediaQuery.sizeOf(context).height;
 
@@ -206,12 +236,18 @@ class _InspectorPanelState extends State<InspectorPanel> {
             children: [
               _Status(event),
               Expanded(
-                child: SingleChildScrollView(
-                  key: _viewport,
-                  controller: _scroll,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [...steps, if (!pinned) events],
+                child: NotificationListener<UserScrollNotification>(
+                  onNotification: (_) {
+                    _held = null;
+                    return false;
+                  },
+                  child: SingleChildScrollView(
+                    key: _viewport,
+                    controller: _scroll,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [...steps, if (!pinned) events],
+                    ),
                   ),
                 ),
               ),

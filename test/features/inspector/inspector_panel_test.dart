@@ -193,6 +193,47 @@ void main() {
       await update(tester, fullEvent());
       expect(tester.getTopLeft(title).dy, after);
     });
+
+    testWidgets('stay in view while their job fills the ones above', (
+      tester,
+    ) async {
+      const bare = {
+        'origin': null,
+        'picks': <Object?>[],
+        'magnitudes': <Object?>[],
+      };
+      const phone = Size(874, 402);
+      await show(tester, event: bare, size: phone, width: 340);
+      final title = find.text(l10n.inspectorStepLocate);
+      void inView() =>
+          expect(tester.getTopLeft(title).dy, inInclusiveRange(0, 380));
+      workspace().revealSection(EventSection.locate);
+      await tester.pump();
+      await tester.pump();
+      inView();
+      await update(tester, {...bare, 'pending': 'picking'});
+      inView();
+      await update(tester, fullEvent({'pending': 'locating'}));
+      await tester.pump();
+      inView();
+      await update(tester, fullEvent());
+      await tester.pump();
+      inView();
+      // The job is over: the column stays where it is from now on.
+      final offset = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .pixels;
+      await update(tester, bare);
+      await update(tester, fullEvent());
+      expect(
+        tester
+            .state<ScrollableState>(find.byType(Scrollable).first)
+            .position
+            .pixels,
+        lessThanOrEqualTo(offset),
+      );
+    });
   });
 
   group('the location step', () {
