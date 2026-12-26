@@ -631,8 +631,9 @@ class _PanelState extends State<_Panel> {
     ShellTab<Object> tab, {
     required bool visible,
   }) => Offstage(
-    // Lets a list come back to where it was scrolled.
-    key: PageStorageKey((widget.isLeft, tab.id)),
+    // Not a storage key: every list in the tab would share one position. A tab
+    // keeps its own with `QnKeepScroll`.
+    key: ValueKey((widget.isLeft, tab.id)),
     offstage: !visible,
     child: TickerMode(
       enabled: visible,

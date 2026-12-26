@@ -73,20 +73,25 @@ class DataTab extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              // Each source keeps its own scroll position.
+            // Each source keeps its own scroll position.
+            child: QnKeepScroll(
               key: ValueKey(desk.source),
-              padding: const EdgeInsets.all(8),
-              child: switch (desk.source) {
-                DeskSource.history => HistoryQueryView(
-                  query: controller.history,
-                  map: map,
+              id: desk.source,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(8),
+                child: QnOwnScroll(
+                  child: switch (desk.source) {
+                    DeskSource.history => HistoryQueryView(
+                      query: controller.history,
+                      map: map,
+                    ),
+                    DeskSource.file => FileImportView(
+                      files: controller.files,
+                      pickFiles: pickFiles,
+                    ),
+                  },
                 ),
-                DeskSource.file => FileImportView(
-                  files: controller.files,
-                  pickFiles: pickFiles,
-                ),
-              },
+              ),
             ),
           ),
         ],

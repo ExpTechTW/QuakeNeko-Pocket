@@ -6,6 +6,7 @@ import 'package:quakeneko_pocket/core/workspace/workspace_controller.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
 import 'package:quakeneko_pocket/features/inspector/presentation/auto_locate_controller.dart';
 import 'package:quakeneko_pocket/features/inspector/presentation/event_detail_cards.dart';
+import 'package:quakeneko_pocket/features/inspector/presentation/event_table.dart';
 import 'package:quakeneko_pocket/features/inspector/presentation/inspector_panel.dart';
 import 'package:quakeneko_pocket/l10n/app_language.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
@@ -194,7 +195,65 @@ void main() {
       expect(tester.getTopLeft(title).dy, after);
     });
 
-    testWidgets('stay in view while their job fills the ones above', (
+    testWidgets(
+      'come back scrolled as they were, and their tables at the top',
+      (tester) async {
+        final shown = ValueNotifier(true);
+        addTearDown(shown.dispose);
+        window = FakeWindow(mode: WindowMode.desk);
+        autoLocate = AutoLocateController.attach(window.scope);
+        l10n = await pumpInWindow(
+          tester,
+          window,
+          Material(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: SizedBox(
+                width: 340,
+                child: ValueListenableBuilder(
+                  valueListenable: shown,
+                  builder: (context, open, _) => open
+                      ? InspectorPanel(
+                          autoLocate: autoLocate,
+                          events: const Text('the lists'),
+                        )
+                      : const SizedBox(),
+                ),
+              ),
+            ),
+          ),
+          size: const Size(874, 402),
+        );
+        await update(tester, fullEvent());
+        ScrollPosition column() => tester
+            .state<ScrollableState>(
+              find
+                  .ancestor(
+                    of: find.text(l10n.inspectorStepLocate),
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+            )
+            .position;
+        final inside = find.descendant(
+          of: find.byType(EventTable),
+          matching: find.byType(Scrollable),
+        );
+        column().jumpTo(150);
+        await tester.pump();
+        shown.value = false;
+        await tester.pump();
+        shown.value = true;
+        await tester.pump();
+        expect(column().pixels, 150);
+        expect(inside, findsAtLeast(2));
+        for (final table in tester.stateList<ScrollableState>(inside)) {
+          expect(table.position.pixels, 0);
+        }
+      },
+    );
+
+    testWidgets('stay in view while results fill the ones above', (
       tester,
     ) async {
       const bare = {
@@ -219,20 +278,23 @@ void main() {
       await update(tester, fullEvent());
       await tester.pump();
       inView();
-      // The job is over: the column stays where it is from now on.
-      final offset = tester
-          .state<ScrollableState>(find.byType(Scrollable).first)
-          .position
-          .pixels;
+      // The figures after the last job come in late.
       await update(tester, bare);
       await update(tester, fullEvent());
-      expect(
-        tester
-            .state<ScrollableState>(find.byType(Scrollable).first)
-            .position
-            .pixels,
-        lessThanOrEqualTo(offset),
-      );
+      await tester.pump();
+      inView();
+      // The user scrolls away, and stays there.
+      await tester.drag(find.byType(InspectorPanel), const Offset(0, 120));
+      await tester.pump(const Duration(seconds: 1));
+      double offset() => tester
+          .state<ScrollableState>(
+            find.ancestor(of: title, matching: find.byType(Scrollable)).first,
+          )
+          .position
+          .pixels;
+      final after = offset();
+      await update(tester, fullEvent({'pending': 'locating'}));
+      expect(offset(), after);
     });
   });
 

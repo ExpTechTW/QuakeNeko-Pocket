@@ -312,57 +312,61 @@ class _StationsTabState extends State<StationsTab> {
                     : null,
               ),
             },
-            anchor: (context, _) => CustomScrollView(
-              key: _list,
-              controller: _scroll,
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              slivers: [
-                if (health != null)
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: HealthSummary(
-                        counts: healthCounts(health),
-                        filter: _level,
-                        onLevel: (level) => setState(
-                          () => _level = toggleHealthFilter(_level, level),
-                        ),
-                      ),
-                    ),
-                  ),
-                if (_live)
-                  if (availableStationCount(state.sources) case final count
-                      when count > 0)
+            anchor: (context, _) => QnKeepScroll(
+              id: 'stations',
+              child: CustomScrollView(
+                key: _list,
+                controller: _scroll,
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                slivers: [
+                  if (health != null)
                     SliverToBoxAdapter(
-                      child: _BrowseButton(
-                        count: count,
-                        onPressed: () => unawaited(
-                          showServerStations(
-                            context,
-                            engine: _scope.window,
-                            workspace: _scope.workspace,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: HealthSummary(
+                          counts: healthCounts(health),
+                          filter: _level,
+                          onLevel: (level) => setState(
+                            () => _level = toggleHealthFilter(_level, level),
                           ),
                         ),
                       ),
                     ),
-                if (rows.isEmpty)
-                  SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: QnEmptyState(
-                      message: input.narrowing
-                          ? l10n.sourcesNoMatch
-                          : l10n.sourcesNoStations,
+                  if (_live)
+                    if (availableStationCount(state.sources) case final count
+                        when count > 0)
+                      SliverToBoxAdapter(
+                        child: _BrowseButton(
+                          count: count,
+                          onPressed: () => unawaited(
+                            showServerStations(
+                              context,
+                              engine: _scope.window,
+                              workspace: _scope.workspace,
+                            ),
+                          ),
+                        ),
+                      ),
+                  if (rows.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: QnEmptyState(
+                        message: input.narrowing
+                            ? l10n.sourcesNoMatch
+                            : l10n.sourcesNoStations,
+                      ),
+                    )
+                  else
+                    SliverList.builder(
+                      itemCount: rows.length,
+                      itemBuilder: (context, index) => KeyedSubtree(
+                        key: ValueKey(rows[index].key),
+                        child: _tile(l10n, rows[index], shown),
+                      ),
                     ),
-                  )
-                else
-                  SliverList.builder(
-                    itemCount: rows.length,
-                    itemBuilder: (context, index) => KeyedSubtree(
-                      key: ValueKey(rows[index].key),
-                      child: _tile(l10n, rows[index], shown),
-                    ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

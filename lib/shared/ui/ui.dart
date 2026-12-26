@@ -4,6 +4,7 @@ library;
 export 'package:quakeneko_pocket/app/theme/qn_theme.dart';
 export 'package:quakeneko_pocket/shared/ui/buttons.dart';
 export 'package:quakeneko_pocket/shared/ui/fields.dart';
+export 'package:quakeneko_pocket/shared/ui/keep_scroll.dart';
 export 'package:quakeneko_pocket/shared/ui/list_row.dart';
 export 'package:quakeneko_pocket/shared/ui/menu.dart';
 export 'package:quakeneko_pocket/shared/ui/modal.dart';

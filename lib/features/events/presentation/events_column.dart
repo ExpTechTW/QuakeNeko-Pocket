@@ -397,16 +397,21 @@ class LiveEventLists extends StatelessWidget {
   final OnReviewEvent onReview;
 
   @override
-  Widget build(BuildContext context) => CustomScrollView(
-    key: PageStorageKey(group),
-    slivers: [
-      SliverToBoxAdapter(child: _GroupErrorLines(group)),
-      switch (group) {
-        EventGroup.auto => AutoEventSlivers(onReview: onReview),
-        EventGroup.catalog => CatalogSlivers(onReview: onReview),
-        EventGroup.saved => SavedEventSlivers(onReview: onReview),
-      },
-    ],
+  Widget build(BuildContext context) => QnKeepScroll(
+    key: ValueKey(group),
+    id: group,
+    child: CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(child: _GroupErrorLines(group)),
+        QnOwnScroll(
+          child: switch (group) {
+            EventGroup.auto => AutoEventSlivers(onReview: onReview),
+            EventGroup.catalog => CatalogSlivers(onReview: onReview),
+            EventGroup.saved => SavedEventSlivers(onReview: onReview),
+          },
+        ),
+      ],
+    ),
   );
 }
 
