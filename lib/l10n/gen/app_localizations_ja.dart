@@ -156,10 +156,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get analysisDropNoResponse =>
-      '選択したファイルに計器応答ファイル（SEED RESP・SeisComP XML・StationXML）がありません';
+      'ファイルの中に計器応答ファイル（SEED RESP・SeisComP XML・StationXML）がありません';
 
   @override
-  String get analysisDropRelease => '応答ファイルを選択し、一時使用か保存かを選びます';
+  String get analysisDropRelease => 'ドロップして応答ファイルを追加し、一時使用か保存かを選びます';
 
   @override
   String get analysisDurationTableTitle => '震度階級別継続時間 (CWA / JMA)';
@@ -213,7 +213,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get analysisMissingRespDropHint =>
-      '「計器応答」で SEED RESP・SeisComP XML・StationXML のファイルをインポートすると、自動で再解析します。';
+      '応答ファイルをこのページにドロップするか、「計器応答」で SEED RESP・SeisComP XML・StationXML のファイルまたはフォルダをインポートすると、自動で再解析します。';
 
   @override
   String get analysisMissingRespGdmsHint =>
@@ -2451,7 +2451,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get fileEmptyHint =>
-      'MiniSEED（.mseed/.seed）、SAC（バイナリ／ASCII）、SEG-Y / SU、気象庁強震 CSV（UTF-8 / Shift-JIS）、NIED K-NET/KiK-net CSV、ObsPy ASCII、CWA / GDMS TXT、CSV に対応。複数のファイルをまとめて選択できます。';
+      'MiniSEED（.mseed/.seed）、SAC（バイナリ／ASCII）、SEG-Y / SU、気象庁強震 CSV（UTF-8 / Shift-JIS）、NIED K-NET/KiK-net CSV、ObsPy ASCII、CWA / GDMS TXT、CSV に対応。複数のファイルをまとめて選択するか、ほかのアプリからドラッグできます。';
 
   @override
   String get fileFitRange => '全範囲';
@@ -3041,6 +3041,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get inspectorVelocityModel => '速度モデル';
+
+  @override
+  String get intakeDeskRelease => 'ドロップして波形ファイルを読み込みます。応答ファイルは続けて一時使用か保存かを選びます';
+
+  @override
+  String intakeFailed({required Object error}) {
+    return 'ファイルを受け取れません：$error';
+  }
+
+  @override
+  String intakeFolderUnreadable({required Object name}) {
+    return 'ドロップしたフォルダ「$name」を読み込めません。中のファイルをドラッグしてください';
+  }
+
+  @override
+  String intakeTooMuch({required Object files, required Object megabytes}) {
+    return 'ファイルが多すぎるか大きすぎるため、何も読み込みませんでした。一度に $files 個、合計 $megabytes MB までです。';
+  }
 
   @override
   String get jobAssociating => 'イベントを関連付け中';
@@ -3883,7 +3901,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get responsesDeleteEpoch => 'この期間を削除';
 
   @override
-  String get responsesDropHint => 'インポートする計器応答ファイルを選択（重複期間は上書き）';
+  String get responsesDropHint => 'ファイルやフォルダをドロップして計器応答をインポート（重複期間は上書き）';
 
   @override
   String get responsesEpochOpen => '現在';
@@ -4003,7 +4021,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reviewShellEmptyHint =>
-      '左の「データ」で過去波形を取得するか、MiniSEED / SAC / SEG-Y / TXT / CSV ファイルを読み込んでください。';
+      '左の「データ」で過去波形を取得するか、MiniSEED / SAC / SEG-Y / TXT / CSV ファイルを読み込むか、ドラッグしてください。';
 
   @override
   String get reviewShellRole => 'レビュー';

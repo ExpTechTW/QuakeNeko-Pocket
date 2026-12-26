@@ -157,11 +157,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get analysisDropNoResponse =>
-      'None of the chosen files is an instrument response file (SEED RESP, SeisComP XML, StationXML)';
+      'None of these files is an instrument response file (SEED RESP, SeisComP XML, StationXML)';
 
   @override
   String get analysisDropRelease =>
-      'Choose response files, then choose to use them for now or save them';
+      'Release to add the response files, then choose to use them for now or save them';
 
   @override
   String get analysisDurationTableTitle =>
@@ -216,7 +216,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get analysisMissingRespDropHint =>
-      'Import SEED RESP, SeisComP XML or StationXML files in Instrument responses; the analysis runs again after the import.';
+      'Drag response files onto this page, or import SEED RESP, SeisComP XML or StationXML files or folders in Instrument responses; the analysis runs again after the import.';
 
   @override
   String get analysisMissingRespGdmsHint =>
@@ -2517,7 +2517,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fileEmptyHint =>
-      'Supports MiniSEED (.mseed/.seed), SAC (binary & alpha), SEG-Y / SU, JMA strong-motion CSV (UTF-8 / Shift-JIS), NIED K-NET/KiK-net CSV, ObsPy ASCII, CWA / GDMS TXT, and CSV. You can choose several files at once.';
+      'Supports MiniSEED (.mseed/.seed), SAC (binary & alpha), SEG-Y / SU, JMA strong-motion CSV (UTF-8 / Shift-JIS), NIED K-NET/KiK-net CSV, ObsPy ASCII, CWA / GDMS TXT, and CSV. You can choose several files at once, or drag them in from another app.';
 
   @override
   String get fileFitRange => 'Full span';
@@ -3124,6 +3124,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inspectorVelocityModel => 'Velocity model';
+
+  @override
+  String get intakeDeskRelease =>
+      'Release to load the waveform files; for response files, then choose to use them for now or save them';
+
+  @override
+  String intakeFailed({required Object error}) {
+    return 'Could not receive the files: $error';
+  }
+
+  @override
+  String intakeFolderUnreadable({required Object name}) {
+    return 'Could not read the dropped folder $name; drag the files in it instead';
+  }
+
+  @override
+  String intakeTooMuch({required Object files, required Object megabytes}) {
+    return 'Too many or too large files, so none was imported. At most $files files and $megabytes MB at a time.';
+  }
 
   @override
   String get jobAssociating => 'Associating picks';
@@ -3986,7 +4005,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get responsesDropHint =>
-      'Choose response files to import (duplicate epochs overwrite)';
+      'Drop files or folders to import responses (duplicate epochs overwrite)';
 
   @override
   String get responsesEpochOpen => 'present';
@@ -4109,7 +4128,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewShellEmptyHint =>
-      'Fetch historical waveforms under Data on the left, or import MiniSEED, SAC, SEG-Y, TXT, or CSV files.';
+      'Fetch historical waveforms under Data on the left, or import or drag in MiniSEED, SAC, SEG-Y, TXT, or CSV files.';
 
   @override
   String get reviewShellRole => 'Review';

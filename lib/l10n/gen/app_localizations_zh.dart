@@ -156,10 +156,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get analysisDropNoResponse =>
-      '选取的文件不是仪器响应文件（SEED RESP、SeisComP XML、StationXML）';
+      '这些文件不是仪器响应文件（SEED RESP、SeisComP XML、StationXML）';
 
   @override
-  String get analysisDropRelease => '选择响应文件后，再选择暂时使用或保存';
+  String get analysisDropRelease => '松开以加入响应文件，接着选择暂时使用或保存';
 
   @override
   String get analysisDurationTableTitle => '各级震度持续时间（CWA / JMA）';
@@ -213,7 +213,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get analysisMissingRespDropHint =>
-      '在“仪器响应”中导入 SEED RESP、SeisComP XML、StationXML 文件；导入后将自动重新分析。';
+      '把响应文件拖到这一页，或在“仪器响应”中导入 SEED RESP、SeisComP XML、StationXML 文件／文件夹；导入后将自动重新分析。';
 
   @override
   String get analysisMissingRespGdmsHint =>
@@ -2436,7 +2436,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get fileEmptyHint =>
-      '支持 MiniSEED（.mseed/.seed）、SAC（二进制与 ASCII）、SEG-Y / SU、JMA 强震 CSV（UTF-8 / Shift-JIS）、NIED K-NET/KiK-net CSV、ObsPy ASCII、CWA / GDMS TXT 与 CSV，可一次选择多个文件。';
+      '支持 MiniSEED（.mseed/.seed）、SAC（二进制与 ASCII）、SEG-Y / SU、JMA 强震 CSV（UTF-8 / Shift-JIS）、NIED K-NET/KiK-net CSV、ObsPy ASCII、CWA / GDMS TXT 与 CSV，可一次选择多个文件，或从其他 App 拖进来。';
 
   @override
   String get fileFitRange => '完整波形';
@@ -3026,6 +3026,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get inspectorVelocityModel => '速度模型';
+
+  @override
+  String get intakeDeskRelease => '松开以载入波形文件；仪器响应文件会接着询问暂时使用或保存';
+
+  @override
+  String intakeFailed({required Object error}) {
+    return '无法接收文件：$error';
+  }
+
+  @override
+  String intakeFolderUnreadable({required Object name}) {
+    return '无法读取拖入的文件夹“$name”，请改拖文件夹里的文件';
+  }
+
+  @override
+  String intakeTooMuch({required Object files, required Object megabytes}) {
+    return '文件太多或太大，没有导入任何文件。一次最多 $files 个、共 $megabytes MB。';
+  }
 
   @override
   String get jobAssociating => '关联事件中';
@@ -3866,7 +3884,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get responsesDeleteEpoch => '删除此时段';
 
   @override
-  String get responsesDropHint => '选择要导入的响应文件（同时段自动覆盖）';
+  String get responsesDropHint => '松开以导入响应文件或文件夹（同时段自动覆盖）';
 
   @override
   String get responsesEpochOpen => '至今';
@@ -3986,7 +4004,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reviewShellEmptyHint =>
-      '在左侧“数据”拉取历史波形，或直接导入 MiniSEED、SAC、SEG-Y、TXT、CSV 文件。';
+      '在左侧“数据”拉取历史波形，或直接导入／拖入 MiniSEED、SAC、SEG-Y、TXT、CSV 文件。';
 
   @override
   String get reviewShellRole => '审阅';
@@ -5645,10 +5663,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get analysisDropNoResponse =>
-      '選取的檔案不是儀器響應檔（SEED RESP、SeisComP XML、StationXML）';
+      '這些檔案不是儀器響應檔（SEED RESP、SeisComP XML、StationXML）';
 
   @override
-  String get analysisDropRelease => '選擇響應檔後，再選擇暫時使用或保存';
+  String get analysisDropRelease => '放開以加入響應檔，接著選擇暫時使用或保存';
 
   @override
   String get analysisDurationTableTitle => '各級震度持續時間（CWA / JMA）';
@@ -5702,7 +5720,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get analysisMissingRespDropHint =>
-      '在「儀器響應」匯入 SEED RESP、SeisComP XML、StationXML 檔案；匯入後會自動重新分析。';
+      '把響應檔拖到這一頁，或在「儀器響應」匯入 SEED RESP、SeisComP XML、StationXML 檔案／資料夾；匯入後會自動重新分析。';
 
   @override
   String get analysisMissingRespGdmsHint =>
@@ -7925,7 +7943,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get fileEmptyHint =>
-      '支援 MiniSEED（.mseed/.seed）、SAC（二進位與 ASCII）、SEG-Y / SU、JMA 強震 CSV（UTF-8 / Shift-JIS）、NIED K-NET/KiK-net CSV、ObsPy ASCII、CWA / GDMS TXT 與一般 CSV，可一次選多個檔案。';
+      '支援 MiniSEED（.mseed/.seed）、SAC（二進位與 ASCII）、SEG-Y / SU、JMA 強震 CSV（UTF-8 / Shift-JIS）、NIED K-NET/KiK-net CSV、ObsPy ASCII、CWA / GDMS TXT 與一般 CSV，可一次選多個檔案，或從其他 App 拖進來。';
 
   @override
   String get fileFitRange => '完整波形';
@@ -8515,6 +8533,24 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get inspectorVelocityModel => '速度模型';
+
+  @override
+  String get intakeDeskRelease => '放開以載入波形檔；儀器響應檔會接著問要暫時使用或保存';
+
+  @override
+  String intakeFailed({required Object error}) {
+    return '無法接收檔案：$error';
+  }
+
+  @override
+  String intakeFolderUnreadable({required Object name}) {
+    return '無法讀取拖入的資料夾「$name」，請改拖資料夾裡的檔案';
+  }
+
+  @override
+  String intakeTooMuch({required Object files, required Object megabytes}) {
+    return '檔案太多或太大，沒有匯入任何檔案。一次最多 $files 個、共 $megabytes MB。';
+  }
 
   @override
   String get jobAssociating => '關聯事件中';
@@ -9355,7 +9391,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get responsesDeleteEpoch => '刪除此時段';
 
   @override
-  String get responsesDropHint => '選擇要匯入的響應檔案（同時段自動覆寫）';
+  String get responsesDropHint => '放開以匯入響應檔案或資料夾（同時段自動覆寫）';
 
   @override
   String get responsesEpochOpen => '至今';
@@ -9475,7 +9511,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get reviewShellEmptyHint =>
-      '在左側「資料」撈取歷史波形，或直接匯入 MiniSEED、SAC、SEG-Y、TXT、CSV 檔案。';
+      '在左側「資料」撈取歷史波形，或直接匯入／拖入 MiniSEED、SAC、SEG-Y、TXT、CSV 檔案。';
 
   @override
   String get reviewShellRole => '審閱';

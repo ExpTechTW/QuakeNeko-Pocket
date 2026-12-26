@@ -156,10 +156,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get analysisDropNoResponse =>
-      '선택한 파일 중 기기 응답 파일(SEED RESP, SeisComP XML, StationXML)이 없습니다';
+      '파일 중 기기 응답 파일(SEED RESP, SeisComP XML, StationXML)이 없습니다';
 
   @override
-  String get analysisDropRelease => '응답 파일을 선택한 뒤 임시 사용 또는 저장을 선택하세요';
+  String get analysisDropRelease => '놓아서 응답 파일을 추가한 뒤 임시 사용 또는 저장을 선택하세요';
 
   @override
   String get analysisDurationTableTitle => '진도 계급별 지속시간 (CWA / JMA)';
@@ -213,7 +213,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get analysisMissingRespDropHint =>
-      '기기 응답 설정에서 SEED RESP, SeisComP XML, StationXML 파일을 가져오세요. 가져오면 분석이 다시 실행됩니다.';
+      '이 페이지에 응답 파일을 끌어다 놓거나, 기기 응답 설정에서 SEED RESP, SeisComP XML, StationXML 파일 또는 폴더를 가져오세요. 가져오면 분석이 다시 실행됩니다.';
 
   @override
   String get analysisMissingRespGdmsHint =>
@@ -2460,7 +2460,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get fileEmptyHint =>
-      'MiniSEED (.mseed/.seed), SAC (바이너리 및 ASCII), SEG-Y / SU, JMA 강진 CSV (UTF-8 / Shift-JIS), NIED K-NET/KiK-net CSV, ObsPy ASCII, CWA / GDMS TXT, CSV를 지원합니다. 여러 파일을 한 번에 선택할 수 있습니다.';
+      'MiniSEED (.mseed/.seed), SAC (바이너리 및 ASCII), SEG-Y / SU, JMA 강진 CSV (UTF-8 / Shift-JIS), NIED K-NET/KiK-net CSV, ObsPy ASCII, CWA / GDMS TXT, CSV를 지원합니다. 여러 파일을 한 번에 선택하거나 다른 앱에서 끌어다 놓을 수 있습니다.';
 
   @override
   String get fileFitRange => '전체 범위';
@@ -3051,6 +3051,25 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get inspectorVelocityModel => '속도 모델';
+
+  @override
+  String get intakeDeskRelease =>
+      '놓아서 파형 파일을 불러오세요. 응답 파일은 이어서 임시 사용 또는 저장을 선택합니다';
+
+  @override
+  String intakeFailed({required Object error}) {
+    return '파일을 받을 수 없음: $error';
+  }
+
+  @override
+  String intakeFolderUnreadable({required Object name}) {
+    return '끌어다 놓은 폴더 $name을(를) 읽을 수 없습니다. 안에 있는 파일을 끌어다 놓으세요';
+  }
+
+  @override
+  String intakeTooMuch({required Object files, required Object megabytes}) {
+    return '파일이 너무 많거나 커서 가져오지 않았습니다. 한 번에 최대 $files개, 총 $megabytes MB까지 가능합니다.';
+  }
 
   @override
   String get jobAssociating => '피킹 연관 분석 중';
@@ -3893,7 +3912,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get responsesDeleteEpoch => '기간 삭제';
 
   @override
-  String get responsesDropHint => '가져올 응답 파일을 선택하세요 (중복 기간은 덮어씀)';
+  String get responsesDropHint => '응답 파일 또는 폴더를 끌어다 놓아 가져오기 (중복 기간은 덮어씀)';
 
   @override
   String get responsesEpochOpen => '현재';
@@ -4013,7 +4032,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get reviewShellEmptyHint =>
-      '왼쪽 데이터 탭에서 이력 파형을 조회하거나 MiniSEED, SAC, SEG-Y, TXT, CSV 파일을 가져오세요.';
+      '왼쪽 데이터 탭에서 이력 파형을 조회하거나 MiniSEED, SAC, SEG-Y, TXT, CSV 파일을 가져오거나 끌어다 놓으세요.';
 
   @override
   String get reviewShellRole => '검토';

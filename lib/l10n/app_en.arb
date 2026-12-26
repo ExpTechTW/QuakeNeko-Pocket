@@ -222,13 +222,13 @@
   "@analysisDominantFreq": {
     "description": "analysis.dominant_freq"
   },
-  "analysisDropNoResponse": "None of the chosen files is an instrument response file (SEED RESP, SeisComP XML, StationXML)",
+  "analysisDropNoResponse": "None of these files is an instrument response file (SEED RESP, SeisComP XML, StationXML)",
   "@analysisDropNoResponse": {
     "description": "analysis.drop_no_response (Pocket wording)"
   },
-  "analysisDropRelease": "Choose response files, then choose to use them for now or save them",
+  "analysisDropRelease": "Release to add the response files, then choose to use them for now or save them",
   "@analysisDropRelease": {
-    "description": "analysis.drop_release (Pocket wording)"
+    "description": "analysis.drop_release"
   },
   "analysisDurationTableTitle": "Intensity Tier Durations (CWA / JMA)",
   "@analysisDurationTableTitle": {
@@ -303,7 +303,7 @@
   "@analysisMissingRespDesc": {
     "description": "analysis.missing_resp_desc"
   },
-  "analysisMissingRespDropHint": "Import SEED RESP, SeisComP XML or StationXML files in Instrument responses; the analysis runs again after the import.",
+  "analysisMissingRespDropHint": "Drag response files onto this page, or import SEED RESP, SeisComP XML or StationXML files or folders in Instrument responses; the analysis runs again after the import.",
   "@analysisMissingRespDropHint": {
     "description": "analysis.missing_resp_drop_hint (Pocket wording)"
   },
@@ -3695,7 +3695,7 @@
   "@fileAppendTip": {
     "description": "file.append_tip (Pocket wording)"
   },
-  "fileEmptyHint": "Supports MiniSEED (.mseed/.seed), SAC (binary & alpha), SEG-Y / SU, JMA strong-motion CSV (UTF-8 / Shift-JIS), NIED K-NET/KiK-net CSV, ObsPy ASCII, CWA / GDMS TXT, and CSV. You can choose several files at once.",
+  "fileEmptyHint": "Supports MiniSEED (.mseed/.seed), SAC (binary & alpha), SEG-Y / SU, JMA strong-motion CSV (UTF-8 / Shift-JIS), NIED K-NET/KiK-net CSV, ObsPy ASCII, CWA / GDMS TXT, and CSV. You can choose several files at once, or drag them in from another app.",
   "@fileEmptyHint": {
     "description": "file.empty_hint (Pocket wording)"
   },
@@ -4566,6 +4566,40 @@
   "inspectorVelocityModel": "Velocity model",
   "@inspectorVelocityModel": {
     "description": "inspector.velocity_model"
+  },
+  "intakeDeskRelease": "Release to load the waveform files; for response files, then choose to use them for now or save them",
+  "@intakeDeskRelease": {
+    "description": "intake.desk_release (Pocket only)"
+  },
+  "intakeFailed": "Could not receive the files: {error}",
+  "@intakeFailed": {
+    "description": "intake.failed (Pocket only)",
+    "placeholders": {
+      "error": {
+        "type": "Object"
+      }
+    }
+  },
+  "intakeFolderUnreadable": "Could not read the dropped folder {name}; drag the files in it instead",
+  "@intakeFolderUnreadable": {
+    "description": "intake.folder_unreadable (Pocket only)",
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "intakeTooMuch": "Too many or too large files, so none was imported. At most {files} files and {megabytes} MB at a time.",
+  "@intakeTooMuch": {
+    "description": "intake.too_much (Pocket only)",
+    "placeholders": {
+      "files": {
+        "type": "Object"
+      },
+      "megabytes": {
+        "type": "Object"
+      }
+    }
   },
   "jobAssociating": "Associating picks",
   "@jobAssociating": {
@@ -5789,9 +5823,9 @@
   "@responsesDeleteEpoch": {
     "description": "responses.delete_epoch"
   },
-  "responsesDropHint": "Choose response files to import (duplicate epochs overwrite)",
+  "responsesDropHint": "Drop files or folders to import responses (duplicate epochs overwrite)",
   "@responsesDropHint": {
-    "description": "responses.drop_hint (Pocket wording)"
+    "description": "responses.drop_hint"
   },
   "responsesEpochOpen": "present",
   "@responsesEpochOpen": {
@@ -5963,7 +5997,7 @@
   "@reviewShellDataTab": {
     "description": "review.shell.data_tab"
   },
-  "reviewShellEmptyHint": "Fetch historical waveforms under Data on the left, or import MiniSEED, SAC, SEG-Y, TXT, or CSV files.",
+  "reviewShellEmptyHint": "Fetch historical waveforms under Data on the left, or import or drag in MiniSEED, SAC, SEG-Y, TXT, or CSV files.",
   "@reviewShellEmptyHint": {
     "description": "review.shell.empty_hint (Pocket wording)"
   },

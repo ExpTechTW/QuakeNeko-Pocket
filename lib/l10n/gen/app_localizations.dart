@@ -351,13 +351,13 @@ abstract class AppLocalizations {
   /// analysis.drop_no_response (Pocket wording)
   ///
   /// In en, this message translates to:
-  /// **'None of the chosen files is an instrument response file (SEED RESP, SeisComP XML, StationXML)'**
+  /// **'None of these files is an instrument response file (SEED RESP, SeisComP XML, StationXML)'**
   String get analysisDropNoResponse;
 
-  /// analysis.drop_release (Pocket wording)
+  /// analysis.drop_release
   ///
   /// In en, this message translates to:
-  /// **'Choose response files, then choose to use them for now or save them'**
+  /// **'Release to add the response files, then choose to use them for now or save them'**
   String get analysisDropRelease;
 
   /// analysis.duration_table_title
@@ -445,7 +445,7 @@ abstract class AppLocalizations {
   /// analysis.missing_resp_drop_hint (Pocket wording)
   ///
   /// In en, this message translates to:
-  /// **'Import SEED RESP, SeisComP XML or StationXML files in Instrument responses; the analysis runs again after the import.'**
+  /// **'Drag response files onto this page, or import SEED RESP, SeisComP XML or StationXML files or folders in Instrument responses; the analysis runs again after the import.'**
   String get analysisMissingRespDropHint;
 
   /// analysis.missing_resp_gdms_hint
@@ -4044,7 +4044,7 @@ abstract class AppLocalizations {
   /// file.empty_hint (Pocket wording)
   ///
   /// In en, this message translates to:
-  /// **'Supports MiniSEED (.mseed/.seed), SAC (binary & alpha), SEG-Y / SU, JMA strong-motion CSV (UTF-8 / Shift-JIS), NIED K-NET/KiK-net CSV, ObsPy ASCII, CWA / GDMS TXT, and CSV. You can choose several files at once.'**
+  /// **'Supports MiniSEED (.mseed/.seed), SAC (binary & alpha), SEG-Y / SU, JMA strong-motion CSV (UTF-8 / Shift-JIS), NIED K-NET/KiK-net CSV, ObsPy ASCII, CWA / GDMS TXT, and CSV. You can choose several files at once, or drag them in from another app.'**
   String get fileEmptyHint;
 
   /// file.fit_range
@@ -5074,6 +5074,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Velocity model'**
   String get inspectorVelocityModel;
+
+  /// intake.desk_release (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Release to load the waveform files; for response files, then choose to use them for now or save them'**
+  String get intakeDeskRelease;
+
+  /// intake.failed (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Could not receive the files: {error}'**
+  String intakeFailed({required Object error});
+
+  /// intake.folder_unreadable (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the dropped folder {name}; drag the files in it instead'**
+  String intakeFolderUnreadable({required Object name});
+
+  /// intake.too_much (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Too many or too large files, so none was imported. At most {files} files and {megabytes} MB at a time.'**
+  String intakeTooMuch({required Object files, required Object megabytes});
 
   /// job.associating
   ///
@@ -6604,10 +6628,10 @@ abstract class AppLocalizations {
   /// **'Delete epoch'**
   String get responsesDeleteEpoch;
 
-  /// responses.drop_hint (Pocket wording)
+  /// responses.drop_hint
   ///
   /// In en, this message translates to:
-  /// **'Choose response files to import (duplicate epochs overwrite)'**
+  /// **'Drop files or folders to import responses (duplicate epochs overwrite)'**
   String get responsesDropHint;
 
   /// responses.epoch_open
@@ -6802,7 +6826,7 @@ abstract class AppLocalizations {
   /// review.shell.empty_hint (Pocket wording)
   ///
   /// In en, this message translates to:
-  /// **'Fetch historical waveforms under Data on the left, or import MiniSEED, SAC, SEG-Y, TXT, or CSV files.'**
+  /// **'Fetch historical waveforms under Data on the left, or import or drag in MiniSEED, SAC, SEG-Y, TXT, or CSV files.'**
   String get reviewShellEmptyHint;
 
   /// review.shell.role

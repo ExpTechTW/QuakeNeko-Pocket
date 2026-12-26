@@ -29,6 +29,10 @@
       "backup.summary.keybindings_other",
       "backup.summary.window_one",
       "backup.summary.window_other"
+    ],
+    "says what letting go of files dragged from another app does": [
+      "analysis.drop_release",
+      "responses.drop_hint"
     ]
   }
 }
