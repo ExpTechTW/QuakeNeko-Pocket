@@ -15,6 +15,9 @@ class QnSegment<T> {
     required this.label,
     this.icon,
     this.iconOnly = false,
+    this.badge,
+    this.semanticLabel,
+    this.tooltip,
     this.reason,
   });
 
@@ -29,6 +32,16 @@ class QnSegment<T> {
 
   /// Whether only the icon is drawn.
   final bool iconOnly;
+
+  /// A mark after the name, such as a count. It is not read aloud:
+  /// [semanticLabel] says what it shows.
+  final Widget? badge;
+
+  /// Read instead of [label].
+  final String? semanticLabel;
+
+  /// What there is to know about the choice, on a long press.
+  final String? tooltip;
 
   /// Why this one cannot be chosen now; null when it can.
   final String? reason;
@@ -107,8 +120,10 @@ class QnSegmented<T> extends StatelessWidget {
                     child: QnPressable(
                       role: QnControlRole.choice,
                       selected: index == current,
-                      semanticLabel: segment.label,
-                      tooltip: segment.iconOnly ? segment.label : null,
+                      semanticLabel: segment.semanticLabel ?? segment.label,
+                      tooltip:
+                          segment.tooltip ??
+                          (segment.iconOnly ? segment.label : null),
                       reason: segment.reason ?? reason,
                       focusNode: nodes[index],
                       fill: fill,
@@ -121,6 +136,7 @@ class QnSegmented<T> extends StatelessWidget {
                         active: index == current,
                         icon: segment.icon,
                         label: segment.iconOnly ? null : segment.label,
+                        badge: segment.badge,
                       ),
                     ),
                   ),

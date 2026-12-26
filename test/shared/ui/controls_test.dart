@@ -119,6 +119,33 @@ void main() {
   });
 
   group('segmented', () {
+    testWidgets('a choice can carry a mark that its name reads aloud', (
+      tester,
+    ) async {
+      await pumpUi(
+        tester,
+        QnSegmented<int>(
+          segments: const [
+            QnSegment(
+              value: 0,
+              label: 'Auto',
+              badge: QnCount('3'),
+              semanticLabel: 'Auto, 3',
+              tooltip: 'Failed',
+            ),
+          ],
+          value: 0,
+          onSelected: (_) {},
+        ),
+      );
+      expect(find.text('3'), findsOneWidget);
+      expect(find.bySemanticsLabel('Auto, 3'), findsOneWidget);
+      await tester.longPress(find.text('Auto'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Failed'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+    });
+
     Widget control(int? value, ValueChanged<int> onSelected) =>
         QnSegmented<int>(
           segments: const [
