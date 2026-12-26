@@ -33,29 +33,102 @@ pub(crate) struct HubDirs {
 /// The process's hub. It belongs to the process and not to the Dart isolate:
 /// a hot restart replaces the isolate while the engine runs on, the way a
 /// reload replaces a webview's page on the desktop.
-static HUB: Mutex<Option<Arc<ShellHub>>> = Mutex::new(None);
-/// Held while the hub opens or closes, which takes a while; [`HUB`] is only
-/// ever held to read or swap it, so a command can always look the hub up.
-static OPENING: Mutex<()> = Mutex::new(());
+static PLACE: Place = Place::new();
+
+/// Where a hub is, and which page it belongs to.
+///
+/// Android can start the app's next activity before it ends the last one, so
+/// the goodbye of the old page may come after the new one took the engine
+/// over. Every lifecycle call names its page, and one that was replaced is
+/// not heard any more: it would stop the engine under the new page.
+struct Place {
+    /// Only ever held to read or swap it, so a command can always look the
+    /// hub up.
+    hub: Mutex<Option<Arc<ShellHub>>>,
+    /// The number of the page that opened the hub last. Held while the hub
+    /// opens or closes, which takes a while.
+    page: Mutex<u32>,
+}
+
+impl Place {
+    const fn new() -> Self {
+        Self {
+            hub: Mutex::new(None),
+            page: Mutex::new(0),
+        }
+    }
+
+    fn hub(&self) -> Result<Arc<ShellHub>, String> {
+        lock(&self.hub)
+            .clone()
+            .ok_or_else(|| "the engine is not running".to_owned())
+    }
+
+    fn open(&self, dirs: &HubDirs) -> Result<u32, String> {
+        let mut page = lock(&self.page);
+        *page += 1;
+        if let Ok(hub) = self.hub() {
+            log::info!("the engine is already running; a new page takes it over");
+            hub.close_all_desks();
+            hub.resume();
+        } else {
+            let hub = start(dirs)?;
+            *lock(&self.hub) = Some(hub);
+        }
+        Ok(*page)
+    }
+
+    /// Does `work` for `page`, unless another one has the hub now.
+    fn with(&self, page: u32, work: impl FnOnce(&Arc<ShellHub>)) {
+        let owner = lock(&self.page);
+        if *owner != page {
+            log::info!("page {page} has gone; the engine belongs to page {owner}");
+        } else if let Ok(hub) = self.hub() {
+            work(&hub);
+        }
+    }
+
+    fn close(&self, page: u32) {
+        self.with(page, |_| {
+            // Two statements, or the lock is held until the engines stopped.
+            let hub = lock(&self.hub).take();
+            if let Some(hub) = hub {
+                stop(hub);
+            }
+        });
+        logging::flush();
+    }
+}
 
 /// The hub, once it is open.
 pub(crate) fn hub() -> Result<Arc<ShellHub>, String> {
-    lock(&HUB)
-        .clone()
-        .ok_or_else(|| "the engine is not running".to_owned())
+    PLACE.hub()
 }
 
 /// Opens the hub, or hands a new page the one that is running, without the
-/// desks its predecessor may have had open.
-pub(crate) fn open(dirs: &HubDirs) -> Result<(), String> {
-    let _one = lock(&OPENING);
-    let running = lock(&HUB).clone();
-    if let Some(hub) = running {
-        log::info!("the engine is already running; a new page takes it over");
-        hub.close_all_desks();
-        hub.resume();
-        return Ok(());
-    }
+/// desks its predecessor may have had open. Returns the page's number, which
+/// the calls below take.
+pub(crate) fn open(dirs: &HubDirs) -> Result<u32, String> {
+    PLACE.open(dirs)
+}
+
+/// Stops every engine and the clock. The next [`open`] starts anew.
+pub(crate) fn close(page: u32) {
+    PLACE.close(page);
+}
+
+/// [`ShellHub::suspend`] for `page`.
+pub(crate) fn suspend(page: u32, keep_monitor: bool) {
+    PLACE.with(page, |hub| hub.suspend(keep_monitor));
+}
+
+/// [`ShellHub::resume`] for `page`.
+pub(crate) fn resume(page: u32) {
+    PLACE.with(page, ShellHub::resume);
+}
+
+/// A new hub with its live engine running.
+fn start(dirs: &HubDirs) -> Result<Arc<ShellHub>, String> {
     if let Err(err) = logging::init(&dirs.logs) {
         // Not a reason to stay without an engine.
         eprintln!("logging: failed to open {}: {err}", dirs.logs.display());
@@ -92,8 +165,7 @@ pub(crate) fn open(dirs: &HubDirs) -> Result<(), String> {
             hub.global_catalog_ready();
         }
     });
-    *lock(&HUB) = Some(hub);
-    Ok(())
+    Ok(hub)
 }
 
 /// How long [`within_close_limit`] waits. A travel-time table being built
@@ -121,19 +193,14 @@ pub(crate) fn within_close_limit(stop: impl FnOnce() + Send + 'static) {
     }
 }
 
-/// Stops every engine and the clock. The next [`open`] starts anew.
+/// Stops the engines of `hub` and its clock.
 ///
-/// Android can end the activity and start another in the same process, and
-/// the new page must not wait for the old engine's last work
+/// Android can end the activity and start another in the same process, and the
+/// new page must not wait for the old engine's last work
 /// ([`within_close_limit`]); the network and the timers are gone by then.
-pub(crate) fn close() {
-    let _one = lock(&OPENING);
-    let hub = lock(&HUB).take();
-    if let Some(hub) = hub {
-        log::info!("engine shutting down");
-        within_close_limit(move || hub.shutdown_all());
-    }
-    logging::flush();
+fn stop(hub: Arc<ShellHub>) {
+    log::info!("engine shutting down");
+    within_close_limit(move || hub.shutdown_all());
 }
 
 /// The process's one [`SharedState`]. A store that cannot be opened leaves
@@ -173,7 +240,7 @@ mod tests {
     use qn_engine::ConfigCommand;
     use serde_json::json;
 
-    use crate::notice::tests::{frames_of, message_channel};
+    use crate::notice::tests::{frames_of, message_channel, shell_with};
     use crate::test_support::temp_dir;
 
     #[test]
@@ -228,7 +295,7 @@ mod tests {
             logs: root.join("logs"),
         };
         let started = Instant::now();
-        open(&dirs).expect("the hub opens");
+        let page_no = open(&dirs).expect("the hub opens");
         println!("open: {:.2} s", started.elapsed().as_secs_f64());
         let hub = hub().expect("hub");
         let (page, rx) = message_channel();
@@ -342,10 +409,42 @@ mod tests {
         println!("frames: {frames}, {bytes} bytes");
         drop((desk, hub));
         let closing = Instant::now();
-        close();
+        close(page_no);
         println!("close: {:.1} s", closing.elapsed().as_secs_f64());
         assert!(super::hub().is_err());
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_page_that_was_replaced_cannot_stop_the_engine() {
+        let place = Place::new();
+        let live = Arc::new(shell_with(None));
+        *lock(&place.hub) = Some(ShellHub::new(live, None, None));
+        // Read only by a start.
+        let nowhere = PathBuf::new();
+        let dirs = HubDirs {
+            data: nowhere.clone(),
+            cache: nowhere.clone(),
+            events: nowhere.clone(),
+            logs: nowhere,
+        };
+        let held = || lock(&place.hub().expect("hub").live.frames).held;
+        let old = place.open(&dirs).expect("a page");
+        let new = place.open(&dirs).expect("the next one");
+
+        place.with(old, |hub| hub.suspend(false));
+        assert!(!held(), "the page in front lost its frames");
+        place.close(old);
+        assert!(place.hub().is_ok(), "the page in front lost its engine");
+
+        place.with(new, |hub| hub.suspend(false));
+        assert!(held());
+        place.with(old, ShellHub::resume);
+        assert!(held());
+        place.with(new, ShellHub::resume);
+        assert!(!held());
+        place.close(new);
+        assert!(place.hub().is_err());
     }
 
     #[test]

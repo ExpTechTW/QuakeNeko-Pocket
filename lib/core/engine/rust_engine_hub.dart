@@ -17,7 +17,7 @@ import 'package:quakeneko_pocket/core/logging/log.dart';
 /// The engines live in Rust and outlast this object: after a hot restart
 /// [open] finds them running and takes them over.
 final class RustEngineHub implements EngineHub {
-  RustEngineHub._() : live = RustEngineWindow(liveWindow()) {
+  RustEngineHub._(this._page) : live = RustEngineWindow(liveWindow()) {
     _lifecycle = EngineLifecycle(
       onHide: () {
         _hidden = true;
@@ -25,7 +25,7 @@ final class RustEngineHub implements EngineHub {
       },
       onShow: () {
         _hidden = false;
-        _inTurn(hubResume, 'resume');
+        _inTurn(() => hubResume(page: _page), 'resume');
       },
       onDetach: () => unawaited(dispose()),
     );
@@ -41,15 +41,17 @@ final class RustEngineHub implements EngineHub {
     required String eventsDir,
     required String logDir,
   }) async {
-    await hubOpen(
+    final page = await hubOpen(
       dataDir: dataDir,
       cacheDir: cacheDir,
       eventsDir: eventsDir,
       logDir: logDir,
     );
-    return RustEngineHub._();
+    return RustEngineHub._(page);
   }
 
+  /// What this isolate is to the engine, which may be another's by now.
+  final int _page;
   late final EngineLifecycle _lifecycle;
 
   @override
@@ -102,7 +104,7 @@ final class RustEngineHub implements EngineHub {
 
   void _suspend() {
     final keep = _keepMonitor;
-    _inTurn(() => hubSuspend(keepMonitor: keep), 'suspend');
+    _inTurn(() => hubSuspend(page: _page, keepMonitor: keep), 'suspend');
   }
 
   @override
@@ -111,7 +113,7 @@ final class RustEngineHub implements EngineHub {
     _closed = true;
     _lifecycle.dispose();
     // Asked for first: the process may not live to see the rest.
-    final closing = hubClose();
+    final closing = hubClose(page: _page);
     final open = [..._desks.values];
     _desks.clear();
     for (final desk in open) {

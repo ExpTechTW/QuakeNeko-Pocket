@@ -401,6 +401,9 @@ Future<RustEngineHub> _open() => RustEngineHub.open(
 );
 
 final class _FakeRust implements RustLibApi {
+  /// The number the page under test gets.
+  static const _page = 3;
+
   final Map<String, StreamController<EngineMessage>> _windows = {};
 
   /// Window, command and the arguments' JSON text of every call.
@@ -440,24 +443,39 @@ final class _FakeRust implements RustLibApi {
   ];
 
   @override
-  Future<void> crateApiHubHubOpen({
+  Future<int> crateApiHubHubOpen({
     required String dataDir,
     required String cacheDir,
     required String eventsDir,
     required String logDir,
-  }) async {}
+  }) async => _page;
+
+  /// Not `expect`, which must not run while a test pumps.
+  void _check(int page) {
+    if (page != _page) throw ArgumentError.value(page, 'page');
+  }
 
   @override
-  Future<void> crateApiHubHubClose() async => lifecycle.add('close');
+  Future<void> crateApiHubHubClose({required int page}) async {
+    _check(page);
+    lifecycle.add('close');
+  }
 
   @override
-  Future<void> crateApiHubHubSuspend({required bool keepMonitor}) async {
+  Future<void> crateApiHubHubSuspend({
+    required int page,
+    required bool keepMonitor,
+  }) async {
+    _check(page);
     lifecycle.add(keepMonitor ? 'suspend, monitor kept' : 'suspend');
     await suspendTakes?.future;
   }
 
   @override
-  Future<void> crateApiHubHubResume() async => lifecycle.add('resume');
+  Future<void> crateApiHubHubResume({required int page}) async {
+    _check(page);
+    lifecycle.add('resume');
+  }
 
   @override
   Future<void> crateApiHubDeskClose({required String window}) async =>

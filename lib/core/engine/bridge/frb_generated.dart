@@ -98,18 +98,21 @@ abstract class RustLibApi extends BaseApi {
 
   String crateApiEngineEngineVersion();
 
-  Future<void> crateApiHubHubClose();
+  Future<void> crateApiHubHubClose({required int page});
 
-  Future<void> crateApiHubHubOpen({
+  Future<int> crateApiHubHubOpen({
     required String dataDir,
     required String cacheDir,
     required String eventsDir,
     required String logDir,
   });
 
-  Future<void> crateApiHubHubResume();
+  Future<void> crateApiHubHubResume({required int page});
 
-  Future<void> crateApiHubHubSuspend({required bool keepMonitor});
+  Future<void> crateApiHubHubSuspend({
+    required int page,
+    required bool keepMonitor,
+  });
 
   Future<void> crateApiEngineInitApp();
 
@@ -260,11 +263,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "engine_version", argNames: []);
 
   @override
-  Future<void> crateApiHubHubClose() {
+  Future<void> crateApiHubHubClose({required int page}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(page, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -277,17 +281,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: null,
         ),
         constMeta: kCrateApiHubHubCloseConstMeta,
-        argValues: [],
+        argValues: [page],
         apiImpl: this,
       ),
     );
   }
 
   TaskConstMeta get kCrateApiHubHubCloseConstMeta =>
-      const TaskConstMeta(debugName: "hub_close", argNames: []);
+      const TaskConstMeta(debugName: "hub_close", argNames: ["page"]);
 
   @override
-  Future<void> crateApiHubHubOpen({
+  Future<int> crateApiHubHubOpen({
     required String dataDir,
     required String cacheDir,
     required String eventsDir,
@@ -309,7 +313,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_unit,
+          decodeSuccessData: sse_decode_u_32,
           decodeErrorData: sse_decode_AnyhowException,
         ),
         constMeta: kCrateApiHubHubOpenConstMeta,
@@ -325,11 +329,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
-  Future<void> crateApiHubHubResume() {
+  Future<void> crateApiHubHubResume({required int page}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(page, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -342,21 +347,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: null,
         ),
         constMeta: kCrateApiHubHubResumeConstMeta,
-        argValues: [],
+        argValues: [page],
         apiImpl: this,
       ),
     );
   }
 
   TaskConstMeta get kCrateApiHubHubResumeConstMeta =>
-      const TaskConstMeta(debugName: "hub_resume", argNames: []);
+      const TaskConstMeta(debugName: "hub_resume", argNames: ["page"]);
 
   @override
-  Future<void> crateApiHubHubSuspend({required bool keepMonitor}) {
+  Future<void> crateApiHubHubSuspend({
+    required int page,
+    required bool keepMonitor,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(page, serializer);
           sse_encode_bool(keepMonitor, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
@@ -370,14 +379,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: null,
         ),
         constMeta: kCrateApiHubHubSuspendConstMeta,
-        argValues: [keepMonitor],
+        argValues: [page, keepMonitor],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiHubHubSuspendConstMeta =>
-      const TaskConstMeta(debugName: "hub_suspend", argNames: ["keepMonitor"]);
+  TaskConstMeta get kCrateApiHubHubSuspendConstMeta => const TaskConstMeta(
+    debugName: "hub_suspend",
+    argNames: ["page", "keepMonitor"],
+  );
 
   @override
   Future<void> crateApiEngineInitApp() {

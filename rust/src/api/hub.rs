@@ -52,12 +52,16 @@ pub fn retained_notice_kinds() -> Vec<String> {
 ///
 /// `data_dir` keeps the settings store, `cache_dir` what can be downloaded or
 /// computed again, `events_dir` the saved events and `log_dir` the log files.
+///
+/// Returns the number of the page that calls. [`hub_close`], [`hub_suspend`]
+/// and [`hub_resume`] take it, and do nothing for a page whose engine another
+/// one took over.
 pub fn hub_open(
     data_dir: String,
     cache_dir: String,
     events_dir: String,
     log_dir: String,
-) -> Result<()> {
+) -> Result<u32> {
     startup::open(&HubDirs {
         data: data_dir.into(),
         cache: cache_dir.into(),
@@ -68,25 +72,21 @@ pub fn hub_open(
 }
 
 /// Stops the engines. Does nothing when none runs.
-pub fn hub_close() {
-    startup::close();
+pub fn hub_close(page: u32) {
+    startup::close(page);
 }
 
 /// The app went out of sight: no window gets frames until [`hub_resume`], and
 /// the monitor stops until then, unless `keep_monitor`: only for as long as
 /// the system lets the process run. Call it again when that changes.
-pub fn hub_suspend(keep_monitor: bool) {
-    if let Ok(hub) = startup::hub() {
-        hub.suspend(keep_monitor);
-    }
+pub fn hub_suspend(page: u32, keep_monitor: bool) {
+    startup::suspend(page, keep_monitor);
 }
 
 /// The app is back: every window gets the latest frame of each viewport,
 /// the clock syncs, and sources that did not survive are started again.
-pub fn hub_resume() {
-    if let Ok(hub) = startup::hub() {
-        hub.resume();
-    }
+pub fn hub_resume(page: u32) {
+    startup::resume(page);
 }
 
 /// Closes the review desk `window` and stops its engine. The command

@@ -27,7 +27,11 @@ List<String> retainedNoticeKinds() =>
 ///
 /// `data_dir` keeps the settings store, `cache_dir` what can be downloaded or
 /// computed again, `events_dir` the saved events and `log_dir` the log files.
-Future<void> hubOpen({
+///
+/// Returns the number of the page that calls. [`hub_close`], [`hub_suspend`]
+/// and [`hub_resume`] take it, and do nothing for a page whose engine another
+/// one took over.
+Future<int> hubOpen({
   required String dataDir,
   required String cacheDir,
   required String eventsDir,
@@ -40,17 +44,22 @@ Future<void> hubOpen({
 );
 
 /// Stops the engines. Does nothing when none runs.
-Future<void> hubClose() => RustLib.instance.api.crateApiHubHubClose();
+Future<void> hubClose({required int page}) =>
+    RustLib.instance.api.crateApiHubHubClose(page: page);
 
 /// The app went out of sight: no window gets frames until [`hub_resume`], and
 /// the monitor stops until then, unless `keep_monitor`: only for as long as
 /// the system lets the process run. Call it again when that changes.
-Future<void> hubSuspend({required bool keepMonitor}) =>
-    RustLib.instance.api.crateApiHubHubSuspend(keepMonitor: keepMonitor);
+Future<void> hubSuspend({required int page, required bool keepMonitor}) =>
+    RustLib.instance.api.crateApiHubHubSuspend(
+      page: page,
+      keepMonitor: keepMonitor,
+    );
 
 /// The app is back: every window gets the latest frame of each viewport,
 /// the clock syncs, and sources that did not survive are started again.
-Future<void> hubResume() => RustLib.instance.api.crateApiHubHubResume();
+Future<void> hubResume({required int page}) =>
+    RustLib.instance.api.crateApiHubHubResume(page: page);
 
 /// Closes the review desk `window` and stops its engine. The command
 /// `open_manual_window` opens one.

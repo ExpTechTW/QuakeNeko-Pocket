@@ -235,11 +235,12 @@ fn wire__crate__api__hub__hub_close_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_page = <u32>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, ()>((move || {
                     let output_ok = Ok::<_, ()>({
-                        crate::api::hub::hub_close();
+                        crate::api::hub::hub_close(api_page);
                     })?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -312,11 +313,12 @@ fn wire__crate__api__hub__hub_resume_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_page = <u32>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, ()>((move || {
                     let output_ok = Ok::<_, ()>({
-                        crate::api::hub::hub_resume();
+                        crate::api::hub::hub_resume(api_page);
                     })?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -346,12 +348,13 @@ fn wire__crate__api__hub__hub_suspend_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_page = <u32>::sse_decode(&mut deserializer);
             let api_keep_monitor = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, ()>((move || {
                     let output_ok = Ok::<_, ()>({
-                        crate::api::hub::hub_suspend(api_keep_monitor);
+                        crate::api::hub::hub_suspend(api_page, api_keep_monitor);
                     })?;
                     std::result::Result::Ok(output_ok)
                 })())
