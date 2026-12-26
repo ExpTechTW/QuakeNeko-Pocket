@@ -749,6 +749,7 @@
   "historyTimeQuick": "快速选择",
   "historyTimeStepNext": "向后移动时间窗",
   "historyTimeStepPrev": "向前移动时间窗",
+  "inputKeyboardOnly": "快捷键需要在本机接上实体键盘才能使用。",
   "inspectorBuildTables": "构建 3-D 走时表",
   "inspectorCopied": "已复制",
   "inspectorCopySummary": "复制摘要",

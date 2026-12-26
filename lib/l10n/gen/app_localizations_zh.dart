@@ -2870,6 +2870,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get historyTimeStepPrev => '向前移动时间窗';
 
   @override
+  String get inputKeyboardOnly => '快捷键需要在本机接上实体键盘才能使用。';
+
+  @override
   String get inspectorBuildTables => '构建 3-D 走时表';
 
   @override
@@ -8304,6 +8307,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get historyTimeStepPrev => '往前移動時間窗';
+
+  @override
+  String get inputKeyboardOnly => '快捷鍵要在本機接上實體鍵盤才能使用。';
 
   @override
   String get inspectorBuildTables => '建立 3-D 走時表';

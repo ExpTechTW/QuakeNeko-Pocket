@@ -2884,6 +2884,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get historyTimeStepPrev => '時間窓を前へ';
 
   @override
+  String get inputKeyboardOnly => 'ショートカットは、この端末に接続した外付けキーボードで使います。';
+
+  @override
   String get inspectorBuildTables => '3次元走時表を作成';
 
   @override

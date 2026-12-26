@@ -4801,6 +4801,12 @@ abstract class AppLocalizations {
   /// **'Shift window back'**
   String get historyTimeStepPrev;
 
+  /// input.keyboard_only (Pocket only)
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts are for a hardware keyboard connected to this device.'**
+  String get inputKeyboardOnly;
+
   /// inspector.build_tables
   ///
   /// In en, this message translates to:

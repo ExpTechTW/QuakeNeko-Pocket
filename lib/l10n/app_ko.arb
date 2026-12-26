@@ -749,6 +749,7 @@
   "historyTimeQuick": "빠른 이동",
   "historyTimeStepNext": "구간을 앞으로 이동",
   "historyTimeStepPrev": "구간을 뒤로 이동",
+  "inputKeyboardOnly": "단축키는 이 기기에 연결한 외장 키보드에서 사용합니다.",
   "inspectorBuildTables": "3D 주시표 생성",
   "inspectorCopied": "복사됨",
   "inspectorCopySummary": "요약 복사",

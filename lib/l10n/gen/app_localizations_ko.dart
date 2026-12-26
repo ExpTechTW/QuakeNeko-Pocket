@@ -2895,6 +2895,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get historyTimeStepPrev => '구간을 뒤로 이동';
 
   @override
+  String get inputKeyboardOnly => '단축키는 이 기기에 연결한 외장 키보드에서 사용합니다.';
+
+  @override
   String get inspectorBuildTables => '3D 주시표 생성';
 
   @override

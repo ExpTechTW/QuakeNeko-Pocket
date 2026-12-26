@@ -2965,6 +2965,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyTimeStepPrev => 'Shift window back';
 
   @override
+  String get inputKeyboardOnly =>
+      'Shortcuts are for a hardware keyboard connected to this device.';
+
+  @override
   String get inspectorBuildTables => 'Build 3-D travel-time tables';
 
   @override

@@ -749,6 +749,7 @@
   "historyTimeQuick": "クイック選択",
   "historyTimeStepNext": "時間窓を後ろへ",
   "historyTimeStepPrev": "時間窓を前へ",
+  "inputKeyboardOnly": "ショートカットは、この端末に接続した外付けキーボードで使います。",
   "inspectorBuildTables": "3次元走時表を作成",
   "inspectorCopied": "コピー済",
   "inspectorCopySummary": "概要をコピー",

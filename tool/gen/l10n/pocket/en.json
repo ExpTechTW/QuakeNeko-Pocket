@@ -111,7 +111,8 @@
     "notify.gone": "It is no longer among the automatic events. It may have been deleted, or it is too old to be kept.",
     "notify.no_answer": "The engine did not answer. Try again from the list of automatic events.",
     "tables3d.auto": "Build tables automatically",
-    "tables3d.auto_hint": "Builds the 3-D travel-time tables of stations with picks one by one, at most {n} until the app is closed. Each takes 6–25 s on a computer and maybe longer on a phone, which gets warm and needs at least 300 MB more memory meanwhile. A finished station takes about 8 MB of memory and storage. A location made before the tables were ready is not made again: tap Relocate."
+    "tables3d.auto_hint": "Builds the 3-D travel-time tables of stations with picks one by one, at most {n} until the app is closed. Each takes 6–25 s on a computer and maybe longer on a phone, which gets warm and needs at least 300 MB more memory meanwhile. A finished station takes about 8 MB of memory and storage. A location made before the tables were ready is not made again: tap Relocate.",
+    "input.keyboard_only": "Shortcuts are for a hardware keyboard connected to this device."
   },
   "overrides": {
     "analysis.drop_no_response": "None of the chosen files is an instrument response file (SEED RESP, SeisComP XML, StationXML)",

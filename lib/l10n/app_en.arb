@@ -4351,6 +4351,10 @@
   "@historyTimeStepPrev": {
     "description": "history.time_step_prev"
   },
+  "inputKeyboardOnly": "Shortcuts are for a hardware keyboard connected to this device.",
+  "@inputKeyboardOnly": {
+    "description": "input.keyboard_only (Pocket only)"
+  },
   "inspectorBuildTables": "Build 3-D travel-time tables",
   "@inspectorBuildTables": {
     "description": "inspector.build_tables"
