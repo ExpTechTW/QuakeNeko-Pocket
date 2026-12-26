@@ -4,9 +4,9 @@
 release note，所以一則寫壞的 commit 會在使用者讀得到的地方留下一個洞——而
 commit 訊息推出去之後**改不了**，唯一的修法是 rebase。
 
-`tool/check/commits.sh` 是 CI gate，不合格直接失敗。CI 目前沒有呼叫
-`tool/release/notes.sh` 的 workflow；格式仍然照那支腳本會讀的形狀寫，因為
-note 沒有第二個來源。
+`tool/check/commits.sh` 是 CI gate，不合格直接失敗。目前沒有 workflow 會呼叫
+`tool/release/notes.sh`；格式仍然照那支腳本會讀的形狀寫，因為 note 沒有第二個
+來源。
 
 ---
 
@@ -22,25 +22,25 @@ tool/commit.sh
 
 | hook | 跑什麼 | 擋什麼 |
 |---|---|---|
-| `pre-commit` | `tool/commit.sh --no-check` | 提交時就該修的：在 `main` 上提交、有 merge commit、現有 commit 訊息不合格。rebase / merge / cherry-pick 進行中直接放行 |
-| `pre-push` | 先看實際要推的 ref。直推 `main` 或 `master` 直接拒絕。沒有差異就不跑。其餘執行 `tool/commit.sh --push` | 上面全部，**外加落後 base**，以及 CI 的每一道 gate。tag 不會被誤判成直推 `main` |
+| `pre-commit` | `tool/commit.sh --no-check` | 提交時就該修的：在 `main` 或 `master` 上提交、有 merge commit、現有 commit 訊息不合格、stage 了建置產物或 `lib/core/build_info.g.dart`。rebase / merge / cherry-pick / revert 進行中直接放行 |
+| `pre-push` | 先看實際要推的 ref，沒有差異就不跑，其餘執行 `tool/commit.sh --push` | 推到 `main` 或 `master`、有 merge commit、訊息不合格、**落後 base**，以及 CI 的每一道 gate。看的是推去哪裡，不是目前在哪個分支，所以在 `main` 上推 tag 不會被擋 |
 
 **落後 base 在提交時只是警告、推送時才是 blocker。** 落後擋的是合併，不是提交。
 
 真的要繞過時：`git commit --no-verify` / `git push --no-verify`。
 
-它只讀不寫——不會 commit、不會 stage、不會 fetch、不改任何檔案——但它會把
-「現在提交會出什麼事」一次講完：分支與 HEAD、落後幾則、有沒有 merge commit、
-staged / unstaged / untracked、這次碰到哪些 feature、是不是只碰單一平台、
-訊息格式、現有 commit 過不過 gate、CI 的每一道 gate。
+它不會 commit、不會 stage、不會 fetch，只把「現在提交會出什麼事」一次講完：
+分支與 HEAD、落後幾則、有沒有 merge commit、staged / unstaged / untracked、
+這次碰到哪些 feature、是不是只碰單一平台、訊息格式、現有 commit 過不過 gate。
 
-它預設會把 `.github/workflows/ci.yml` 的內容跑過一遍（`tool/check.sh`）。
-快取的 key 是那一步真正會讀到的檔案的**內容**雜湊，不是 mtime。只有成功會被
-快取。
+它預設也會跑 `tool/check.sh`，也就是 `.github/workflows/ci.yml` 的內容。這時
+過期的產生檔（codegen、橋接綁定）會被重新產生，然後 gate 才失敗，記得一起提交。
+比較久的步驟有快取：key 是那一步會讀到的檔案的**內容**雜湊，不是 mtime，而且
+只記成功。
 
 ```sh
 tool/commit.sh --message <草稿檔>   # 額外驗一份還沒提交的訊息
-tool/commit.sh --no-check          # 只看簡報，不跑 gate
+tool/commit.sh --no-check          # 只看簡報與 commit 訊息，不跑 CI 的 gate
 QNP_NO_CACHE=1 tool/commit.sh      # 什麼都不信，全部重跑
 ```
 
@@ -100,9 +100,10 @@ gate 強制要有條目的是 `feat` / `fix` / `perf`。其餘 type 不強制。
 
 ### scope
 
-選填，小寫，對應功能區：`wave` `engine` `helicorder` `map` `settings`。
-gate **沒有白名單**，只接受 `[a-z0-9._-]+`。跨多個區的改動就**不要寫
-scope**——硬填一個會讓更新日誌把它歸錯地方。
+選填，小寫，對應功能區：通常是 `lib/features/` 的資料夾名（`wave` `review`
+`map` `settings`），或 `engine` `ui` `l10n` `ios` `android` 這類範圍。gate
+**沒有白名單**，只接受 `[a-z0-9._-]+`。跨多個區的改動就**不要寫 scope**——硬填
+一個會讓讀 `git log` 的人找錯地方。更新日誌不讀 scope。
 
 ### 摘要本身
 
@@ -112,7 +113,8 @@ scope**——硬填一個會讓更新日誌把它歸錯地方。
 - 最多 **72 字元**，結尾**不加句號**。GitHub 附在摘要後面的 ` (#123)` 不計入
 - 說明**做了什麼給使用者**，不是碰了哪個檔案
 
-祈使語氣是寫作規則。gate 查的是 type、長度、結尾句號、以及是否純 ASCII。
+祈使語氣是寫作規則。gate 查的是 type、scope 的字元、長度、結尾句號、以及是否純
+ASCII。
 
 ---
 
@@ -144,8 +146,6 @@ New(zh-Hant): 波形區畫出目前選到的頻道
 | `Optimization` | 🔌 最佳化 |
 | `Fix` | 🐞 錯誤修正 |
 
-**分類是宣告的，不是從 `<type>` 推的。**
-
 ### 語系
 
 | | |
@@ -157,9 +157,13 @@ New(zh-Hant): 波形區畫出目前選到的頻道
 或任何不在清單裡的標籤，gate 會擋。UI 的五個語言（`AppLanguage`）是另一份
 清單，見 [DESIGN.md](DESIGN.md#localization)。
 
-**gate 會檢查各語言的條目數量對得起來。** 同一個分類裡，`zh-Hant` 寫了兩則、
-`en-US` 只寫一則，就失敗。某個選填語系一行都沒寫，就當成沒有那個語言，不要求
-對齊。
+**各語言的條目數量要對得起來。** 同一個分類裡，`zh-Hant` 寫了兩則、`en-US` 只寫
+一則，gate 會擋。某個選填語系一行都沒寫，就當成沒有那個語言，不要求對齊。
+
+下面兩種 gate **不會擋**，要自己看：
+
+- `feat` / `fix` / `perf` 以外的 type 寫了條目，卻少了一個必填語系
+- 一則 commit 有兩個分類，其中一個分類完全沒有 `en-US`
 
 ### 寫什麼
 
@@ -172,15 +176,17 @@ New(zh-Hant): 波形區畫出目前選到的頻道
 
 - 寫**結果**，不是實作。crate 名、`domain` 契約、分層 gate 都是 diff 的事
 - 不用寫「為什麼」——那是給審查者的，寫在程式碼註解裡
-- 一則 commit 可以有多行，也可以跨分類；但**超過三行就回去看**
+- 一則 commit 可以有多個條目，也可以跨分類；但**超過三個就回去看**
   [一個 commit 一件事](#一個-commit-一件事)
+- 一個條目寫在一行裡。真的要折行，續行開頭**一定要縮排**：沒縮排的續行 gate 不會
+  擋，note 裡卻只剩第一行
 
 ### 沒有條目的 commit
 
 `docs` `test` `build` `ci` `style` `chore` `refactor` 通常不寫任何一行，就不會
 出現在更新日誌裡。`feat` / `fix` / `perf` **至少要有一行**，gate 會擋。
 
-以 `=== 中文 ===` 整行當分隔的舊寫法會被擋。
+整行的 `=== 中文 ===` 會被擋：語言是由條目的語系分的，不用分隔線。
 
 ---
 
@@ -189,19 +195,19 @@ New(zh-Hant): 波形區畫出目前選到的頻道
 **有更新日誌條目的 commit 一定要寫 `Platform:`**，放在條目**之前**：
 
 ```
-fix(wave): stop the trace jumping when the phone rotates
+fix(wave): stop the trace jumping when a tablet is turned
 
 Platform: android
 
-Fix(zh-Hant): 修正手機轉成直向時波形會跳一下
-Fix(en-US): fix the trace jumping when the phone is turned upright
+Fix(zh-Hant): 修正平板轉成直向時波形會跳一下
+Fix(en-US): fix the trace jumping when a tablet is turned upright
 ```
 
 - 只接受 `all`、`android`、`ios`：兩個平台都影響寫 `all`，只影響一個就寫那一個
 - **沒寫或寫錯都會被擋下**
 - 沒有條目的 commit 不需要寫；寫了也會檢查值
 - `tool/release/notes.sh` 會在該項前面放文字：`all` 是 `Android · iOS`，
-  單平台就是 `Android` 或 `iOS`。沒有圖示檔
+  單平台就是 `Android` 或 `iOS`
 
 ---
 
@@ -259,16 +265,7 @@ commit 的作者是人。工具把自己寫進紀錄，等於讓歷史對「誰�
 
 ## 範例
 
-### 只影響 Android 的修正
-
-```
-fix(wave): stop the trace jumping when the phone rotates
-
-Platform: android
-
-Fix(zh-Hant): 修正手機轉成直向時波形會跳一下
-Fix(en-US): fix the trace jumping when the phone is turned upright
-```
+只影響一個平台的，見[平台](#平台)。
 
 ### 一則 commit，兩個條目
 
@@ -277,7 +274,7 @@ perf(helicorder): draw one row as it arrives
 
 Platform: all
 
-Optimization(zh-Hant): 螺旋記錄改成有新的一列就畫，不用等整段到齊
+Optimization(zh-Hant): 連續記錄圖改成有新的一列就畫，不用等整段到齊
 Optimization(en-US): the helicorder draws each new row as it arrives
 Fix(zh-Hant): 修正某一列畫失敗會把已經畫好的清掉
 Fix(en-US): a row that fails to draw no longer clears the rows already on screen
@@ -307,7 +304,7 @@ ci: cache the toolchain on main only
 ### 錯的長什麼樣
 
 ```
-✗ New(zh-Hant): 重構 frame decoder，改走 EngineBridge，並把降採樣留在
+✗ New(zh-Hant): 重構 frame decoder，改走 EngineHub，並把降採樣留在
     qn-engine（分層 gate 說 presentation 不能伸進 data）
 ```
 
@@ -317,10 +314,10 @@ ci: cache the toolchain on main only
 
 ## 更新日誌怎麼組成
 
-`tool/release/notes.sh <label> <code>` 產生 snapshot 的 note，加 `--release`
-產生正式版的 note。`--any` 不寫檔，範圍裡有沒有條目決定退出碼。
+`tool/release/notes.sh <label> <code>` 印出 snapshot 的 note，加 `--release`
+印出正式版的 note。`--any` 不印 note，只用退出碼回答範圍裡有沒有條目。
 
-三個區塊由條目的 `Category` 決定，**不是**由 commit 的 `<type>` 推導。
+note 依條目的分類分成三個區塊，不看 commit 的 `<type>`。
 
 **繁體中文（`zh-Hant`）直接展開；其他每個語言各自摺在 `<details>` 裡**，並用
 `<!-- qnp-lang:xx -->` 包起來，外層再有一組 `<!-- qnp-en -->`。序號寫在文末的
@@ -330,9 +327,6 @@ ci: cache the toolchain on main only
 該則 commit 的連結。正式版（`--release`）的範圍是上一個 `v*` tag 到現在，
 並且在條目第一次出現的 snapshot tag 後面補一個標記。snapshot 的範圍是上一個
 tag 到現在，條目不另標 snapshot 名。
-
-目前沒有 workflow 會呼叫這支腳本，也沒有把 note 發到商店或 GitHub Release 的
-job。格式以腳本為準，這樣以後接上時不用再改 commit。
 
 ---
 

@@ -2,9 +2,9 @@
 
 Pocket works the way the QuakeNeko desktop app works: the same tokens, the same
 page state, the same rules about what moves by itself. What differs is the
-input, which is a finger, and the room, which is a phone held sideways. Where
-this file is silent, the desktop's `docs/DESIGN.md` applies; where that and the
-desktop's code differ, the code does.
+input, which is a finger first, and the room, which is a phone held sideways.
+Where this file is silent, the desktop's `docs/DESIGN.md` applies; where that
+and the desktop's code differ, the code does.
 
 | | |
 |---|---|
@@ -18,9 +18,8 @@ desktop's code differ, the code does.
 - **The waves come first.** Everything else folds away and nothing covers them
   unasked.
 - **Only the user moves the page.** A fold, a tab, a width, a row or the window
-  changes because someone touched it. The two exceptions are the desktop's: a
-  hand-off to the review desk, and an automatic pick, which each show the panel
-  that holds their result.
+  changes because someone touched it. What opens the panel that holds its result
+  is a hand-off to the review desk, an automatic pick, and data the user loaded.
 - **Status is an icon and a colour, never a colour alone.** Red means failed
   and nothing else.
 - **A disabled control says why.** A finger cannot hover over it, so a tap
@@ -35,14 +34,15 @@ desktop's code differ, the code does.
 A widget or a painter takes every colour, size and text style from the context:
 `context.qnColors`, `context.qnDensity`, `context.qnText`. A hex value copied
 into a widget is right in one theme only, and nothing fails when it is wrong in
-the other.
+the other. The seismic intensity scales are no tokens: a level has its published
+colour in both themes, from `lib/core/display/intensity_scale.dart`.
 
 ### Colour
 
 `QnColors` holds the desktop stylesheet's values, dark and light. Dark is the
-default: an unset theme is dark, not the system's, because a monitor is watched
-at night and should not switch at sunrise. `SettingKeys.themeMode` holds a
-`ThemeSetting` name.
+default, not the system's theme, because a monitor is watched at night and
+should not switch at sunrise. The choice is the engine's setting
+`general.theme`; `SettingKeys.bootCache` keeps a copy for the first frame.
 
 | Token | Dark | Light | Use |
 |---|---|---|---|
@@ -73,7 +73,8 @@ at night and should not switch at sunrise. `SettingKeys.themeMode` holds a
 
 `test/app/theme/qn_colors_test.dart` holds the floors: text 4.5:1 on every
 surface it stands on, controls and marks 3:1, the four phase colours and the
-three components far enough apart in hue, and nothing but `danger` red. Change
+three components far enough apart in hue, and nothing but `danger` red. A
+theoretical arrival is drawn at `arrivalOpacity` and keeps its 3:1 there. Change
 a value there and here together, and on the desktop first.
 
 A theme change is a cut, not a blend. Half-way colours are colours no contrast
@@ -91,31 +92,33 @@ text. Logical pixels:
 | `listRow`: list rows, menu entries (at least 36) | 34 | 38 | 44 |
 | `toolbar`: top bar, wave toolbar, tab bars | 38 | 42 | 48 |
 | `statusBar` | 24 | 26 | 28 |
-| `sectionHeader`: a folded panel, a section title | 38 | 42 | 48 |
+| `sectionHeader`: a section title | 38 | 42 | 48 |
 | `labelColumn`: labels left of the waves | 112 | 136 | 168 |
 | `rowMin`: the shortest wave row | 48 | 64 | 80 |
 | `fontLg` / `font` / `fontSm` / `fontMicro` | 16 / 15 / 13 / 12 | 17 / 16 / 14 / 13 | 18 / 17 / 15 / 14 |
 
 `QnDensity.minTouch` is 36. A control drawn shorter takes the difference as
-invisible margin. The one place below it is a compact list row, 34 px high,
-which fills the width of its panel.
+invisible margin. Less is only for what touches its neighbours: the rows of a
+list or a table, and the status bar.
 
 ### Text
 
 Four sizes, each for interface text and for figures: `context.qnText.lg`, `ui`,
-`sm`, `micro` and `monoLg`, `mono`, `monoSm`, `monoMicro`. Numbers, times and
-channel codes are monospaced with tabular figures, so that a value that changes
-ten times a second does not push its neighbours. The interface font is the
-platform's. Naming a Chinese face here would draw Japanese with Chinese glyphs.
+`sm`, `micro` and `monoLg`, `mono`, `monoSm`, `monoMicro`; some have a muted or
+a strong variant. Numbers, times and channel codes are monospaced with tabular
+figures, so that a value that changes ten times a second does not push its
+neighbours. The interface font is the platform's. Naming a Chinese face here
+would draw Japanese with Chinese glyphs.
 
 Text follows the system's text size. Nothing overflows at 1.3 times, at 320 px
-wide; `test/app/debug/no_overflow_test.dart` checks every component and the
-shell, in all densities.
+wide; `test/app/debug/no_overflow_test.dart` checks the gallery and the shell,
+in all densities.
 
 ### Lines, corners, motion
 
-- Surfaces are told apart by 1 px lines and by `panel` and `raised`. Only a
-  menu and a dialog cast a shadow.
+- Surfaces are told apart by 1 px lines and by `panel` and `raised`. Only what
+  floats over the page casts a shadow (`qnFloatingShadow`): a menu, a dialog, a
+  tip on the map.
 - Corners are 3 px, marks inside a control 2 px (`QnRadius`).
 - What moves: 120 ms for a colour or a panel after a touch, 150 ms for a bar
   that grows to its next fraction, 1.6 s for one breath of an unknown total
@@ -150,26 +153,30 @@ status bar. `ShellMode.of` picks the arrangement from the window's size, and
 | tablet | at least 1000 × 600 | columns beside the waves, resizable |
 | portrait | taller than wide | stacked under the waves; a folded one is a bar |
 
-- A folded panel is a rail of its tabs' icons, 40 px wide (the height of a
-  section title in the larger densities). Touching an icon opens the panel on
-  that tab. On a phone the chevron or a touch on the waves closes it; that touch
-  does nothing else.
-- On a tablet the edge of a panel is a 16 px grip. The left panel is 240 to
-  680 px wide, the right one 280 to 720. The waves keep 320 px: when a window is
-  too narrow both panels give way, and the chosen widths are kept for a wider
-  one.
-- A panel that is folded away can stay alive (`keepAlive`), for a map that is
-  expensive to build again. It is told that it is not `visible`.
-- Bars run under the notch and the home indicator, and their content stays
-  clear of both. So do menus and dialogs. A panel ends above the keyboard; the
-  waves stay where they are under it.
+- **A folded panel** is a rail of its tabs' icons, 40 px wide (`sectionHeader`
+  where that is more), and in the portrait stack a bar. Touching an icon opens
+  the panel on that tab.
+- **A phone has one panel open.** Opening one folds the other. The chevron or a
+  tap on the waves folds it, and that tap does nothing else. A drag or a pinch
+  beside the panel still reaches the waves.
+- **On a tablet** the edge of a panel is a 16 px grip; a double tap on it resets
+  the width. The left panel is 240 to 680 px wide, the right one 280 to 720. The
+  waves keep 320 px: when a window is too narrow both panels give way, and the
+  chosen widths are kept for a wider one.
+- **In the portrait stack** one open panel takes half of the height, two take
+  60 %.
+- **`keepAlive`** keeps a folded panel's tab: a map that is expensive to build
+  again, or a tab somebody types in. It is told that it is not `visible`.
+- **Bars, menus and dialogs** keep their content clear of the notch and the home
+  indicator. Bars run under both.
+- **A panel ends above the on-screen keyboard.** On a phone and a tablet the
+  waves stay where they are under it; the portrait stack ends above it whole.
 
 A page gives `WorkspaceShell` its tabs and its `WorkspaceController`. Folds,
 tabs, widths and the open dialog are then the controller's, and `WindowPage` is
-the example. A phone starts with the waves alone.
-
-Two open panels on a phone leave about 70 px of waves. That is allowed, since
-only the user opens them.
+the example. The wall keeps the user's layout; before there is one it starts
+with the waves alone, except on a tablet. A review desk keeps none and always
+starts on its data tab.
 
 ### Bars that fit
 
@@ -187,56 +194,95 @@ alone when its label does not fit.
 
 ## Gestures
 
-What each desktop input is on a touch screen:
+What each desktop input is on a touch screen. A mouse, a trackpad and a hardware
+keyboard do what the left column says, also beside a finger:
 
 | Desktop | Touch |
 |---|---|
 | crosshair under the pointer, its readout | the last touched time keeps the crosshair; holding one finger moves it |
-| click a row or a pick marker | tap; within 22 px of a marker, the current event's first, then the nearest |
+| click a row or a pick marker | tap; within 22 px of a marker (a mouse: 8 px), the current event's first, then the nearest |
 | ⌘ or ⇧ click | tap a row's label to add it to the selection; tap the plot to select that row only |
-| ⌥-drag, wheel | drag sideways with one finger |
+| ⌥-drag, middle-drag, ⇧-wheel, sideways swipe | drag sideways with one finger |
 | ⌘-wheel, trackpad pinch | pinch, around the point between the fingers |
-| drag a box | long-press, then drag; at least 0.5 s and 4 px |
+| drag a box, at least 0.5 s and 4 px | hold for 450 ms, then drag sideways; at least 0.5 s |
 | vertical wheel | drag up or down: the rows scroll |
 | right click | long-press without moving |
 | double click on a label | double-tap on the label: the helicorder |
+| drag a label; drag its lower edge | long-press the label, then move it; pinch the labels for the height of the rows |
 | drag a pick marker | drag the *selected* marker; a bubble magnifies it |
 | P or S at the pointer | arm P or S, then tap; the bubble shows the time until the finger lifts |
-| C D N, 0–4, `[ ]`, `{ }`, A U, X | the pick action bar, while a pick is selected |
+| C D N, 0–4, `[ ]`, `{ }`, A U, X | the pick action bar on a review desk, while a pick is selected |
 | a window per review desk | one page: *開啟審閱台* on the wall and the desk's role chip list the open ones |
 | drop files on the window | drag them in from an app beside this one; the page says what letting go does |
-| ⌘Z ⇧⌘Z ⌘S ⌘N ⌘G | the top bar or its `⋯`; a hardware keyboard has the desktop's keys, changed in Settings › Shortcuts |
+| ⌘Z ⇧⌘Z ⌘S, ⌘G | the top bar or its `⋯` |
+| ⌘N | the event menu of the inspector |
 
 A double tap on the plot does nothing. Following now again is a button.
 
 The window arithmetic behind them is `WorkspaceController`'s: `beginGesture`
-keeps the time under the fingers where it was, a gesture is one step back, and
-only a window that was moved into the past stops being live. A live window that
-is zoomed stays live, so its right edge stays at now rather than the point
-between the fingers.
+keeps the time under the fingers where it was, and a gesture or a burst of the
+wheel is one step back. Only a window that was moved into the past stops being
+live. A live window that is zoomed stays live, so its right edge stays at now
+rather than the point between the fingers.
 
-On the labels a pinch sets the height of the rows, which the desktop does with
-the edge of a label, and a long press that moves carries the row to another place.
+### Mouse and trackpad
 
-**A mouse or a trackpad does what the left column says**, also beside a finger.
-The same drag moves the time for a finger and draws a box for a mouse, so a plot
-has a recognizer for each, told apart by `shared/ui/pointer_input.dart`; a pencil
-is a finger. What a long press opens, the second button opens too.
+The same drag moves the time for a finger and draws a box for a mouse. So a plot
+has a recognizer for each, told apart by `lib/shared/ui/pointer_input.dart`; a
+pencil is a finger. The waves have `plot_gestures.dart` and `stage_mouse.dart`.
+
+- **What a long press opens, the second button opens too.** `QnContextMenu` and
+  `QnListRow` do both. `QnPressable.onLongPress` and a `GestureDetector` do not:
+  give the second button its own callback.
+- The crosshair follows a mouse and `PointerTips` stands beside it. A mouse gets
+  no bubble, and drags a pick without selecting it first.
+
+### Maps and the helicorder
+
+| | Touch | Mouse and trackpad |
+|---|---|---|
+| map: a mark; a station's menu | tap; long press | rest on it, click; second button |
+| map: a box | the 框選 mode, then drag | the same, or ⇧-drag |
+| map: zoom | pinch | wheel, two-finger swipe or pinch |
+| helicorder: read a time; mark it | slide; tap | move; press |
+| helicorder: open the analysis | double tap | double click |
+
+[ARCHITECTURE.md § Map](ARCHITECTURE.md#map) says which of these the native map
+does.
+
+### Hardware keyboard
+
+The keys are the desktop's, with the desktop's ids (`KeyBinding`,
+`lib/core/keys/key_bindings.dart`). The user changes them in Settings ›
+Shortcuts. The changes live in the engine's `keybindings` section, so a backup
+carries them to the desktop and back. Esc, 0–4, `[ ]` and `{ }` are fixed.
+
+- A new key takes a `KeyBinding`, its meaning in `lib/app/keys/key_rules.dart`,
+  what it does in `window_keys.dart` beside it (for the helicorder,
+  `lib/app/window/helicorder_route.dart`) and a label in
+  `shortcuts_section.dart`.
+- Keys do not go through the focus tree. A text field, a dialog or a page on top
+  takes them all.
+- P and S place at the crosshair. The other pick keys act on the pick under the
+  pointer, else on the selected one.
+- Esc leaves the innermost thing first: a drag, an armed pick, the selection.
 
 ## Components
 
-`lib/shared/ui/`. The gallery shows each in every state.
+`lib/shared/ui/`. Add a new one to the gallery: the overflow test and the
+preview pictures draw what stands there.
 
 | Component | Rule |
 |---|---|
 | `QnButton` | one height; one `primary` in a view. Without `onPressed` it needs a `reason` |
 | `QnSegmented` | exclusive choices are one control. Two buttons beside each other say that both can be on |
 | `QnTabs` | a strip of tabs; the host shows the panel |
-| `QnMenu`, `QnMenuButton`, `QnContextMenu` | a submenu replaces the list and has a way back: there is no room beside it. An entry with a `reason` is off, so give one only while it is. What an entry unfolds is scrolled into sight |
-| `QnPopover` | floats beside its anchor, in the page's own tree. A touch outside closes it and does nothing else |
+| `QnMenu`, `QnMenuButton`, `QnContextMenu` | a submenu replaces the list and has a way back: there is no room beside it. An entry with a `reason` is off, so give one only while it is. An entry that unfolds a form scrolls it into sight itself, as `FilterControl` does |
+| `QnPopover` | floats beside its anchor, in the page's own tree. A touch outside, Esc, the system's back and a turned screen close it, and that touch does nothing else. Opened at a point, a touch beside it closes it too, and the second button opens the menu of the new point |
 | `QnModalFrame`, `QnModalHost`, `showQnModal` | one dialog at a time. The body scrolls, the actions stay |
 | `StatusIcon`, `QnChip`, `QnCount`, `QnDot` | every `StatusLevel` has its own shape |
 | `QnProgressBar`, `QnProgressLabel` | 3 px, in the foreground colour; never 100 % before the work is done |
+| `QnSpinner` | work that has no measure. It stands still when the system asks for less motion |
 | `QnPanelFrame`, `QnBar`, `QnCard`, `QnSectionHeader`, `QnSeparator`, `QnDivider` | frames and lines: a separator stands in a bar, a divider lies across a column. Only the user folds a section |
 | `QnKeepScroll`, `QnOwnScroll` | a list in a tab keeps its place. What scrolls inside it is parted from it, or takes its offset over |
 | `PageNote` | a few seconds of words over the foot of a page, for what no control on it says |
@@ -246,16 +292,31 @@ is a finger. What a long press opens, the second button opens too.
 
 `QnPressable` is what they are built on: the touch margin, the focus ring, the
 reason of a disabled control, the semantics. Use it before a `GestureDetector`.
+An input whose value lives elsewhere keeps its draft with `followed_draft.dart`:
+a change from outside never overwrites what somebody is typing.
 
 `TimeField` takes what a person types: `2026-11-10 03:43:20` with or without a
 zone, a bare `03:43` on the day being shown, `-10m`, `now`. While nobody edits
 it, it follows the value; while someone does, nothing changes under the finger.
 A time outside the data says so and offers the nearest one there is.
 
+### Parts that several features show
+
+They are in `lib/shared/`, beside `ui/`. Look there before building one:
+
+- `event/`: `EventMenu`, `AutoPickButton`, the magnitude warning, the event's
+  state chip and message line.
+- `files/`: `DropRegion`, which takes files dragged in from another app
+  ([ARCHITECTURE.md § Files of other apps](ARCHITECTURE.md#files-of-other-apps)),
+  and the share sheet.
+- `map/`: `QnMap`. `stations/`: the one menu of a station, an instrument or a
+  channel.
+- `wave/`: `WavePlot`, `TimeAxis`, `FilterControl`, `SpectroDbControl`.
+
 ### Looking at them
 
 A debug build has a "Component gallery" button at the end of Settings › General
-(`AppRoutes.gallery`): every component in both themes and all densities, and the
+(`AppRoutes.gallery`): the components in both themes and all densities, and the
 shell with sample content. A release build has neither the button nor the page.
 
 To draw the same to PNG files, without a device:
@@ -286,7 +347,7 @@ English is the template and the fallback.
 | Pocket's strings | `tool/gen/l10n/pocket/<lang>.json`, written by hand |
 | Generated | `lib/l10n/app_*.arb`, then `lib/l10n/gen/` (class `AppLocalizations`) |
 | Import | `package:quakeneko_pocket/l10n/gen/app_localizations.dart` |
-| Languages | `AppLanguage` in `lib/l10n/app_language.dart` |
+| Languages | `AppLanguage` in `lib/l10n/app_language.dart`, and `LOCALES` in `tool/gen/l10n/generate.py` |
 
 A desktop key becomes a getter: `wave.reason_ok` is `waveReasonOk`,
 `lang.zh-TW` is `langZhTW`. The key is the getter's doc comment, so searching
@@ -331,18 +392,18 @@ key is known while writing the code, use the getter.
 `AppLanguage.resolve` maps the device's preferences: `zh` with the script
 `Hant`, or without a script in Taiwan, Hong Kong or Macau, is `zh_TW`. Any
 other `zh`, a bare one included, is `zh_CN`: that is the CLDR default and what
-Material's own strings do. Anything the app does not have is English. An absent
-setting means follow the system.
+Material's own strings do. Anything the app does not have is English.
+
+The language is the engine's setting `general.locale`, because the engine writes
+text too. While `SettingKeys.language` is absent the app follows the system, and
+`LanguageSync` writes the system's language there.
 
 `app_zh.arb` is the Simplified Chinese file. gen-l10n requires a base `zh` file
 once `zh_TW` exists, and `Locale('zh', 'CN')` resolves to it. Give `MaterialApp`
 `AppLanguage.locales`, not `AppLocalizations.supportedLocales`: the generated
 list has that bare `zh`.
 
-Commit messages are a different list, owned by
-[commit.md](commit.md#語系): required `zh-Hant` and `en-US`, optional
-`zh-Hans` and `ja-JP`. Adding a changelog locale is a change to
-`tool/check/commits.sh`, and has nothing to do with the languages above.
+The languages of a commit message are another list: [commit.md](commit.md#語系).
 
 ### The gate
 

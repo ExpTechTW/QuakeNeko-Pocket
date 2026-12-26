@@ -1,27 +1,24 @@
 # Working in this repository
 
-QuakeNeko Pocket is the landscape phone and tablet app for QuakeNeko, the
-seismic waveform tool. Phase 0 is the skeleton: a Flutter shell, the gates,
-and the version scheme. The Rust engine is not in the tree yet — what it will
-look like is [ROADMAP.md](ROADMAP.md).
-
-The toolchain, the gates, the commit format and the version scheme follow
-DPIP. This file describes only what this repository contains.
+QuakeNeko Pocket is the landscape phone and tablet app of QuakeNeko, the
+seismic waveform tool: a Flutter app in `lib/` over the desktop's Rust engine,
+which `rust/` bridges. The toolchain, the gates, the commit format and the
+version scheme follow DPIP.
 
 ## Where things are written down
 
-Each topic has exactly one home. Nothing below is repeated elsewhere — the
-other files point here, and this file points at them.
+Each topic has exactly one home. A file that needs another's topic links to it.
 
 | File | Owns |
 |---|---|
-| **[ROADMAP.md](ROADMAP.md)** | Phases, default decisions, and the planned Rust bridge |
-| **[ARCHITECTURE.md](ARCHITECTURE.md)** | Folder layout, layer rules, and the contracts that exist today: logging, state, routing, calibrated time, persistence |
-| **[DESIGN.md](DESIGN.md)** | Landscape layout, theme, icons, localization |
+| **[ROADMAP.md](ROADMAP.md)** | Phases, default decisions, and what is still to do |
+| **[ARCHITECTURE.md](ARCHITECTURE.md)** | Folder layout, layer rules, and the contracts: logging, state, routing, calibrated time, persistence, the engine bridge, the workspace, and what each larger feature promises |
+| **[DESIGN.md](DESIGN.md)** | Tokens, landscape layout, gestures, components, icons, localization |
 | **[commit.md](commit.md)** | Commit format, in full (中文) |
-| **[pr.md](pr.md)** | Pull request title and description format (中文) |
+| **[pr.md](pr.md)** | Pull request format, and the checks a merge waits for (中文) |
 | **[README.md](README.md)** | What the app is, for people who do not work on it |
-| this file | Toolchain, running, verification, versions |
+| **[CLAUDE.md](CLAUDE.md)** | The few rules that are broken without a word |
+| this file | Toolchain, running, coverage, verification, versions |
 
 ## Toolchain
 
@@ -29,125 +26,171 @@ other files point here, and this file points at them.
 run and tell you how to install it, because there is nothing to pin against and
 a build off the wrong SDK looks exactly like a build off the right one.
 
-Flutter is pinned in `mise.toml` (3.50.3). **Every workflow has a script under
-`tool/`.** Never type the toolchain yourself — not `flutter`, not `dart`, and
-not `mise exec`. A shell's PATH is resolved once and `mise activate` caches it,
-so a toolchain bump leaves the old SDK on PATH until the session is replaced,
-and a run against the wrong SDK announces nothing: it builds, it runs, its
-tests pass.
+`mise.toml` pins Flutter (3.50.3), Rust (1.100.1) and what generates the bridge
+bindings. **Every workflow has a script under `tool/`.** Never type the
+toolchain yourself — not `flutter`, `dart`, `cargo` or `rustup`, and not
+`mise exec`. A shell's PATH is resolved once and `mise activate` caches it, so a
+toolchain bump leaves the old SDK on PATH until the session is replaced, and a
+run against the wrong SDK announces nothing: it builds, it runs, its tests pass.
 
-| Where | What it refuses |
+| Where | What it does |
 |---|---|
-| `require_mise` in `tool/dev/_lib.sh` | no mise, no `mise.toml`, or a flutter that resolves outside mise's own installs |
-| `pinned` in `tool/dev/_lib.sh` | the only place a script may invoke the toolchain: it clears `GIT_*` and runs `mise exec` |
-| `tool/check/tooling.sh` | a bare toolchain command in a fenced doc block or in CI; and, for every script in `tool/`, one that does not parse, is not executable, has no shebang, or reaches the toolchain without going through `pinned` |
+| `require_mise` in `tool/dev/_lib.sh` | stops when there is no mise, no `mise.toml`, or a flutter that resolves outside mise's own installs |
+| `pinned` in `tool/dev/_lib.sh` | the only place a bash script may invoke the toolchain: it clears `GIT_*` and runs `mise exec` |
+| `tool/check/tooling.sh` | refuses a toolchain command in a fenced block of a root `.md` file, and `mise exec` in a workflow; and, for every script in `tool/`, one that does not parse, is not executable, has no shebang, or reaches the toolchain without going through `pinned` |
 | `tool/run.sh` | runs `require_mise` and `tool/check/tooling.sh` before it starts anything |
 
-`require_mise` also runs `tool/internal/apply_sdk_patches.sh`. That script
-applies `tool/patches/*.patch` when the directory exists. **It does not.**
-There is no patch in this repo, and a missing directory is a no-op. The hook
-stays so a future SDK fix has one place to live.
+### Workflows
+
+`tool/` is organised by what a script is for: `dev/` daily workflows, `check/`
+the gates, `gen/` fixtures, strings and licences, `release/` versioning and
+notes, `internal/` pieces other scripts and CI call and nobody runs by hand.
+
+| Do this | Run |
+|---|---|
+| Start the app | `tool/run.sh`, on Windows `tool\run.ps1` (see [Running](#running)) |
+| Run the tests | `tool/dev/test.sh`, with a path for a part of them |
+| Test coverage, into `coverage/` | `tool/dev/coverage.sh` (see [Coverage](#coverage)) |
+| Check the format + analyze | `tool/dev/analyze.sh` |
+| Reformat in place | `tool/dev/format.sh` |
+| Resolve dependencies | `tool/dev/deps.sh` (`--offline`: from the local cache only) |
+| Regenerate after `@freezed` / `@JsonSerializable` edits | `tool/dev/codegen.sh` |
+| Regenerate the Rust bridge bindings | `tool/dev/frb_codegen.sh` |
+| Format check, clippy and tests of `rust/`, for the host only | `tool/dev/rust_check.sh` |
+| Add or change a Pocket string (edit `tool/gen/l10n/pocket/` first) | `tool/gen/l10n_from_desktop.sh --merge` (see [DESIGN.md](DESIGN.md#localization)) |
+| Regenerate the l10n getters by hand (a build does it anyway) | `tool/dev/l10n.sh` |
+| Collect the licences of what is in the Rust library, after any change of `rust/Cargo.lock` | `tool/gen/rust_licenses.sh`. Needs Python 3.11. A crate without a licence file needs the text of its licence in `tool/gen/licenses/` |
+| Build for Android | `tool/dev/build.sh {android\|bundle\|android-debug\|android-profile}`. The first two are release builds, signed with `android/key.properties`, or with the debug key when there is none |
+| Build for iOS, unsigned | `tool/dev/build.sh {ios\|ios-sim}`: a release for a device, a debug build for the simulator |
+| Throw away the build output and resolve again | `tool/dev/clean.sh` |
+| Everything `ci.yml` runs | `tool/check.sh` (see [Before pushing](#before-pushing)) |
+| Before writing any commit | `tool/commit.sh`; the git hooks run it whether you do or not (see [commit.md](commit.md)) |
+| Install the git hooks | `tool/dev/setup.sh`, once; `tool/run.sh` does it for you. A linked worktree needs its own run: the mark that hides the local `build_info.g.dart` from git is per worktree |
+| Version label, train, code, date | `tool/release/version.sh` (see [Versions](#versions)) |
+| Refresh `lib/core/build_info.g.dart` | `tool/release/build_info.sh` (the git hooks do this) |
+| Release note from commit messages | `tool/release/notes.sh` (nothing in CI calls it yet) |
+
+### Gates
+
+Each is `tool/check/<name>.sh`, runs alone, and is part of `tool/check.sh`.
+
+| Gate | What it refuses |
+|---|---|
+| `commits` | a commit message that breaks the format, as far as a script can tell |
+| `workflows` | what actionlint finds in `.github/workflows/` |
+| `workflow_security` | what zizmor finds in `.github/`, without asking GitHub (`--offline`) |
+| `tooling` | see the table above |
+| `layering` | an import against the [layer rules](ARCHITECTURE.md#layer-rules) |
+| `l10n` | ARB files that differ from their sources, a text that a language lacks, desktop strings of another commit than the pinned one; hardcoded UI strings |
+| `storage` | `shared_preferences`; SQLite opened by a file that is not on the allowlist |
+| `wall_clock` | a `DateTime.now()` in `lib/` without a `// wall-clock:` reason |
+| `pubspec_lock` | an absolute path in `pubspec.lock` |
+| `swift_packages` | an iOS plugin without a Swift package, a podspec, and anything of CocoaPods in `ios/`. It reads the plugin list `tool/dev/deps.sh` writes |
+| `build_info` | a committed `build_info.g.dart` that declares other names than its generator |
+| `rust_toolchain` | a cargokit toolchain other than `mise.toml`'s Rust, and a vendored copy without its patches (see [below](#cargokit-toolchain-pin)) |
+| `rust_licenses` | a licence asset that was not made from the current `rust/Cargo.lock` |
+
+### Pieces of other scripts
+
+| Script | What it is |
+|---|---|
+| `tool/dev/_lib.sh` | sourced, not launched: `repo_root`, `require_mise`, `pinned`, and the content-hash cache, whose stamps live in `$GIT_DIR/qnp-checks` |
+| `tool/internal/pinned_tool.sh` | downloads a checksummed actionlint or zizmor into the git directory |
+| `tool/internal/colorize_logs.sh` | colours log tags; `tool/run.sh` pipes into it |
+| `tool/internal/apply_sdk_patches.sh` | applies `tool/patches/*.patch` to the Flutter SDK; `require_mise` calls it. There is no such directory, so it does nothing. A fix to the SDK would go there |
+| `tool/internal/android_ndk.sh` | CI: installs the NDK the pinned Flutter asks for |
+| `tool/internal/sqlite3_binaries.sh` | CI: downloads SQLite's libraries, with retries and checked hashes, to where the build hook of `package:sqlite3` looks first |
+| `tool/internal/free_runner_disk.sh` | CI: makes room for the Android link; refuses to run anywhere else |
+| `tool/internal/verify_rustc.sh` | CI: the bridge in the APK or the `.app` was compiled by the pinned Rust |
+| `tool/internal/merge_lcov.sh` | merges the reports of a sharded test run; nothing calls it |
+
+### Variables
+
+| Variable | What it does |
+|---|---|
+| `QNP_NO_CACHE=1` | every cached step of `tool/check.sh` runs again |
+| `QNP_QUAKENEKO` | the QuakeNeko clone `tool/dev/upstream_drift.sh` reads, when it is not beside this repository |
+| `QNP_ENGINE_CHECKOUT` | where `rust/build.rs` finds the engine's grid and fonts, when the engine comes from a `[patch]` and not from Cargo's own checkout |
+
+### Moving a pin
+
+A version is written in more than one place:
+
+| Pin | Also change |
+|---|---|
+| Flutter in `mise.toml` | `ndk_version` in `tool/internal/android_ndk.sh`, if the new Flutter asks for another |
+| Rust in `mise.toml` | every `toolchain:` in `rust/cargokit.yaml`; `version` and `commit` in `tool/internal/verify_rustc.sh` |
+| flutter_rust_bridge in `mise.toml` | the same exact version in `rust/Cargo.toml` and `pubspec.yaml`, then `tool/dev/frb_codegen.sh` |
+| the QuakeNeko `rev`, on three lines of `rust/Cargo.toml` | the steps below |
+
+For a new QuakeNeko revision, in this order:
+
+1. `tool/dev/upstream_drift.sh` (`--diff`, and a revision, are optional). It
+   takes the `// Upstream:` line of each ported file and lists what changed there
+   up to `origin/main` of the local clone. It never writes to that clone, not
+   even a fetch. Once a file's changes are ported or turned down, put the new sha
+   in its line.
+2. The new `rev`, then `tool/dev/rust_check.sh`, which also updates
+   `rust/Cargo.lock`. Some of its failures are there on purpose: see
+   [ARCHITECTURE.md](ARCHITECTURE.md#engine-bridge).
+3. `tool/dev/frb_codegen.sh`, and `tool/gen/qnfr_fixtures.sh`, which writes
+   `test/fixtures/qnfr/` with the engine's own encoder. `rust_check.sh` only
+   checks that the old fixtures still decode.
+4. `tool/gen/l10n_from_desktop.sh`, which copies the desktop's strings of that
+   revision and writes `lib/l10n/`.
+5. `tool/gen/rust_licenses.sh`. The gates want this and the strings in the commit
+   that moves the `rev`.
 
 ## iOS dependencies
 
 The iOS app gets its plugins as Swift packages. There is no Podfile, and
-CocoaPods need not be installed. A plugin without a Swift package makes Flutter
-write a Podfile back into `ios/` and go on; `tool/check/swift_packages.sh`
-refuses it. Take a version or a fork that ships one.
+CocoaPods need not be installed.
+
+A plugin without a Swift package does not stop a build: Flutter writes a Podfile
+back into `ios/` and goes on. `tool/check/swift_packages.sh` refuses it. Take a
+version or a fork that ships one.
 
 The Rust library is not a plugin there. `rust_builder/hook/build.dart` compiles
 it with the version it reads from `mise.toml`, and Flutter bundles it as
-`qnp_bridge.framework`. Android's comes from cargokit, below.
+`qnp_bridge.framework`.
 
 ## Cargokit toolchain pin
 
-`rust_builder/cargokit` builds the library for Android. It is a copy, not a package. Integrate recopies it from
-the flutter_rust_bridge release, and that copy
-only accepts the toolchain names `stable`, `beta` and `nightly`. The build
-then runs `rustup run` with `stable`. That is a different compiler from the
-`1.100.1` `mise.toml` pins, and a machine with no toolchain of that name
-cannot build.
+`rust_builder/cargokit` builds the library for Android. It is a copy, not a
+package: `flutter_rust_bridge_codegen integrate` takes it from the
+flutter_rust_bridge release.
 
-The copy is patched. Every change is marked `// QNP patch:`:
+The stock copy accepts only the toolchain names `stable`, `beta` and `nightly`,
+and builds with `stable` when it is told nothing. That is a different compiler
+from the one `mise.toml` pins, and a machine without a toolchain of that name
+cannot build. So the copy is patched. Every change is marked `// QNP patch:`
+(paths under `rust_builder/cargokit/`):
 
-- `rust_builder/cargokit/build_tool/lib/src/options.dart` — `toolchain:` in
-  `rust/cargokit.yaml` may be a version such as `1.100.1`
-- `rust_builder/cargokit/build_tool/lib/src/rustup.dart` — an installed
-  toolchain named `1.100.1-<host>` counts as that version, and `rustup run`
-  is given the bare version. A toolchain whose manifest is missing is skipped
-- `rust_builder/cargokit/build_tool/lib/src/builder.dart` — the build log
-  prints that `rustup run` line. The stock copy only records it at a level
-  Flutter does not show
-- `rust_builder/cargokit/gradle/plugin.gradle` — a debug build does not
-  add `android-x86` and `android-x64` on top of `-Ptarget-platform`
+- `build_tool/lib/src/options.dart` — `toolchain:` in `rust/cargokit.yaml` may be
+  a version such as `1.100.1`
+- `build_tool/lib/src/rustup.dart` — an installed toolchain named
+  `1.100.1-<host>` counts as that version, and `rustup run` is given the bare
+  version. A toolchain whose manifest is missing is skipped
+- `build_tool/lib/src/builder.dart` — the build log shows the `rustup run` line,
+  which `tool/internal/verify_rustc.sh` looks for
+- `gradle/plugin.gradle` — a debug build does not add `android-x86` and
+  `android-x64` on top of `-Ptarget-platform`, and a compile SDK that calls
+  itself `android-37.0` is read as 37
 
-`rust/cargokit.yaml` sets that version for debug, release and profile.
-Git dependencies are fetched with the git CLI (`net.git-fetch-with-cli`), because a global `insteadOf` that rewrites `https://github.com/` to SSH makes Cargo's libgit2 fail authentication. `tool/dev/rust_check.sh` runs from the repo root, so `.cargo/config.toml` applies; Cargokit builds from a temp directory and passes the same setting as `extra_flags` on each profile.
-`tool/check/rust_toolchain.sh` refuses a mismatch with `mise.toml`, and
-refuses a tree whose `// QNP patch:` markers are gone. Re-running integrate
-overwrites the copy, and adds a podspec for iOS; the gates are what says so.
+`rust/cargokit.yaml` has two settings for each of debug, release and profile:
 
-```sh
-tool/dev/analyze.sh
-```
+- `toolchain` is the version in `mise.toml`. A profile without one builds with
+  `stable`.
+- `extra_flags` fetches Git dependencies with the git CLI. A global `insteadOf`
+  that rewrites `https://github.com/` to SSH makes Cargo's own libgit2 fail
+  authentication. `.cargo/config.toml` says the same for
+  `tool/dev/rust_check.sh` and the iOS build hook, which run from the repo root;
+  cargokit builds from a temp directory and does not see that file.
 
-| Do this | Run |
-|---|---|
-| Start the app | `tool/run.sh` (see [Running](#running)) |
-| Start the app on Windows | `tool/run.ps1` |
-| Run the tests | `tool/dev/test.sh` |
-| Test coverage, into `coverage/` | `tool/dev/coverage.sh` (see [Coverage](#coverage)) |
-| Format + analyze | `tool/dev/analyze.sh` |
-| Reformat in place | `tool/dev/format.sh` |
-| Resolve dependencies | `tool/dev/deps.sh` (`--offline` when pub.dev stalls) |
-| Regenerate after `@freezed` / `@JsonSerializable` edits | `tool/dev/codegen.sh` |
-| Regenerate the Rust bridge bindings | `tool/dev/frb_codegen.sh` |
-| Format, clippy and test the bridge crate | `tool/dev/rust_check.sh` |
-| Regenerate the QNFR frame fixtures | `tool/gen/qnfr_fixtures.sh` |
-| See what changed in the desktop files the bridge is ported from | `tool/dev/upstream_drift.sh` (`--diff`, and a revision, are optional) |
-| Import the desktop's strings, after bumping the QuakeNeko rev | `tool/gen/l10n_from_desktop.sh` |
-| Add or change a Pocket string (edit `tool/gen/l10n/pocket/` first) | `tool/gen/l10n_from_desktop.sh --merge` |
-| Collect the licences of the Rust crates, after any change of `rust/Cargo.lock` | `tool/gen/rust_licenses.sh` |
-| Regenerate the l10n getters by hand (a build does it anyway) | `tool/dev/l10n.sh` |
-| Throw away the build output | `tool/dev/clean.sh` |
-| Release build | `tool/dev/build.sh {android\|android-debug\|android-profile\|bundle\|ios\|ios-sim}` |
-| Everything CI runs, plus the local commit-message range | `tool/check.sh` |
-| Before writing any commit | `tool/commit.sh` — and `.githooks/pre-commit` runs it whether you do or not (see [commit.md](commit.md)) |
-| One-time git-hook setup | `tool/dev/setup.sh` (`tool/run.sh` does it for you) |
-| Version label, train, code, date | `tool/release/version.sh` |
-| Release note from commit messages | `tool/release/notes.sh` (nothing in CI calls it yet) |
-| Refresh `lib/core/build_info.g.dart` | `tool/release/build_info.sh` (the git hooks do this) |
-
-`tool/` is organised by what a script is for: `dev/` daily workflows, `check/`
-the CI gates, `release/` versioning and notes, `gen/` fixture and code
-generators, `internal/` pieces other scripts call and nobody runs by hand.
-
-| Script | What it is |
-|---|---|
-| `tool/dev/_lib.sh` | sourced, not launched: `repo_root`, `require_mise`, `pinned`, the content-hash cache (`QNP_NO_CACHE=1` bypasses it; stamps live in `$GIT_DIR/qnp-checks`) |
-| `tool/dev/frb_codegen.sh` | regenerates the flutter_rust_bridge bindings |
-| `tool/dev/rust_check.sh` | format, clippy and tests for `rust/` |
-| `tool/dev/upstream_drift.sh` | reads the `// Upstream:` line of each ported file and compares that revision with `origin/main` of the QuakeNeko clone beside this repository (`QNP_QUAKENEKO` names another). It never writes there, not even a fetch. Run it before moving the engine revision, and set the sha in the file once its changes are ported or turned down |
-| `tool/gen/qnfr_fixtures.sh` | rewrites `test/fixtures/qnfr/` with `qn-engine`'s own `encode_frame` (the ignored test in `rust/tests/qnfr_fixtures.rs`); `tool/dev/rust_check.sh` only checks that the committed fixtures still `decode_frame`, so run this after bumping the QuakeNeko rev |
-| `tool/gen/l10n_from_desktop.sh` | copies the desktop's five locale files at the rev `rust/Cargo.toml` pins to `tool/gen/l10n/desktop/`, merges them with Pocket's own strings, and writes `lib/l10n/`; run it after bumping the QuakeNeko rev (see [DESIGN.md](DESIGN.md#localization)) |
-| `tool/gen/rust_licenses.sh` | writes `assets/licenses/rust.json.zlib`: the licences of the crates in the library, on iOS and Android, and of the engine's data and fonts. Needs Python 3.11. A crate without a licence file needs the text of its licence in `tool/gen/licenses/` |
-| `tool/check/commits.sh` | commit-message gate |
-| `tool/check/workflows.sh` | actionlint, via `tool/internal/pinned_tool.sh` |
-| `tool/check/workflow_security.sh` | zizmor `--offline`, via `tool/internal/pinned_tool.sh` |
-| `tool/check/layering.sh` | import-direction gate |
-| `tool/check/l10n.sh` | the ARB files match their sources, in all five languages, and those are from the pinned QuakeNeko commit; no hardcoded UI strings |
-| `tool/check/storage.sh` | no `shared_preferences`; SQLite only from the allowlist |
-| `tool/check/wall_clock.sh` | every `DateTime.now()` in `lib/` needs a `// wall-clock:` reason |
-| `tool/check/pubspec_lock.sh` | no absolute path in `pubspec.lock` |
-| `tool/check/swift_packages.sh` | every iOS plugin ships a Swift package, and nothing of CocoaPods is in `ios/` |
-| `tool/check/tooling.sh` | no bare toolchain command |
-| `tool/check/build_info.sh` | the committed stub and `tool/release/build_info.sh` declare the same names |
-| `tool/check/rust_toolchain.sh` | `mise.toml`'s rust version equals every cargokit toolchain, and the `// QNP patch:` markers are still in the vendored copy |
-| `tool/check/rust_licenses.sh` | the licence asset was made from the current `rust/Cargo.lock` |
-| `tool/internal/colorize_logs.sh` | colours log tags; `tool/run.sh` pipes into it |
-| `tool/internal/merge_lcov.sh` | merges lcov reports. CI does not shard, so nothing there calls it |
-| `tool/internal/pinned_tool.sh` | downloads a checksummed actionlint or zizmor into the git directory |
-| `tool/internal/apply_sdk_patches.sh` | SDK patch hook; no-op while `tool/patches/` is absent |
+`tool/check/rust_toolchain.sh` refuses another version, a profile without the
+flags, and a patched file without a marker. Running integrate again overwrites
+every patch and adds a podspec for iOS. The gate looks for one marker in each
+file, so compare the whole copy with the committed one afterwards.
 
 ## Running
 
@@ -155,162 +198,118 @@ generators, `internal/` pieces other scripts call and nobody runs by hand.
 tool/run.sh -d "iPhone 17 Pro"
 ```
 
-On Windows, `tool\run.ps1 -d "Pixel 9"` — or `bash tool/run.sh` under Git Bash
-or WSL, which is the one that colours the log. `run.ps1` deliberately does not
-pipe: `$LASTEXITCODE` is unreliable when a native command feeds a cmdlet, and a
-wrapper that reports a failed build as a success is worse than an uncoloured
-one.
-
 **This is the only supported way to start the app.** A debug build started any
-other way refuses to run. `bootstrap` reads `QNP_RUN_SH` (`tool/run.sh` and
-`tool/run.ps1` pass `--dart-define=QNP_RUN_SH=true`) and, in debug only, exits
-if it is missing. A release build is produced without the define and is not
-blocked.
+other way refuses to run: `bootstrap` reads `QNP_RUN_SH`, which `tool/run.sh` and
+`tool/run.ps1` pass with `--dart-define`, and exits without it. A release build
+is produced without the define and is not blocked.
 
-Arguments pass through untouched, and hot reload still works: the tool reads
-`supportsColor` from stdout and its keystrokes from stdin, and a pipe only
-touches the first.
-
-Select the device with `-d <name|id>`. A bare launch with no device, once
-piped, cannot draw the interactive picker.
-
-- `tool/run.sh` runs the pinned toolchain and pipes it through
-  `tool/internal/colorize_logs.sh`. Colour is added by the pipe, not by the
+- **Arguments** pass through untouched. Select the device with `-d <name|id>`: a
+  bare launch cannot draw the interactive picker, because its output is piped.
+- **Hot reload** still works. The tool reads `supportsColor` from stdout and its
+  keystrokes from stdin, and a pipe only touches the first.
+- **Colour** is added by the pipe (`tool/internal/colorize_logs.sh`), not by the
   app: on iOS an escape sequence cannot survive the platform log path.
-- The first launch installs `.githooks` via `tool/dev/setup.sh` when
-  `core.hooksPath` is not already `.githooks`.
-- On macOS it also deletes leaked simulator DevFS directories named
-  `QuakeNeko-Pocket` plus six characters, and only when no run is live.
-- If a launch stalls at **Downloading packages**, resolve from the local cache
-  first with `tool/dev/deps.sh --offline`, then re-run.
-- The visible simulator window in Xcode 26+ is **DeviceHub.app** — it replaced
-  `Simulator.app`, and `open -a Simulator` no longer works. `tool/run.sh` boots
-  the simulator headless, so open it separately to see or touch anything:
+- **The first launch** installs `.githooks` when `core.hooksPath` is not already
+  `.githooks`.
+- **Leaked simulator directories** of earlier runs, named `QuakeNeko-Pocket` plus
+  six characters, are deleted on macOS, and only when no run is live.
+- **A launch that stalls at "Downloading packages"**: run
+  `tool/dev/deps.sh --offline` first, then start again.
+- **A simulator has to be booted already**: Flutter lists no other, and
+  `tool/run.sh` boots none. Its window is **DeviceHub.app**. Xcode 27 has no
+  `Simulator.app`, so `open -a Simulator` does not work:
 
   ```sh
   open "$(xcode-select -p)/../Applications/DeviceHub.app"
   ```
 
+On Windows, `tool\run.ps1 -d "Pixel 9"` — or `bash tool/run.sh` under Git Bash
+or WSL, which is the one that colours the log. `run.ps1` deliberately does not
+pipe: `$LASTEXITCODE` is unreliable when a native command feeds a cmdlet, and a
+wrapper that reports a failed build as a success is worse than an uncoloured
+one. It checks only that mise is there, and installs no git hooks: run
+`tool/dev/setup.sh` once.
+
 ## Coverage
 
-```sh
-tool/dev/coverage.sh
-```
+`tool/dev/coverage.sh` runs the test suite with coverage and writes
+`coverage/lcov.info`, plus `coverage/html/` where `genhtml` is installed. A
+library that no test imports is in the report too, as uncovered.
+`tool/check.sh` calls it with `--if-changed`, which skips when the inputs have
+not changed.
 
-It runs the test suite with coverage and writes `coverage/lcov.info`, plus
-`coverage/html/` where `genhtml` is installed. `tool/check.sh` calls it with
-`--if-changed`, which skips when the inputs have not changed. `--shard K/N` is
-implemented; CI does not use it.
+Generated code is left out by the `// coverage:ignore-file` comment. freezed
+writes it by itself; `build.yaml`, `l10n.yaml` and `flutter_rust_bridge.yaml`
+make the other generators write it.
 
-Generated code is left out by the `// coverage:ignore-file` comment.
-`build.yaml` has source_gen add it to every `.g.dart`, and `l10n.yaml` has
-gen-l10n add it to the localizations.
-
-**CI does not upload to Codecov.** The `test` job in
-`.github/workflows/ci.yml` runs `tool/dev/coverage.sh` once and uploads
-`coverage/lcov.info` as the `lcov` artifact (kept 7 days). There is no second
-job that merges shards.
+The `test` job of `.github/workflows/ci.yml` keeps `coverage/lcov.info` as the
+`lcov` artifact for 7 days. There is no coverage service. `--shard K/N` runs a
+part of the suite; CI does not use it.
 
 ## Commits
 
-The full specification, with examples, is **[commit.md](commit.md)**. The parts
-worth knowing before writing one:
+The format is in **[commit.md](commit.md)**. What the gate does not catch:
 
-```
-<type>(<scope>): <English summary>
-
-New(zh-Hant): <一行，使用者感覺得到的事>
-New(en-US): <the same, in English>
-```
-
-- **Each `Category(locale):` line is one changelog entry**, extracted by
-  `tool/release/notes.sh`. Categories are `New` / `Optimization` / `Fix`.
-  `zh-Hant` and `en-US` are required. `zh-Hans` and `ja-JP` are optional.
-  No other locale is accepted.
+- **One thing per commit.**
 - **There is no prose body.** Why it was done goes in a code comment.
-- `feat` / `fix` / `perf` need at least one entry line; everything else needs
-  none and does not appear in a note.
-- The category is **declared, not inferred from the type**.
-- **Rebase, never merge.** CI refuses a merge commit and a branch that is
-  behind its base (`ci.yml`, pull requests only). `tool/check.sh` does not
-  repeat that check; `tool/commit.sh --push` does, before the push.
-- **One thing per commit.** No gate can check this.
-- **Never** add a tool attribution: `Generated with …`, 🤖, a model name, or
-  an agent's name in a trailer. The gate rejects those. Do not add a
-  `Co-Authored-By:` of your own either.
+- **No `Co-Authored-By:`, not even a person's.** The gate only knows the names of
+  tools.
 
 ## Before pushing
 
-Everything the local gate runs, in order. All of it must be clean:
+All of it must be clean:
 
 ```sh
 tool/check.sh
 ```
 
-That list is what `.github/workflows/ci.yml` runs, with two differences that
-are on purpose. CI passes the push or pull-request range to
-`tool/check/commits.sh`; locally the range is commits since `origin/main`
-(or `main`). CI's codegen step diffs a clean checkout and excludes
-`lib/core/build_info.g.dart`; locally the generated files are hashed before
-and after `tool/dev/codegen.sh`. The bridge bindings are the same split:
-CI diffs `lib/core/engine/bridge` and `rust/src/frb_generated.rs` after
-`tool/dev/frb_codegen.sh`, and locally those files are hashed. And the
-"rebased, no merge commit" check
-runs in CI on pull requests only — `tool/check.sh` does not run it.
+It runs the [gates](#gates), format and analyze, both generators, the Rust
+checks and the test suite. To fail faster, run the script of one step alone.
+Steps that depend only on files are cached on their content, so a second run over
+the same tree is short.
 
-Individually, if you want to fail faster:
+`.github/workflows/ci.yml` runs the same list: a step added to one has to be added
+to the other. Three things differ on purpose:
 
-```sh
-tool/check/commits.sh origin/main..HEAD
-tool/check/workflows.sh
-tool/check/workflow_security.sh
-tool/check/layering.sh
-tool/check/l10n.sh
-tool/check/storage.sh
-tool/check/wall_clock.sh
-tool/check/pubspec_lock.sh
-tool/check/tooling.sh
-tool/check/build_info.sh
-tool/check/rust_toolchain.sh
-tool/check/rust_licenses.sh
-tool/dev/analyze.sh
-tool/dev/codegen.sh
-tool/dev/frb_codegen.sh
-tool/dev/rust_check.sh
-tool/dev/test.sh
-```
+- **The commit range.** CI takes the push or the pull request; locally it is the
+  commits since `origin/main`, or `main`.
+- **Stale generated files.** CI's checkout is clean, so it diffs after
+  `tool/dev/codegen.sh` and `tool/dev/frb_codegen.sh`, without
+  `lib/core/build_info.g.dart`. Locally the generated files are hashed before and
+  after.
+- **Rebased, and no merge commit.** CI checks it on a pull request,
+  `tool/commit.sh --push` before a push, and `tool/check.sh` not at all.
 
-The bash gates need only bash and python3, so they fail fast without the
-toolchain. The two workflow gates download their linters, each at a pinned
-release with a pinned checksum, the first time they run in a clone.
-`.github/workflows/ci.yml` is the workflow that has to be green. It has two
-jobs, `checks` and `test`. `android.yml` and `ios.yml` only build; they do
-not run tests. `ios.yml` is limited to the paths that change the device
-build, because macOS minutes on a private repository are the expensive ones.
+The gates need only bash, git and python3. The two workflow gates download their
+linters the first time, each at a pinned release with a pinned checksum.
+
+`android.yml` and `ios.yml` build the app and run no tests. When each workflow
+runs, and what it checks, is in [pr.md](pr.md#合併條件ci-全過).
 
 ## Versions
 
-Nobody edits a version by hand. `tool/release/version.sh` derives all three
-values from git state:
+Nobody edits a version by hand. `tool/release/version.sh` derives all of it from
+git state:
 
 | | | |
 |---|---|---|
 | `label` | what a human sees | `26.1` · `26w33a` |
 | `train` | what Apple is told | `26.1` |
 | `code` | what both stores sort by | `126000298` |
+| `date` | the day of the commit in Taipei | `26-08-17` |
 
-`SCHEME=1` (`tool/release/version.sh`). This app has never been published, so
-there is no earlier store ordinal to clear. The code is
-`1 | yy | commits this year` in `Asia/Taipei`: the smallest value in 2026 is
-`126000001`. Do not lower `SCHEME` after a store has accepted a build.
+- **A `v*` tag on HEAD is a release.** `label` is the tag without `v`, and `train`
+  is its `major.minor`.
+- **Anything else is a snapshot**, `<yy>w<week><letter>`. `train` is the release
+  after this year's newest `v*` tag, or `<yy>.1` when there is none.
+- **`code` is `SCHEME | yy | commits this year`**, in `Asia/Taipei`: the smallest
+  value in 2026 is `126000001`. `SCHEME` is 1, because this app has never been
+  published. Do not lower it after a store has accepted a build.
+- **`version:` in `pubspec.yaml`** is a placeholder for local runs only.
 
-A `v*` tag on HEAD is a release (`label` is the tag without `v`, `train` is
-`major.minor`). Anything else is a snapshot (`<yy>w<week><letter>`, and
-`train` is the next release after the newest `v*` tag, or `<yy>.1` when there
-is none). `pubspec.yaml`'s `version:` is a placeholder for local runs only.
-No workflow publishes a build to a store yet; when one does, it must take
-these three values from the script and refuse a `code` that is not strictly
-above every code a store has already accepted.
+No workflow publishes a build to a store yet. When one does, it must take these
+values from the script and refuse a `code` that is not strictly above every code
+a store has already accepted.
 
 Read the header of `tool/release/version.sh` before changing any of it.
 

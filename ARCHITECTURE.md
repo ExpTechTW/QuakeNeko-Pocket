@@ -4,7 +4,8 @@ A **feature-first + layered** Flutter app: the monitor wall and the review desk
 of the QuakeNeko desktop, and the pages over them, on top of the Rust engine the
 desktop app uses — see [Engine bridge](#engine-bridge). What a thing does is
 decided there: when this app and the desktop differ, the desktop is right,
-except for input and layout ([DESIGN.md](DESIGN.md)).
+except for input and layout ([DESIGN.md](DESIGN.md)) and for the differences
+that [ROADMAP.md](ROADMAP.md) lists.
 
 ## Top-level layout
 
@@ -58,11 +59,11 @@ lib/
 ```
 
 A feature's folder is `lib/features/<name>/{data,domain,presentation}`. `domain/`
-holds its rules, without Flutter. Most features have no `data/`, because their
-data is the window's ([Windows and their scope](#windows-and-their-scope)); it is
-there for what reaches the system: notifications, the foreground service, the
-file picker, the share sheet. `shared/` is for code used by more than one feature. `core/` must stay
-feature-agnostic.
+holds its rules, without Flutter. `data/` is there for what reaches the system:
+notifications, sound, the foreground service, the file picker, the share sheet.
+Most features have none, because their data is the window's ([Windows and their
+scope](#windows-and-their-scope)). `shared/` is for code used by more than one
+feature. `core/` must stay feature-agnostic.
 
 **The features do not know each other.** `app/window/window_page.dart` builds the
 panels of a window and joins them with callbacks and slots: what leaves a feature
@@ -70,12 +71,13 @@ is an argument of its widget.
 
 ## Layer rules
 
-Enforced by `tool/check/layering.sh`, which CI runs. The package it recognises
-is `package:quakeneko_pocket/…`, which is why `always_use_package_imports` is
-on in `analysis_options.yaml`. A relative import walks past the gate.
+Enforced by `tool/check/layering.sh`, which CI runs. It reads only imports of
+`package:quakeneko_pocket/…`, and a relative import would walk past it. That is
+why `always_use_package_imports` is on in `analysis_options.yaml`.
 
 - **presentation** depends on **domain**; never on **data** directly.
-- **data** implements **domain** repository interfaces.
+- **data** implements an interface of **domain** over a plugin or a platform
+  channel.
 - **domain** is pure Dart: no Flutter, no Dio, and it must not import any
   `data` or `presentation` (its own or another feature's).
 - **core** and **shared** must not import from **features**.
@@ -87,30 +89,26 @@ Nothing below `app/` imports the rest of it, and the gate does not check that.
 
 ## Conventions
 
-- Route names and paths live in `shared/navigation/app_routes.dart`
-  (`AppRoutes`). A page does not declare its own path. The router
-  (`app/router/app_router.dart`) is the only file that imports a page widget.
-  `WindowNav` opens a page over the window it is asked from. The layering
-  gate rejects a feature that imports another feature's page to reach its
-  route.
+- Paths live in `AppRoutes` (`shared/navigation/app_routes.dart`), and only
+  `app/` imports a page widget. See [Routing](#routing).
 - Models use `@freezed`. Regenerate with `tool/dev/codegen.sh`; the generated
   files are checked in, and the gate fails when they are stale.
 - One type per thing. What crosses the wire is defined in
   `lib/core/engine/model/`, and everything else imports it.
 - One public declaration = one clear responsibility.
+- A shortcut of a hardware keyboard is a `KeyBinding`
+  (`core/keys/key_bindings.dart`) under the desktop's id, so that a settings
+  backup fits both apps. The page's keys listen to the keyboard and not to the
+  focus tree (`app/keys/window_keys.dart`).
 
 ## Adding a feature
 
 1. `lib/features/<name>/{data,domain,presentation}` — omit a layer that has
    nothing in it, and do not import across the missing one later.
-2. A `domain` type stays pure Dart. The gate forbids `package:flutter/` and
-   `package:dio/` there.
-3. `data` maps into that type. It does not open SQLite; see
-   [Persistence](#persistence).
-4. `presentation` is the page and its widgets. Add the route to `AppRoutes`
-   and to the table in `app/router/app_router.dart`. That file is the one
-   that imports the page.
-5. User-facing strings go through `AppLocalizations`. See
+2. `data` does not open SQLite; see [Persistence](#persistence).
+3. A page gets a route ([Routing](#routing)). A part of a window is built in
+   `app/window/window_page.dart`.
+4. User-facing strings go through `AppLocalizations`. See
    [DESIGN.md](DESIGN.md#localization).
 
 ---
@@ -138,7 +136,8 @@ on the console. Warnings and errors go into the engine's log as well
 The engine has its own log, in Rust: `log::info!` and the like, never
 `println!`. It goes to the platform console in a debug build, to rotating files
 that are kept for seven days, and to a ring of recent entries that
-`log_entries` reads. The log page shows those, and what it shares is the files.
+`log_entries` reads. The log page shows that ring, and what it shares is a copy
+of the newest file with the secrets masked.
 
 ## State management
 
@@ -146,20 +145,22 @@ that are kept for seven days, and to a ring of recent entries that
 
 `bootstrap()` opens the settings database, initializes the Rust bridge, opens
 the engine hub, and builds a `SharedDeps` (`lib/core/di/shared_deps.dart`).
-That object holds the `SettingsStore`, an `EngineInfo` — the bridge crate's
-version and `qn-engine`'s version, both read once at startup — an
-`EngineHub`, and the `EngineTimeSource`. The status bar shows the engine
-version. `coreProviders` (`lib/core/di/core_providers.dart`) turns it into
-`List<SingleChildWidget>` — a `ChangeNotifierProvider<SettingsStore>`, a
-`Provider<EngineInfo>`, a `Provider<EngineHub>`, and a
-`Provider<EngineTimeSource>`.
-`QnpApp` puts that list in a `MultiProvider`, followed by `windowProviders`.
+`coreProviders` (`lib/core/di/core_providers.dart`) provides its four parts: the
+`SettingsStore`, the only one that notifies; `EngineInfo`, the versions of the
+bridge crate and of `qn-engine`, read once at startup; the `EngineHub`; and the
+`EngineTimeSource`.
+
+`QnpApp` puts them in a `MultiProvider`, followed by the live window's
+`windowProviders` and what the app layer owns: `AppWindows`, `DeskHost`,
+`LanguageSync`, `FileIntake`, and the plugins behind the settings and the log.
+
 What the engine sent and what the page shows is in the window's scope, for every
 feature. A feature adds only state that is its own, in its `presentation`.
 
 ## Routing
 
-All of them are in `appRouter`, and `AppRoutes` makes their paths:
+All routes are in `appRouter` (`app/router/app_router.dart`), and `AppRoutes`
+makes their paths. A page does not declare its own:
 
 | Path | Page |
 |---|---|
@@ -168,13 +169,16 @@ All of them are in `appRouter`, and `AppRoutes` makes their paths:
 | `helicorder`, `analysis`, `log`, `settings` below either | the page over that window, with its data |
 | `/debug/gallery` | `GalleryPage`, in debug builds only |
 
-Go to a window, so that nothing is left between the two; push a page, so that it
-closes to where it was opened. All desks have one route, and it opens none:
-`DeskHost` does, and `DeskWindow` shows its `desk`. Another desk is another page
-there, keyed by the desk's label, with scroll positions of its own: the state of
-a widget never goes from one desk to the next. Adding a page means a segment and
-a path on `AppRoutes`, a line in `_pagesOver`, and no other file importing the
-page.
+- **Go to a window**, so that nothing is left between the two. **Push a page**,
+  so that it closes to where it was opened. `WindowNav` opens a page over the
+  window it is asked from.
+- **All desks have one route, and it opens none.** `DeskHost` does, and
+  `DeskWindow` shows its `desk`. Another desk is another page there, keyed by the
+  desk's label, with scroll positions of its own: the state of a widget never
+  goes from one desk to the next.
+- **Adding a page** means a segment and a path on `AppRoutes` and a line in
+  `_pagesOver`. The router imports the page, or a wrapper in `app/window/` that
+  does, as for the helicorder. No feature imports another's page to get there.
 
 ## Calibrated time
 
@@ -190,23 +194,27 @@ not start. Each engine `stats` notice carries the engine `NetClock`'s
 `ntp.offset_s` and `ntp.synced`; the monitor wall's `WindowScope` passes them to
 `EngineTimeSource.update`. `offset_s` is what `NetClock` adds to the local
 clock, so it has the same sign as `TimeSource.offset` — the derivation is in
-that file's header. `ZeroOffsetTimeSource`
-is still `AppTime`'s default before `install`, and what the tests use.
+that file's header. `ZeroOffsetTimeSource` is `AppTime`'s default before
+`install`, and what the tests use.
 
-Read server or packet time through `AppTime`, never `DateTime.now()`. A device
-clock and a server clock subtracted give the offset between the clocks, not
-an age. `tool/check/wall_clock.sh` allows `DateTime.now()` only with a
-`// wall-clock:` reason on that line or the comment directly above it. The
-reason has to say why the device clock is the right clock there. The
-uncalibrated source carries one, because it *is* the device clock.
+A window has a "now" of its own, `WindowScope.now`, for what stands beside its
+data: the clock of its engine, and `AppTime` until the engine has told it.
+
+Read server or packet time through one of the two, never `DateTime.now()`. A
+device clock and a server clock subtracted give the offset between the clocks,
+not an age. `tool/check/wall_clock.sh` allows `DateTime.now()` and
+`DateTime.timestamp()` only with a `// wall-clock:` reason on that line or the
+comment directly above it. The reason has to say why the device clock is the
+right clock there.
 
 ## Persistence
 
 What the engine has a setting for lives in the engine's store, and only there:
-see [Engine bridge](#engine-bridge). The app's own settings live in SQLite, through `SettingsStore`
-(`lib/core/settings/settings_store.dart`), on `sqlite_async`. The file is
-`quakeneko_pocket.db` in the application-support directory. If it cannot be
-opened, `bootstrap` uses `SettingsStore.inMemory()` for that process.
+see [Settings and log](#settings-and-log). The app's own settings live in
+SQLite, through `SettingsStore` (`lib/core/settings/settings_store.dart`), on
+`sqlite_async`. The file is `quakeneko_pocket.db` in the application-support
+directory. If it cannot be opened, `bootstrap` uses `SettingsStore.inMemory()`
+for that process.
 
 Keys are a `SettingKey<T>` from `SettingKeys`
 (`lib/core/settings/setting_keys.dart`). The constructor is private, so a key
@@ -217,8 +225,8 @@ thrown. Never change an existing key string without a migration.
 
 `app.bootCache` is a copy, not a setting: the theme, density, language and page
 layout the engine last had, for the frame drawn before its settings arrive.
-`SettingsBootStorage` (`lib/core/engine/session/`) keeps it there for
-`ConfigMirror`. `bootstrap` does not connect the two yet, so nothing writes it.
+The live window's `ConfigMirror` writes and reads it, through
+`SettingsBootStorage` (`lib/core/engine/session/`).
 
 `shared_preferences` is not a dependency. Nothing may import it, or open
 `sqlite_async` / `sqlite3` / `sqflite`, except the files on the allowlist in
@@ -227,33 +235,38 @@ layout the engine last had, for the frame drawn before its settings arrive.
 - `lib/bootstrap.dart` — opens the database
 - `lib/core/settings/settings_store.dart` — owns the `settings` table
 
-A new store adds its own file to `sqlite_allow` in the same change. A feature
-that imports the database package fails the gate.
+A new store adds its own file to `sqlite_allow` in the same change.
 
 ## Engine bridge
 
 Flutter draws. The Rust engine (`qn-engine`, shared with the QuakeNeko desktop
 app) fetches, filters, picks, locates and timestamps, and owns the settings it
-uses. `rust/` (`qnp_bridge`) depends on it at a locked git revision, is built
-from `rust_builder/`, for Android by the vendored cargokit copy and for iOS by a
-Dart build hook, and the generated bindings live in `lib/core/engine/bridge/`.
+uses. `rust/` (`qnp_bridge`) depends on it at a locked git revision, and the
+generated bindings live in `lib/core/engine/bridge/`. `rust_builder/` builds the
+library: with cargokit for Android, and with a Dart build hook for iOS, where
+there is no CocoaPods ([AGENTS.md](AGENTS.md#ios-dependencies)).
 
 ### A port of the desktop shell
 
 `rust/src/` is the desktop's `apps/desktop/src-tauri/src` without its windows,
 tray, updater, dialogs and sound. Behaviour comes from there and not from here:
 fix a bug upstream first. A ported file names its source and the revision it
-was last compared with on its first line, and `tool/dev/upstream_drift.sh`
-lists what changed there since. When the engine revision moves, go through that
-list, regenerate the bindings and the fixtures, and expect three things to
-stop the build on purpose: `notice_json` matches `EngineEvent` without a
-wildcard, `commands::tests` compares the command list with the desktop's
-`generate_handler!`, and `rust/tests/` reads what Dart sends.
+was last compared with on its first line.
+
+[AGENTS.md](AGENTS.md#moving-a-pin) says how to move the engine revision. Three
+parts of `tool/dev/rust_check.sh` then fail on purpose when something is new:
+
+- `notice_json` matches `EngineEvent` without a wildcard, so a new event is sent
+  or left out by decision.
+- `commands::tests` compares the command list with the desktop's
+  `generate_handler!`, so a new command is ported or left out with a reason.
+- `rust/tests/` reads the frames and the viewports that both sides exchange.
 
 | File | What it owns |
 |---|---|
 | `startup.rs` | the process's one hub: opens the store, the clock and the live engine |
 | `hub.rs` | the live shell and the review desks, routed by window label; how many there can be |
+| `review.rs` | which desk gets an event |
 | `shell.rs`, `shell_ops.rs` | one engine, its page, its lane of commands |
 | `notice.rs` | engine events as JSON notices, what is kept for a late page, what reaches every window |
 | `lifecycle.rs` | leaving the screen and coming back |
@@ -264,21 +277,25 @@ wildcard, `commands::tests` compares the command list with the desktop's
 
 ### Windows
 
-They have the desktop's labels. `main` is the live window. Its engine runs the
-startup steps by itself: it opens the enabled sources, subscribes the pinned
-channels and starts the monitor, all from the store. Nothing in Dart sends those
-again. `manual-N` is a review desk, an offline engine that exists while the desk
-is open; `N` grows and is not used again. All share one settings store, one clock
-and one set of instrument responses. An event in a desk's workspace is that
-desk's alone. Settings, responses, sources, link status, the catalogue and the
-saved-event list go to every window.
+They have the desktop's labels:
+
+- **`main` is the live window.** Its engine runs the startup steps by itself: it
+  opens the enabled sources, subscribes the pinned channels, and starts the
+  monitor when `monitor.autostart` says so, all from the store. Nothing in Dart
+  sends those again.
+- **`manual-N` is a review desk**, an offline engine that exists while the desk
+  is open. `N` grows and is not used again.
+
+All share one settings store, one clock and one set of instrument responses.
+Settings, responses, sources, link status, the catalogue and the saved-event
+list go to every window. An event in a desk's workspace is that desk's alone.
 
 `open_manual_window` opens a desk. With an event it follows the desktop's rule,
-`choose_desk` in `review.rs`: the newest desk without unsaved changes gets the
-event, and without such a desk a new one opens. The desktop has no limit; here
-there are at most `MAX_DESKS`, because each desk is an engine with its data, and
+`choose_desk`: the newest desk without unsaved changes gets the event, and
+without such a desk a new one opens. The desktop has no limit; here there are at
+most `MAX_DESKS` (`hub.rs`), because each desk is an engine with its data, and
 the constant says what one costs. One too many is refused with `desk_limit`.
-Dart repeats neither the rule nor the number.
+`lib/` repeats neither the rule nor the number.
 
 The desktop's helicorder, analysis and log windows are routes here. They use
 the label of the window that opened them, so their frames arrive on that
@@ -287,19 +304,22 @@ window's stream and are told apart by viewport id.
 ### The Dart side
 
 `EngineHub` (`lib/core/engine/engine_hub.dart`) has `live`, `desks`,
-`openDesk()` and `closeDesk(label)`. An `EngineWindow` has `frames`, `notices`,
-`invoke` and `invokeBytes`. `EngineCommands` (`engine_commands.dart`) is a
-typed method for each command, named as in the desktop's `client.ts`.
-`coreProviders` exposes the hub, and `FakeEngineHub` in
-`test/core/engine/fake_engine_hub.dart` stands in for it in tests.
+`openDesk()`, `closeDesk(label)`, and `keepMonitor` for [the
+background](#in-the-background). An `EngineWindow` has its `label`, `frames`,
+`notices`, `invoke` and `invokeBytes`. `EngineCommands` (`engine_commands.dart`)
+is a typed method for each command, named as in the desktop's `client.ts`.
+`FakeEngineHub` (`test/core/engine/fake_engine_hub.dart`) stands in for the hub
+in tests, and repeats the rule for desks and their limit: change it with them.
 
 - **Commands** have the desktop's names, arguments (snake_case; Tauri's
   camelCase is read too) and results. A refused one throws an
-  `EngineCommandException` with the engine's text. The call itself is
-  synchronous and only puts the command in line, so commands of a window run in
-  the order Dart makes them. The ones that wait for a server or a file have
-  threads of their own and hold up nothing. `rust/src/commands/mod.rs` lists
-  both kinds, and every desktop command left out with its reason.
+  `EngineCommandException` with the engine's text, and one whose window has
+  closed its `WindowClosedException`, which is no failure for a page that goes
+  with its desk. The call itself is synchronous and only puts the command in
+  line, so commands of a window run in the order Dart makes them. The ones that
+  wait for a server or a file have threads of their own and hold up nothing.
+  `rust/src/commands/mod.rs` lists both kinds, and every desktop command left out
+  with its reason.
 - **Notices** keep the desktop's `type` names and fields. A new listener first
   gets the latest notice of each retained type, in a fixed order, so it does
   not matter when a page starts to listen. `problem` is one of those types: do
@@ -310,27 +330,30 @@ typed method for each command, named as in the desktop's `client.ts`.
 - **Bytes**: an image command answers with the PNG through `invokeBytes`. The
   desktop sends base64.
 
-The hub belongs to the process. A hot restart replaces the isolate while the
+**The hub belongs to the process.** A hot restart replaces the isolate while the
 engine runs on; `hubOpen` then hands over the running hub, without the desks,
 and the new page gets the replay. Android may also start a new activity before
 the old one has ended, so `hubOpen` numbers the page that calls, and the engine
-does not hear a close, suspend or resume of a page that was replaced. A
-settings store that cannot be opened is replaced by one in memory, with a
-warning in the log, as on the desktop. If the library does not load or its
-directories cannot be made, the failure is logged and `SharedDeps` holds an
-`UnavailableEngineHub`: its `notices` report the link in phase `error`, and its
-commands throw.
+does not hear a close, suspend or resume of a page that was replaced.
+
+**The app starts without what is broken.** A settings store that cannot be
+opened is replaced by one in memory, with a warning in the log, as on the
+desktop. If the library does not load or its directories cannot be made, the
+failure is logged and `SharedDeps` holds an `UnavailableEngineHub`: its `notices`
+report the link in phase `error`, and its commands throw.
 
 ### Leaving the screen
 
-`EngineLifecycle` tells the hub when the app is hidden, shown or detached. iOS
-stops the process seconds after it is hidden, and Android sooner or later;
-while it stands still nothing runs and the servers drop the connections.
+`EngineLifecycle` tells the hub when the app is hidden, shown or detached
+(`rust/src/lifecycle.rs`). While it is hidden, frames stay in Rust. The rest is
+not the same everywhere, and the settings say which column holds:
 
-- **Hidden**: frames stay in Rust and the monitor stops, on Android too, where
-  the process may run on for minutes, unless the user keeps it running ([In the
-  background](#in-the-background)). The settings say which of the two holds. A
-  running job goes on until the system stops the process.
+| Hidden | iOS, and Android as installed | Android, [the monitor kept running](#in-the-background) |
+|---|---|---|
+| Process | stopped, by iOS after seconds, by Android sooner or later; the servers then drop the connections | runs |
+| Monitor | stops at once, on Android too, where the process may run on for minutes | goes on, and its alerts are posted |
+| A running job | goes on until the process stops | goes on |
+
 - **Shown**: each viewport gets its latest frame, whole. One from before the
   process stopped is not sent, because its samples would pass for the live
   edge; the next one goes whole instead. The clock syncs at once, and the
@@ -342,8 +365,9 @@ while it stands still nothing runs and the servers drop the connections.
   minutes), for its own channels only. Ten seconds after the return, a source
   that is still down or that gave up is started again too: the engine never
   retries a source whose first discovery failed.
-- **Detached**: the engines stop. A travel-time table being built cannot be
-  interrupted, so closing does not wait for it longer than two seconds.
+- **Detached**: the engines stop. A travel-time table being built or a download
+  cannot be interrupted, so closing waits two seconds at most. Closing one desk
+  does the same.
 
 ### In the background
 
@@ -364,9 +388,9 @@ that promise, and none of them acts on the switch alone:
   `dataSync` ends after six hours a day. It holds a wake lock and does no
   work. It ends by itself when its notification cannot be seen (turned off, or
   the channel is), when the user restricts the app's battery use, when the app is
-  swiped out of the recent apps, and with the Flutter engine. It starts only
-  while the app is on screen, which is what Android allows, so the page tries
-  again on every return.
+  swiped out of the recent apps, and with the Flutter engine. Android lets it
+  start only while the app is on screen, so `BackgroundMonitor` tries again on
+  every return.
 - `ShellHub::suspend(keep_monitor)` leaves the monitor running, and
   `ShellHub::watch` then does each minute what otherwise only the return does:
   it starts again the sources the engine gave up. It also stops a monitor whose
@@ -380,14 +404,19 @@ service runs it moves the task to the back instead (`MainActivity.kt`).
 | What | Where |
 |---|---|
 | `quakeneko.db`, the engine's settings store | application support, `engine/` |
+| `quakeneko_pocket.db`, the app's own settings | application support |
 | saved and automatic events | documents, `events/` |
 | station, catalogue and travel-time caches, `resources/` | caches, `engine/` |
 | log files, rotated and compressed | caches, `logs/` |
 | copies of files from other apps, until they are read | caches, `intake/` |
+| what is handed to the share sheet, until the next one replaces it | the temporary directory |
+
+Write nothing but events to the documents directory: the Files app of iOS shows
+it (`UIFileSharingEnabled`).
 
 The model grid and the fonts (46 MB) are compiled into the library, once per
-ABI, and written to `resources/` when they are missing. The engine stopped
-embedding them, and a Flutter asset would have to be copied out as well.
+ABI, and written to `resources/` when they are missing. The engine does not embed
+them, and a Flutter asset would have to be copied out as well.
 
 ### Files of other apps
 
@@ -407,10 +436,11 @@ over paths, which is what the engine reads.
   let go deletes them. A question about files is answered long after the drop,
   so what asks it holds them until then. What a run left behind goes when the
   next one starts.
-- **`DropRegion` is the part of a page that takes files.** A hit test finds it,
-  so a page that lies over it covers it for a drag too. A dialog inside the
-  region does not: the desk takes files while it asks about others, as on the
-  desktop.
+- **`DropRegion` is the part of a page that takes files**: a desk, the analysis
+  page, and the settings while the responses are open. The monitor wall takes
+  none. A hit test finds the region, so a page that lies over it covers it for a
+  drag too. A dialog inside the region does not: the desk takes files while it
+  asks about others, as on the desktop.
 - **What is not text is not copied out of a picked folder.** It is there for
   instrument responses and often holds the waveforms too. An empty file stands
   in for each, because the engine counts the files it looked through.
@@ -438,8 +468,8 @@ review desk have their own.
   desktop's own shape, for the live page only. A save names the revision it was
   made on, and the engine refuses one that is out of date. It takes functions to
   load and save; `WindowScope` connects it.
-- **`ReviewDesk`** and `ReviewLoader` decide what the desk loads for an event,
-  and when the user has to be asked first.
+- **`ReviewDesk`** and `ReviewLoader` decide what a desk loads for an event, and
+  when the user has to be asked first.
 
 `WorkspaceShell` (`lib/shared/shell/`) draws a page from a controller: which
 panel is open, on which tab, how wide, and which dialog is up. How it looks is
@@ -449,9 +479,10 @@ in [DESIGN.md](DESIGN.md#landscape-first-layout).
 
 `lib/core/window/` joins the two sections above. A `WindowScope` is one window
 of the desktop: its engine window, `EngineSession`, `ConfigMirror`, `FrameStore`,
-`WorkspaceController` and `EventActions`. `windowProviders(scope)` puts them
-above a page, so a feature reads `context.read<EngineSession>()` and gets the
-one of the window it is in. The same widget works on the wall and on a desk.
+`WorkspaceController` and `EventActions`, and on a desk its `ReviewDesk`.
+`windowProviders(scope)` puts them above a page, so a feature reads
+`context.read<EngineSession>()` and gets the one of the window it is in. The same
+widget works on the wall and on a desk.
 
 - **The monitor wall's scope lives as long as the app**, above the router. A
   desk's lives in `DeskHost`, from when the desk opens to when it closes, and
@@ -463,11 +494,13 @@ one of the window it is in. The same widget works on the wall and on a desk.
   made in `AppWindows._onDeskOpen`, one per desk; an object kept for "the desk"
   would act on the wrong one.
 - **Opening an event has two steps.** `EventActions.open` sends the command;
-  `EventActions.load` tells when the engine has answered. Move the waves on the
-  second.
-- **Losing edits is an exception.** Only closing a desk can lose them:
+  `EventActions.load` tells when the engine has answered, and only then
+  `EventLoadSync` moves the waves. No page does.
+- **What loses edits asks first.** `EventActions.run` asks before an event is
+  removed or the workspace cleared; `send` does not, and is for after the answer.
   `DeskHost.close` throws `DeskUnsavedException` unless it is told to discard, so
-  a caller cannot forget to ask.
+  a caller cannot forget to ask. The one exception is in [Review
+  desk](#review-desk).
 - **A phone has room for one side panel.** The shell sets
   `WorkspaceController.onePanel`, and opening a panel then folds the other.
 - **The language is the engine's setting.** `LanguageSync` only adds following
@@ -487,13 +520,16 @@ app layer makes it once, with a `LocalEventNotifier`.
   magnitude with the threshold to raise one; it only finds the new events that
   get no alert, for the softer sound.
 - **`monitor.popup` is the notification's switch here.** On the desktop it raises
-  the window, which a phone does not have.
-- **Only `EventNotifier.request` asks for the permission**, and only when the
-  user turns that setting on. An alert that may not be posted stays a banner.
+  the window, which a phone does not have. It is on in a new store, so the system
+  may never have been asked: the settings show a missing permission, with a
+  button that asks.
+- **Only `EventNotifier.request` asks for the permission**, and only when the user
+  touches that switch, its button or the one that keeps the monitor running. An
+  alert never asks; one that may not be posted stays a banner.
 - **A tapped notification opens its event on the monitor wall**, as a tap on its
   row does, whether the app was in front, hidden or not running. `OpenAlert`
   (`app/window/`) first closes what stands over the wall, but for a question
-  about unsaved edits: the event then opens behind it. It never sends the review
+  about unsaved edits: the event then opens behind it. It never sends a review
   desk anything.
 - **A tap counts once.** The system names the notification that started the app
   again after a hot restart and when Android makes the activity again, so
@@ -505,8 +541,7 @@ app layer makes it once, with a `LocalEventNotifier`.
 - **An alert must not need the screen.** With the monitor kept running ([In the
   background](#in-the-background)) it comes while the app is hidden, where no
   frame is drawn: nothing between the engine's notice and the notification may
-  wait for one, for a widget or for a resumed app. Without that, and on iOS, the
-  monitor stops with the app out of sight and nothing is posted.
+  wait for one, for a widget or for a resumed app.
 
 ## Review desk
 
@@ -514,18 +549,19 @@ app layer makes it once, with a `LocalEventNotifier`.
 
 - **Everything that opens, shows or closes a desk goes through
   `ReviewHandoff`.** It asks about unsaved edits before it lets `DeskHost`
-  discard them, and `ReviewHandoffPrompts` draws the question above whichever
-  page is in front. `DeskHost.close(discard: true)` anywhere else loses edits
-  in silence.
+  discard them. `DeskHost.close(discard: true)` anywhere else loses edits in
+  silence.
+- **A page from which a desk can be asked for wraps itself in
+  `ReviewHandoffPrompts`**, as the window page and the helicorder do. The one in
+  front draws the question; without it nobody sees one.
 - **When no more desks can be open, the user closes one.** The engine refuses,
   the prompt lists the desks, and what was asked for goes on once the chosen one
   has closed, after the question about its edits. Nothing closes by itself.
 - **`OpenDesks` rebuilds with what the desks' role chips say**, of those without
   a page too: the wall's menu and the chip's menu list the desks from it.
-- **`ReviewDeskController` belongs to the desk's scope**, through `attach`,
-  which is what `DeskHost.onOpen` calls. A hand-off fetches first and opens its
-  event after: a fetch that lands replaces the workspace. The 資料 tab only
-  shows it, and may be folded meanwhile.
+- **`ReviewDeskController` belongs to the desk's scope.** A hand-off fetches first
+  and opens its event after: a fetch that lands replaces the workspace. The 資料
+  tab only shows it, and may be folded meanwhile.
 - **A fetch of another window, or an import that does not append, clears the
   workspace without asking**, as on the desktop: the engine does it.
 - **Dropped files are sorted by the engine** (`routeWindowDrop`), and
@@ -538,7 +574,9 @@ app layer makes it once, with a `LocalEventNotifier`.
 ## Settings and log
 
 `SettingsPage` edits the engine's store through `ConfigMirror`, one section at a
-time, and `LogPage` reads the engine's ring of recent lines.
+time. Pocket's own go through `SettingsStore`: following the system's language, the
+monitor in the background, the automatic travel-time tables. `LogPage` reads the
+engine's ring of recent lines.
 
 - **Every text of the engine passes `maskSecrets`** (`core/display/`) before it
   is shown, logged, copied or shared. An address may carry `user:password@`,
@@ -547,8 +585,6 @@ time, and `LogPage` reads the engine's ring of recent lines.
   picker, the share sheet and the browser are plugins, and a test has none.
 - **What a section opens over itself sets its `SectionBack`**, so the page's way
   back closes that first.
-- **`popup` is the switch for system notifications**, and is on in a new store:
-  what shows them asks for the permission.
 - **`attributions.dart` names whose data is in the app.** A test compares it
   with the engine's velocity models.
 - **The licence page is Flutter's.** It finds the Dart packages itself;
@@ -561,10 +597,11 @@ time, and `LogPage` reads the engine's ring of recent lines.
 frames come from the scope's `FrameStore`, everything else from its
 `EngineSession`, `ConfigMirror` and `WorkspaceController`. `WavePane` is the whole
 of it. What leaves the pane is a callback of its constructor (`WaveLinks`,
-`onImport`), and `WavePaneController` has its actions for the hardware keys.
+`onImport`, `onReadout`), and `WavePaneController` has its actions for the
+hardware keys.
 
-The viewport is all it sends. The engine opens the sources and subscribes their
-channels, so hiding a row only leaves it out of the viewport:
+**The viewport is all it asks for data with.** The engine opens the sources and
+subscribes their channels, so hiding a row only leaves it out of the viewport:
 `unsubscribe_channels` would turn the channel off in the settings. The viewport
 lives as long as `WaveStage`, so a window has one. `ViewportSender` waits 40 ms for
 the next change, and 120 ms at most while a finger moves the plot.
@@ -572,12 +609,16 @@ the next change, and 120 ms at most while a finger moves the plot.
 `rust/tests/viewport_json.rs` deserializes the same files into `qn_engine`'s
 `ViewportSpec`, so a wire-format drift fails `tool/dev/rust_check.sh`.
 
-`PlotClock` is the time across the plot. A live window ends at the newest frame's
-`now` plus the time since it came, measured on a `Stopwatch`. When the link is not
-`connected`, or no frame came for 3 s, the clock stops where it is and `outage` says
-for how long: the plot must not run on into data that is not there. The desk's
-window does not follow now, so it has no outage. Anything new that draws live
-data reads this clock.
+**A trace that stopped is never drawn as if it were live.** `PlotClock` is the
+time across the plot. A live window ends at the newest frame's `now` plus the time
+since it came, measured on a `Stopwatch`. When the link is not `connected`, or no
+frame came for 3 s, the clock stops where it is and `outage` says for how long: the
+plot must not run on into data that is not there. A desk's window does not follow
+now, so it has no outage.
+
+Anything new in this pane that draws live data reads `PlotClock`. Another feature
+cannot import it and needs a rule of its own for data that stopped, as the
+helicorder has in `stoppedAgeS`.
 
 Nothing is rebuilt between two frames:
 
@@ -590,18 +631,18 @@ Nothing is rebuilt between two frames:
 - A finger moves a `ValueNotifier`, not the page.
 
 `PlotGestureRecognizer` decides what a touch is, `StageMouse` what a mouse or a
-trackpad means, `StageController` what it does, and none of them draws. The rules themselves (which marker a tap means, how the rows are
-ordered, what a cell of a spectrogram reads) are in `domain/`, without Flutter.
+trackpad means, `StageController` what it does, and none of them draws. The rules
+themselves (which marker a tap means, how the rows are ordered, what a cell of a
+spectrogram reads) are in `domain/`, without Flutter.
 
 ## Inspector
 
 `features/inspector` shows the current event of a window; the engine computes
 all of it.
 
-- **`AutoLocateController` belongs to the desk's scope**, through
-  `AutoLocateController.attach`, and `InspectorPanel` only shows its countdown.
-  In a widget's state it would stop with the column folded, and the next edit
-  would never be located.
+- **`AutoLocateController` belongs to the desk's scope**, and `InspectorPanel`
+  only shows its countdown. In a widget's state it would stop with the column
+  folded, and the next edit would never be located.
 - **`AutoTablesController` is the phone's form of the desktop's
   `auto_build_tables3d`**: off until the user turns it on, for the picked
   stations only, and up to `autoTablesLimit` of them, whose comment has what a
@@ -612,7 +653,8 @@ all of it.
 - **`InspectorPanel.events` is a slot** for the lists of events. It gets a
   limited height and scrolls by itself.
 - **An export ends in the share sheet.** `EventMenu` waits for the engine's
-  `event.exported`, whose `path` is inside the app and out of the user's reach.
+  `event.exported`, whose `path` is in the event folder, which nobody can open on
+  Android.
 
 ## Map
 
