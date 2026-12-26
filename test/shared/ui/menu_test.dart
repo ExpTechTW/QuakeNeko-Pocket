@@ -145,10 +145,11 @@ void main() {
     }
   });
 
-  testWidgets('it stays on the screen, whatever corner it opens from', (
-    tester,
-  ) async {
-    const screen = Rect.fromLTWH(0, 0, 667, 375);
+  testWidgets('it stays clear of the edges and the notch, whatever corner it '
+      'opens from', (tester) async {
+    const screen = Size(667, 375);
+    const notch = FakeViewPadding(left: 59, right: 59, bottom: 21);
+    const clear = Rect.fromLTRB(59, 8, 667 - 59, 375 - 21);
     for (final corner in [
       Alignment.topLeft,
       Alignment.topRight,
@@ -158,17 +159,14 @@ void main() {
     ]) {
       await pumpUi(
         tester,
-        size: screen.size,
+        size: screen,
         Align(alignment: corner, child: menu()),
       );
+      tester.view.viewPadding = notch;
       await tester.tap(find.text('Menu'));
       await tester.pump();
       final list = tester.getRect(find.byType(QnMenuList));
-      expect(
-        screen.contains(list.topLeft) && screen.contains(list.bottomRight),
-        isTrue,
-        reason: '$corner: $list',
-      );
+      expect(clear.expandToInclude(list), clear, reason: '$corner: $list');
       expect(tester.takeException(), isNull);
       // On a low screen it may cover its button, so it is not closed there.
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);

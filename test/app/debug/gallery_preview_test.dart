@@ -8,13 +8,27 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:quakeneko_pocket/app/debug/gallery_page.dart';
 import 'package:quakeneko_pocket/app/debug/shell_demo_page.dart';
 import 'package:quakeneko_pocket/app/theme/qn_theme.dart';
+import 'package:quakeneko_pocket/core/engine/engine_info.dart';
+import 'package:quakeneko_pocket/core/realtime/engine_time_source.dart';
+import 'package:quakeneko_pocket/core/settings/settings_store.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_actions.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
+import 'package:quakeneko_pocket/features/home/presentation/home_page.dart';
+import 'package:quakeneko_pocket/features/settings/presentation/settings_page.dart';
+import 'package:quakeneko_pocket/features/wave/data/wave_repository.dart';
+import 'package:quakeneko_pocket/features/wave/presentation/wave_channel_panel.dart';
+import 'package:quakeneko_pocket/features/wave/presentation/wave_controller.dart';
+import 'package:quakeneko_pocket/features/wave/presentation/wave_plot_panel.dart';
+import 'package:quakeneko_pocket/features/wave/presentation/wave_status_chip.dart';
 import 'package:quakeneko_pocket/l10n/app_language.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
+
+import '../../core/engine/fake_engine_hub.dart';
+import '../../features/wave/fake_wave_feed.dart';
 
 /// Draws the gallery and the shell to PNG files, to be looked at.
 ///
@@ -64,12 +78,14 @@ void main() {
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
-    tester.view.padding = FakeViewPadding(
+    final notch = FakeViewPadding(
       left: padding.left,
       top: padding.top,
       right: padding.right,
       bottom: padding.bottom,
     );
+    tester.view.padding = notch;
+    tester.view.viewPadding = notch;
     addTearDown(tester.view.reset);
     final key = GlobalKey();
     debugDisableShadows = false;
@@ -189,4 +205,50 @@ void main() {
       padding: const EdgeInsets.fromLTRB(62, 0, 62, 21),
     );
   }, skip: skip != null);
+
+  for (final brightness in Brightness.values) {
+    testWidgets('home and settings ${brightness.name}', (tester) async {
+      final feed = FakeWaveFeed(WaveRepository(FakeEngineWindow()));
+      final controller = WaveController(feed, EngineTimeSource());
+      addTearDown(controller.dispose);
+      final settings = SettingsStore.inMemory();
+      const phone = Size(874, 402);
+      Widget providers(Widget page) => MultiProvider(
+        providers: [
+          Provider<EngineInfo>.value(
+            value: const EngineInfo(
+              bridgeVersion: '0.0.1',
+              engineVersion: '0.9.3',
+            ),
+          ),
+          ChangeNotifierProvider<WaveController>.value(value: controller),
+          ChangeNotifierProvider<SettingsStore>.value(value: settings),
+        ],
+        child: page,
+      );
+      await shoot(
+        tester,
+        'home-874x402-${brightness.name}',
+        phone,
+        providers(
+          const HomePage(
+            statusTrailing: WaveStatusChip(),
+            sidePanel: WaveChannelPanel(),
+            mainPanel: WavePlotPanel(),
+          ),
+        ),
+        brightness: brightness,
+        padding: inset(phone),
+        act: () => tester.tap(find.byIcon(Icons.sensors)),
+      );
+      await shoot(
+        tester,
+        'settings-874x402-${brightness.name}',
+        phone,
+        providers(const SettingsPage()),
+        brightness: brightness,
+        padding: inset(phone),
+      );
+    }, skip: skip != null);
+  }
 }
