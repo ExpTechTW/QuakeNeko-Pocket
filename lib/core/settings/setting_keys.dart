@@ -25,7 +25,7 @@ final class SettingKey<T> {
 abstract final class SettingKeys {
   const SettingKeys._();
 
-  /// Selected UI language, a BCP-47 tag (`en`, `zh-TW`).
+  /// Selected UI language, an `AppLanguage` tag (`en`, `zh-TW`).
   ///
   /// Absent means follow the system.
   static const SettingKey<String> locale = SettingKey<String>._('app.locale');
@@ -36,12 +36,6 @@ abstract final class SettingKeys {
   static const SettingKey<String> themeMode = SettingKey<String>._(
     'app.themeMode',
   );
-
-  /// Stored [locale] value for English.
-  static const String localeEnglish = 'en';
-
-  /// Stored [locale] value for Traditional Chinese (Taiwan).
-  static const String localeTraditionalChinese = 'zh-TW';
 
   /// Stored [themeMode] value for the light theme.
   static const String themeLight = 'light';

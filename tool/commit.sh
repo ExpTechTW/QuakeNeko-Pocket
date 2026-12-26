@@ -243,15 +243,6 @@ if ((${#staged[@]} > 0)); then
   elif ((has_ios && !has_android)); then
     note 'iOS only? then the message needs a `Platform: ios` trailer'
   fi
-
-  # An ARB touched without its siblings is the failure the l10n gate exists
-  # for, and it is worth saying here because it changes the commit, not just
-  # the code.
-  arb_count="$(printf '%s\n' "${staged[@]}" | grep -c '^lib/l10n/app_.*\.arb$' || true)"
-  total_arb="$(git ls-files 'lib/l10n/app_*.arb' | wc -l | tr -d ' ')"
-  if ((arb_count > 0 && arb_count < total_arb)); then
-    warn "$arb_count of $total_arb ARB files staged — a key missing from one locale falls back to English silently"
-  fi
 fi
 
 # ── The message you are about to write ──────────────────────────────────────

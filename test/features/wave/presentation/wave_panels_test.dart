@@ -29,8 +29,8 @@ void main() {
     await _show(tester, harness.controller);
     final l10n = await AppLocalizations.delegate.load(locale);
 
-    expect(find.text(l10n.wavePhaseConnecting), findsWidgets);
-    expect(find.text(l10n.waveLive), findsNothing);
+    expect(find.text(l10n.sourceConnecting), findsWidgets);
+    expect(find.text(l10n.wavesLive), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -41,8 +41,8 @@ void main() {
     await harness.fresh(tester);
     final l10n = await AppLocalizations.delegate.load(locale);
 
-    expect(find.text(l10n.waveLive), findsOneWidget);
-    expect(find.text(l10n.wavePhaseConnecting), findsNothing);
+    expect(find.text(l10n.wavesLive), findsOneWidget);
+    expect(find.text(l10n.sourceConnecting), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -58,10 +58,10 @@ void main() {
     final l10n = await AppLocalizations.delegate.load(locale);
 
     expect(
-      find.text(l10n.waveStaleBanner(l10n.waveSeconds('4'))),
+      find.text(l10n.waveStaleBanner(age: l10n.waveSeconds(n: '4'))),
       findsOneWidget,
     );
-    expect(find.text(l10n.waveLive), findsNothing);
+    expect(find.text(l10n.wavesLive), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -76,15 +76,15 @@ void main() {
     await tester.pump();
 
     expect(harness.controller.live, isFalse);
-    expect(find.text(l10n.waveGoLive), findsOneWidget);
-    expect(find.text(l10n.waveLive), findsNothing);
+    expect(find.text(l10n.wavesBackToLive), findsOneWidget);
+    expect(find.text(l10n.wavesLive), findsNothing);
 
-    await tester.tap(find.text(l10n.waveGoLive));
+    await tester.tap(find.text(l10n.wavesBackToLive));
     await tester.pump();
 
     expect(harness.controller.live, isTrue);
-    expect(find.text(l10n.waveGoLive), findsNothing);
-    expect(find.text(l10n.waveLive), findsOneWidget);
+    expect(find.text(l10n.wavesBackToLive), findsNothing);
+    expect(find.text(l10n.wavesLive), findsOneWidget);
     // The double-tap recognizer keeps a short timer after the drag.
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
@@ -99,7 +99,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.tune));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text(l10n.waveFilterHighpass(1)));
+    await tester.tap(find.text(l10n.filterHighpassHz(low: 1)));
     await tester.pump();
 
     expect(harness.controller.filter, const HighpassFilter(1));
@@ -158,8 +158,10 @@ void main() {
     await tester.pump();
     final l10n = await AppLocalizations.delegate.load(locale);
 
-    expect(find.text(l10n.wavePhaseError), findsWidgets);
-    expect(find.text('socket lost'), findsOneWidget);
+    expect(
+      find.textContaining(l10n.sourceError(detail: 'socket lost')),
+      findsWidgets,
+    );
     expect(tester.takeException(), isNull);
   });
 }

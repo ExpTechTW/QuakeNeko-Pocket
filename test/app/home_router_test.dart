@@ -56,7 +56,7 @@ void main() {
       expect(tester.takeException(), isNull);
       final l10n = await AppLocalizations.delegate.load(const Locale('en'));
       expect(
-        find.text(l10n.engineVersion(engine.engineVersion)),
+        find.text(l10n.engineVersion(version: engine.engineVersion)),
         findsOneWidget,
       );
     });

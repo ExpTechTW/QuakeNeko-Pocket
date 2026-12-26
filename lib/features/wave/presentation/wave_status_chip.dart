@@ -20,6 +20,9 @@ class WaveStatusChip extends StatelessWidget {
     final phase = context.select<WaveController, ConnectionPhase>(
       (controller) => controller.connection.phase,
     );
+    final detail = context.select<WaveController, String>(
+      (controller) => controller.connection.detail,
+    );
     final median = context.select<WaveController, double?>(
       (controller) => controller.stats?.medianLatencyS,
     );
@@ -40,12 +43,16 @@ class WaveStatusChip extends StatelessWidget {
         Text.rich(
           TextSpan(
             children: [
-              TextSpan(text: _phaseLabel(l10n, phase)),
+              TextSpan(text: _phaseLabel(l10n, phase, detail)),
               if (showLatency)
                 TextSpan(
-                  text: '  ${l10n.waveLinkLatency(median.toStringAsFixed(1))}',
+                  text:
+                      '  ${l10n.statusLatency(t: '${median.toStringAsFixed(1)} s')}',
                 ),
-              if (showClock) TextSpan(text: '  ${l10n.waveClockNotSet}'),
+              if (showClock)
+                TextSpan(
+                  text: '  ${l10n.clockNtp} ${l10n.settingsNtpUnsynced}',
+                ),
             ],
           ),
           maxLines: 1,
@@ -74,14 +81,18 @@ class _PhaseDot extends StatelessWidget {
   }
 }
 
-String _phaseLabel(AppLocalizations l10n, ConnectionPhase phase) {
+String _phaseLabel(
+  AppLocalizations l10n,
+  ConnectionPhase phase,
+  String detail,
+) {
   return switch (phase) {
-    ConnectionPhase.connecting => l10n.wavePhaseConnecting,
-    ConnectionPhase.connected => l10n.wavePhaseConnected,
-    ConnectionPhase.reconnecting => l10n.wavePhaseReconnecting,
-    ConnectionPhase.error => l10n.wavePhaseError,
-    ConnectionPhase.disconnected => l10n.wavePhaseDisconnected,
-    ConnectionPhase.unknown => l10n.wavePhaseUnknown,
+    ConnectionPhase.connecting => l10n.sourceConnecting,
+    ConnectionPhase.connected => l10n.sourceConnected,
+    ConnectionPhase.reconnecting => l10n.sourceReconnecting,
+    ConnectionPhase.error => l10n.sourceError(detail: detail),
+    ConnectionPhase.disconnected => l10n.sourceDisconnected,
+    ConnectionPhase.unknown => l10n.cdUnknown,
   };
 }
 

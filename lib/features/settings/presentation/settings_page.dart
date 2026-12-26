@@ -7,9 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:quakeneko_pocket/core/settings/setting_keys.dart';
 import 'package:quakeneko_pocket/core/settings/settings_store.dart';
+import 'package:quakeneko_pocket/l10n/app_language.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 
-/// Settings: follow-system / English / Traditional Chinese, and theme.
+/// Settings: follow the system or one of the five languages, and theme.
 class SettingsPage extends StatelessWidget {
   /// Creates the settings page.
   const SettingsPage({super.key});
@@ -19,23 +20,23 @@ class SettingsPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final settings = context.watch<SettingsStore>();
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settingsLabel)),
+      appBar: AppBar(title: Text(l10n.actionSettings)),
       body: ListView(
         children: [
-          _SectionTitle(l10n.languageSection),
-          _ChoiceGroup<_Language>(
-            groupValue: _languageOf(settings),
-            onChanged: (value) {
-              if (value == null) return;
-              unawaited(_writeLanguage(settings, value));
-            },
+          _SectionTitle(l10n.settingsLanguage),
+          // Null is "follow the system": nothing is stored for it.
+          _ChoiceGroup<AppLanguage?>(
+            groupValue: AppLanguage.fromTag(
+              settings.getString(SettingKeys.locale),
+            ),
+            onChanged: (value) => unawaited(_writeLanguage(settings, value)),
             options: [
-              (_Language.system, l10n.followSystem),
-              (_Language.english, l10n.languageEnglish),
-              (_Language.traditionalChinese, l10n.languageTraditionalChinese),
+              (null, l10n.settingsLanguageSystem),
+              for (final language in AppLanguage.values)
+                (language, language.label(l10n)),
             ],
           ),
-          _SectionTitle(l10n.themeSection),
+          _SectionTitle(l10n.settingsTheme),
           _ChoiceGroup<_Theme>(
             groupValue: _themeOf(settings),
             onChanged: (value) {
@@ -43,9 +44,9 @@ class SettingsPage extends StatelessWidget {
               unawaited(_writeTheme(settings, value));
             },
             options: [
-              (_Theme.system, l10n.followSystem),
-              (_Theme.light, l10n.themeLight),
-              (_Theme.dark, l10n.themeDark),
+              (_Theme.system, l10n.settingsThemeSystem),
+              (_Theme.light, l10n.settingsThemeLight),
+              (_Theme.dark, l10n.settingsThemeDark),
             ],
           ),
         ],
@@ -94,30 +95,12 @@ class _ChoiceGroup<T> extends StatelessWidget {
   }
 }
 
-enum _Language { system, english, traditionalChinese }
-
 enum _Theme { system, light, dark }
 
-_Language _languageOf(SettingsStore settings) {
-  return switch (settings.getString(SettingKeys.locale)) {
-    SettingKeys.localeEnglish => _Language.english,
-    SettingKeys.localeTraditionalChinese => _Language.traditionalChinese,
-    _ => _Language.system,
-  };
-}
-
-Future<void> _writeLanguage(SettingsStore settings, _Language language) {
-  return switch (language) {
-    _Language.system => settings.remove(SettingKeys.locale),
-    _Language.english => settings.setString(
-      SettingKeys.locale,
-      SettingKeys.localeEnglish,
-    ),
-    _Language.traditionalChinese => settings.setString(
-      SettingKeys.locale,
-      SettingKeys.localeTraditionalChinese,
-    ),
-  };
+Future<void> _writeLanguage(SettingsStore settings, AppLanguage? language) {
+  return language == null
+      ? settings.remove(SettingKeys.locale)
+      : settings.setString(SettingKeys.locale, language.tag);
 }
 
 _Theme _themeOf(SettingsStore settings) {

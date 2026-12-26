@@ -118,12 +118,14 @@ class _WavePlotPanelState extends State<WavePlotPanel> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: phase == ConnectionPhase.error
-                      ? _ErrorMessage(
-                          title: l10n.wavePhaseError,
-                          detail: detail,
+                      ? Text(
+                          l10n.sourceError(detail: detail),
+                          textAlign: TextAlign.center,
+                          maxLines: 5,
+                          overflow: TextOverflow.ellipsis,
                         )
                       : Text(
-                          l10n.wavePhaseConnecting,
+                          l10n.sourceConnecting,
                           textAlign: TextAlign.center,
                         ),
                 ),
@@ -135,7 +137,7 @@ class _WavePlotPanelState extends State<WavePlotPanel> {
                 right: 0,
                 child: _StaleBanner(
                   message: l10n.waveStaleBanner(
-                    _ageLabel(l10n, age ?? Duration.zero),
+                    age: _ageLabel(l10n, age ?? Duration.zero),
                   ),
                 ),
               ),
@@ -185,7 +187,7 @@ class _Controls extends StatelessWidget {
             Text(spanLabel),
             const SizedBox(width: 4),
             PopupMenuButton<WaveFilter>(
-              tooltip: l10n.waveFilterTooltip,
+              tooltip: l10n.waveToolbarFilter,
               icon: const Icon(Icons.tune),
               initialValue: filter,
               onSelected: context.read<WaveController>().setFilter,
@@ -193,21 +195,21 @@ class _Controls extends StatelessWidget {
                 PopupMenuItem(
                   value: const NoFilter(),
                   child: _FilterItem(
-                    label: l10n.waveFilterNone,
+                    label: l10n.filterNone,
                     selected: filter is NoFilter,
                   ),
                 ),
                 PopupMenuItem(
                   value: _highpass,
                   child: _FilterItem(
-                    label: l10n.waveFilterHighpass(1),
+                    label: l10n.filterHighpassHz(low: 1),
                     selected: filter == _highpass,
                   ),
                 ),
                 PopupMenuItem(
                   value: _bandpass,
                   child: _FilterItem(
-                    label: l10n.waveFilterBandpass(1, 10),
+                    label: l10n.filterBandpassHz(low: 1, high: 10),
                     selected: filter == _bandpass,
                   ),
                 ),
@@ -226,13 +228,13 @@ class _Controls extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              Text(l10n.waveLive),
+              Text(l10n.wavesLive),
             ],
             if (!live)
               TextButton.icon(
                 onPressed: context.read<WaveController>().goLive,
                 icon: const Icon(Icons.skip_next),
-                label: Text(l10n.waveGoLive),
+                label: Text(l10n.wavesBackToLive),
               ),
           ],
         ),
@@ -253,32 +255,6 @@ class _FilterItem extends StatelessWidget {
       children: [
         Expanded(child: Text(label)),
         if (selected) const Icon(Icons.check),
-      ],
-    );
-  }
-}
-
-class _ErrorMessage extends StatelessWidget {
-  const _ErrorMessage({required this.title, required this.detail});
-
-  final String title;
-  final String detail;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(title, textAlign: TextAlign.center),
-        if (detail.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Text(
-            detail,
-            textAlign: TextAlign.center,
-            maxLines: 4,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
       ],
     );
   }
@@ -309,15 +285,15 @@ class _StaleBanner extends StatelessWidget {
 }
 
 String _spanLabel(AppLocalizations l10n, double spanS) {
-  if (spanS >= 120) return l10n.waveMinutes(_quantity(spanS / 60));
-  return l10n.waveSeconds(_quantity(spanS));
+  if (spanS >= 120) return l10n.heliMinutes(n: _quantity(spanS / 60));
+  return l10n.waveSeconds(n: _quantity(spanS));
 }
 
 String _ageLabel(AppLocalizations l10n, Duration age) {
   if (age < const Duration(seconds: 60)) {
-    return l10n.waveSeconds('${age.inSeconds}');
+    return l10n.waveSeconds(n: '${age.inSeconds}');
   }
-  return l10n.waveMinutes('${age.inMinutes}');
+  return l10n.heliMinutes(n: '${age.inMinutes}');
 }
 
 String _quantity(double value) {

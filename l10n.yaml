@@ -1,19 +1,26 @@
 # Configuration for Flutter's gen-l10n localization generator.
 #
-# ARB sources live in lib/l10n; generated Dart is written to lib/l10n/gen and
-# imported as `package:quakeneko_pocket/l10n/gen/app_localizations.dart`.
-# English is the template and ultimate fallback; `zh` is the gen-l10n base
-# Chinese file (same Taiwan Traditional wording as `zh_TW`) required when
-# script/region variants exist. The UI home locale for Traditional Chinese is
-# `zh_TW` so Material widgets stay Traditional — bare `zh` would pull
-# Simplified Material strings. Add a locale by dropping app_<locale>.arb into
-# lib/l10n.
+# The ARB files are generated: tool/gen/l10n_from_desktop.sh merges the desktop's
+# strings with Pocket's own and writes lib/l10n. Generated Dart goes to
+# lib/l10n/gen and is imported as
+# `package:quakeneko_pocket/l10n/gen/app_localizations.dart`.
+# English is the template and the last fallback. `app_zh.arb` is Simplified
+# Chinese — gen-l10n wants a base `zh` file once `zh_TW` exists, and `zh_CN`
+# resolves to it. A new language is added in tool/gen/l10n/generate.py and in
+# lib/l10n/app_language.dart, not by dropping a file here.
 arb-dir: lib/l10n
 template-arb-file: app_en.arb
 output-dir: lib/l10n/gen
 output-localization-file: app_localizations.dart
 output-class: AppLocalizations
 nullable-getter: false
+# The desktop's text is data: an apostrophe or a stray brace in it is text, and
+# the generator quotes it for ICU.
+use-escaping: true
+# Every placeholder is an `Object`, so with positional parameters two swapped
+# arguments would compile and read wrong — and an import that rewords a message
+# could swap them. Named, a changed placeholder is a compile error.
+use-named-parameters: true
 # Keeps the generated localizations out of test coverage: thousands of getters
 # that a string test either reaches or does not would move the total whenever a
 # translation is added. `flutter test` honours the comment (see build.yaml).

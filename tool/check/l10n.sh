@@ -6,17 +6,16 @@
 # (bash + python3, both already in CI).
 #
 # Rules (see DESIGN.md → Localization):
-#   1. ARB parity: every non-template lib/l10n/app_*.arb self-describes with
-#      @@locale + languageName (the picker is derived from languageName, never a
-#      hardcoded list) and its message-key SET exactly matches the template —
-#      a MISSING key silently falls back to English; an EXTRA key is dead weight.
-#      And no lib/l10n/*.arb, the template included, names a key twice in one
-#      object: JSON keeps only the last copy, so an edit to the other one is
-#      silently ignored — and parity cannot see it, because both copies have
-#      collapsed into one key before anything is compared.
+#   1. lib/l10n/*.arb and lib/l10n/gen/desktop_text.dart are exactly what their
+#      sources give. tool/gen/l10n/generate.py merges the checked-in copy of the
+#      desktop's strings with Pocket's own again, so an ARB edited by hand, a
+#      Pocket string edited without `tool/gen/l10n_from_desktop.sh --merge`, a
+#      language that lacks a key or a placeholder, a key defined twice, and a
+#      desktop text that names the mouse and has no Pocket wording all fail
+#      here. The QuakeNeko source is not needed.
 #   2. No hardcoded user-facing strings: a string LITERAL containing CJK / kana /
-#      Hangul / Thai text must not appear in a feature's presentation layer or in
-#      shared/widgets — those go through AppLocalizations/ARB. Comments are
+#      Hangul / Thai text must not appear in a feature's presentation layer, in
+#      lib/shared or in lib/app — those go through AppLocalizations. Comments are
 #      exempt (that's where the design notes live); the '・' (U+30FB) data
 #      separator is exempt. Two grep-auditable escape hatches:
 #        • `l10n-ignore`      — one line (its own or the line above): a single
@@ -39,139 +38,29 @@ report() {
   fail=1
 }
 
-# ARB layout comes from l10n.yaml so this stays in lock-step with gen-l10n
-# (don't hardcode the template name — derive it, same principle as the picker).
-arb_dir=$(grep -E '^arb-dir:' l10n.yaml | sed -E 's/.*:[[:space:]]*//')
-template=$(grep -E '^template-arb-file:' l10n.yaml | sed -E 's/.*:[[:space:]]*//')
-: "${arb_dir:=lib/l10n}"
-: "${template:=app_en.arb}"
-
-# ── Rule 1: ARB parity ──────────────────────────────────────────────────────
-# python3 owns JSON parsing (never hand-parse JSON in bash). It prints one
-# violation per line; bash turns each into a report() so the ✗/exit style
-# matches check_layering.sh. (Captured via $(…) then fed with <<< — a heredoc
-# inside <(…) process substitution mis-parses on bash 3.2.)
-arb_violations=$(python3 - "$arb_dir" "$template" <<'PY'
-import json, glob, os, re, sys
-
-arb_dir, template = sys.argv[1], sys.argv[2]
-tpl_path = os.path.join(arb_dir, template)
-
-def load(path):
-    # A decode error is itself a violation — report it instead of crashing.
-    try:
-        with open(path, encoding="utf-8") as f:
-            return json.load(f), None
-    except (OSError, ValueError) as e:
-        return None, str(e)
-
-def message_keys(obj):
-    # ARB metadata keys start with '@' (@key descriptions) or '@@' (@@locale).
-    # Translatable messages are everything else — that's what must be in parity.
-    return {k for k in obj if not k.startswith("@")}
-
-# A JSON string, whole — so a brace, comma or quote inside one is never read as
-# structure — or one structural character. Whitespace, ':', numbers and
-# literals open, close and separate nothing, so the scan steps over them.
-TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|[{}\[\],]')
-
-def duplicate_keys(text):
-    """Yield (container, key, first_line, line) for every key named twice in
-    the same object. json.load cannot say: it keeps the last copy and drops the
-    rest, and object_pairs_hook would show the pairs but not where they are.
-    So keep a frame per open object with the keys seen in it. A key is only
-    compared within its own object, which is what lets every @entry and
-    placeholder repeat `description` / `type` / `example`: those are the same
-    name in different objects, not a duplicate. Only fed text json.loads has
-    accepted, so the scan never has to cope with malformed input."""
-    frames = []   # per open container: {key: line} for an object, None for an array
-    names = []    # what each container is the value of, for the message
-    expect_key = False
-    key = None    # the last key read; names the value that follows it
-    line, counted = 1, 0
-    for m in TOKEN.finditer(text):
-        tok = m.group()
-        if tok[0] == '"':
-            if not expect_key:
-                continue          # a value
-            line += text.count("\n", counted, m.start())
-            counted = m.start()
-            key = json.loads(tok)  # decoded, so "a" and "a" are one key
-            seen = frames[-1]
-            if key in seen:
-                yield " → ".join(names[1:]), key, seen[key], line
-            else:
-                seen[key] = line
-            expect_key = False
-        elif tok in "{[":
-            names.append(key if frames and frames[-1] is not None else "[]")
-            frames.append({} if tok == "{" else None)
-            expect_key = tok == "{"
-        elif tok in "}]":
-            frames.pop()
-            names.pop()
-        else:  # ',' — in an object the next string is a key again
-            expect_key = frames[-1] is not None
-
-# Every ARB, the template too: gen-l10n reads them all the same way. A file that
-# does not parse is skipped here and reported by the parity check below.
-for path in sorted(glob.glob(os.path.join(arb_dir, "*.arb"))):
-    try:
-        with open(path, encoding="utf-8") as f:
-            text = f.read()
-        json.loads(text)
-    except (OSError, ValueError):
-        continue
-    for container, key, first, again in duplicate_keys(text):
-        inside = f" in {container}" if container else ""
-        print(f'{path}:{again} → key "{key}"{inside} is already defined at '
-              f"line {first} (JSON keeps only the last copy, so an edit to "
-              f"the other one is silently ignored)")
-
-tpl, err = load(tpl_path)
-if err:
-    print(f"{tpl_path} → cannot parse template ARB ({err})")
-    sys.exit(0)
-if "@@locale" not in tpl:
-    print(f"{tpl_path} → template is missing @@locale")
-if "languageName" not in tpl:
-    print(f"{tpl_path} → template is missing languageName (picker source)")
-
-tpl_keys = message_keys(tpl)
-
-for path in sorted(glob.glob(os.path.join(arb_dir, "app_*.arb"))):
-    if os.path.abspath(path) == os.path.abspath(tpl_path):
-        continue
-    obj, err = load(path)
-    if err:
-        print(f"{path} → invalid JSON ({err})")
-        continue
-    if "@@locale" not in obj:
-        print(f"{path} → missing @@locale")
-    if not obj.get("languageName"):
-        print(f"{path} → missing languageName "
-              f"(the language picker is built from this — add the locale's own name)")
-    keys = message_keys(obj)
-    missing = sorted(tpl_keys - keys)
-    extra = sorted(keys - tpl_keys)
-    if missing:
-        shown = ", ".join(missing[:12]) + (" …" if len(missing) > 12 else "")
-        print(f"{path} → missing {len(missing)} key(s) "
-              f"(would silently fall back to English): {shown}")
-    if extra:
-        shown = ", ".join(extra[:12]) + (" …" if len(extra) > 12 else "")
-        print(f"{path} → {len(extra)} unknown key(s) not in the template: {shown}")
-PY
-)
-if [ -n "$arb_violations" ]; then
+# ── Rule 1: the ARBs are what their sources give ─────────────────────────────
+if ! stale=$(python3 tool/gen/l10n/generate.py --check); then
   while IFS= read -r v; do
     [ -z "$v" ] && continue
     report "$v"
-  done <<< "$arb_violations"
+  done <<< "$stale"
+  # A crash prints its traceback to stderr and nothing here.
+  [ -n "$stale" ] || report "tool/gen/l10n/generate.py --check did not finish"
+fi
+
+# The copy says which commit it came from, and the engine the app is built with
+# is another line in another file. A note and not a failure: the pin can move in
+# one commit and the strings in the next.
+imported=$(sed -n 's/^  "rev": "\(.*\)",$/\1/p' tool/gen/l10n/desktop/source.json)
+engine=$(sed -n 's/^qn-engine = .*rev = "\([0-9a-f]*\)".*/\1/p' rust/Cargo.toml)
+if [ "$imported" != "$engine" ]; then
+  echo "  note: the strings are from QuakeNeko ${imported:0:7}, rust/Cargo.toml" \
+    "pins ${engine:0:7} — run tool/gen/l10n_from_desktop.sh once the pin has moved."
 fi
 
 # ── Rule 2: no hardcoded user-facing strings ────────────────────────────────
-# Scope: every feature's presentation layer + shared/widgets (the UI surface).
+# Scope: every feature's presentation layer, lib/shared and lib/app (the UI
+# surface).
 # Generated code is excluded. Build the file list in bash, hand it to python for
 # a proper comment/string-aware scan (grep can't tell a literal from a comment).
 files=""
@@ -179,7 +68,7 @@ while IFS= read -r f; do
   files="$files $f"
 done < <(
   { find lib/features -path '*/presentation/*' -name '*.dart' 2>/dev/null || true
-    find lib/shared/widgets -name '*.dart' 2>/dev/null || true
+    find lib/shared lib/app -name '*.dart'
   } | grep -vE '\.(g|freezed)\.dart$' | sort
 )
 
@@ -332,4 +221,4 @@ if [ "$fail" -ne 0 ]; then
   exit 1
 fi
 
-echo "l10n OK — ARB locales in parity, no key defined twice; no hardcoded UI strings."
+echo "l10n OK — the ARB files match their sources; no hardcoded UI strings."

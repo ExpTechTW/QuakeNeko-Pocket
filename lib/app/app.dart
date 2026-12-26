@@ -10,6 +10,7 @@ import 'package:quakeneko_pocket/core/settings/setting_keys.dart';
 import 'package:quakeneko_pocket/core/settings/settings_store.dart';
 import 'package:quakeneko_pocket/features/wave/data/wave_repository.dart';
 import 'package:quakeneko_pocket/features/wave/presentation/wave_providers.dart';
+import 'package:quakeneko_pocket/l10n/app_language.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
 
 /// Seed for the Material 3 colour schemes.
@@ -38,9 +39,11 @@ class QnpApp extends StatelessWidget {
             theme: _theme(Brightness.light),
             darkTheme: _theme(Brightness.dark),
             themeMode: _themeModeOf(settings),
-            locale: _localeOf(settings),
+            locale: AppLanguage.fromTag(settings.getString(SettingKeys.locale))
+                ?.locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
+            supportedLocales: AppLanguage.locales,
+            localeListResolutionCallback: AppLanguage.resolve,
             routerConfig: appRouter,
           );
         },
@@ -58,14 +61,6 @@ ThemeData _theme(Brightness brightness) {
     brightness: brightness,
     colorScheme: ColorScheme.fromSeed(seedColor: _seed, brightness: brightness),
   );
-}
-
-Locale? _localeOf(SettingsStore settings) {
-  return switch (settings.getString(SettingKeys.locale)) {
-    SettingKeys.localeEnglish => const Locale('en'),
-    SettingKeys.localeTraditionalChinese => const Locale('zh', 'TW'),
-    _ => null,
-  };
 }
 
 ThemeMode _themeModeOf(SettingsStore settings) {

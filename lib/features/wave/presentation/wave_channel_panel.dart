@@ -47,8 +47,8 @@ class WaveChannelPanel extends StatelessWidget {
         final enabled = !selected || visible.length > 1;
         final delay = latencies?[nslc.code];
         final delayText = delay == null || !delay.isFinite
-            ? l10n.waveLatencyUnknown
-            : l10n.waveSeconds(delay.toStringAsFixed(1));
+            ? '—'
+            : l10n.waveSeconds(n: delay.toStringAsFixed(1));
         return InkWell(
           onTap: enabled
               ? () => context.read<WaveController>().toggleChannel(nslc)

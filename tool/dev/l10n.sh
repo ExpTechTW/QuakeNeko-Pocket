@@ -3,9 +3,9 @@
 #
 #     tool/dev/l10n.sh
 #
-# `generate: true` in pubspec means a build does this anyway; running it by hand
-# is for when you have just edited an ARB and want the getter to exist before
-# the analyzer sees the call site.
+# `generate: true` in pubspec means a build does this anyway. The ARB files are
+# themselves generated: to change a string, edit tool/gen/l10n/pocket/ and run
+# tool/gen/l10n_from_desktop.sh --merge, which ends with this script.
 source "$(dirname "${BASH_SOURCE[0]}")/_lib.sh"
 cd "$(repo_root)"
 

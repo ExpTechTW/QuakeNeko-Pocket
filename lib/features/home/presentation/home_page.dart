@@ -105,7 +105,7 @@ class _StatusBar extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Text(
-          label.engineVersion(engineVersion),
+          label.engineVersion(version: engineVersion),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: style,
@@ -114,7 +114,7 @@ class _StatusBar extends StatelessWidget {
         trailing,
         const Spacer(),
         IconButton(
-          tooltip: label.settingsLabel,
+          tooltip: label.actionSettings,
           onPressed: () => context.pushNamed(AppRoutes.settings),
           icon: const Icon(Icons.settings_outlined),
         ),

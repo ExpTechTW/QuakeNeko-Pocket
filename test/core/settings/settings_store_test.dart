@@ -15,26 +15,20 @@ void main() {
     expect(store.getString(SettingKeys.locale), isNull);
     expect(store.getString(SettingKeys.themeMode), isNull);
 
-    await store.setString(
-      SettingKeys.locale,
-      SettingKeys.localeTraditionalChinese,
-    );
+    await store.setString(SettingKeys.locale, 'zh-TW');
     await store.setString(SettingKeys.themeMode, SettingKeys.themeDark);
 
     final reopened = await SettingsStore.open(db);
-    expect(
-      reopened.getString(SettingKeys.locale),
-      SettingKeys.localeTraditionalChinese,
-    );
+    expect(reopened.getString(SettingKeys.locale), 'zh-TW');
     expect(reopened.getString(SettingKeys.themeMode), SettingKeys.themeDark);
   });
 
   test('in-memory store round-trips locale and themeMode', () async {
     final store = SettingsStore.inMemory();
-    await store.setString(SettingKeys.locale, SettingKeys.localeEnglish);
+    await store.setString(SettingKeys.locale, 'en');
     await store.setString(SettingKeys.themeMode, SettingKeys.themeLight);
 
-    expect(store.getString(SettingKeys.locale), SettingKeys.localeEnglish);
+    expect(store.getString(SettingKeys.locale), 'en');
     expect(store.getString(SettingKeys.themeMode), SettingKeys.themeLight);
 
     await store.remove(SettingKeys.locale);

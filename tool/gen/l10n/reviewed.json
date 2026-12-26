@@ -1,0 +1,36 @@
+{
+  "desktop_only": {
+    "the shortcut editor is not ported": [
+      "keys.click_to_record",
+      "keys.conflict",
+      "keys.record_hint",
+      "keys.recording",
+      "keys.recording_tip"
+    ],
+    "a phone app has no tray and no window to restore": [
+      "settings.background_run_label",
+      "settings.background_run_tip",
+      "settings.monitor_popup",
+      "settings.monitor_popup_tip"
+    ],
+    "the stores update the app": [
+      "update.ready_tip"
+    ]
+  },
+  "fits_touch": {
+    "names the shortcuts of a hardware keyboard, which Pocket honours": [
+      "keys.shortcuts",
+      "top.shortcuts"
+    ],
+    "describes what a settings archive from the desktop holds": [
+      "backup.export_hint",
+      "backup.section.keybindings",
+      "backup.section.window",
+      "backup.section.workspace",
+      "backup.summary.keybindings_one",
+      "backup.summary.keybindings_other",
+      "backup.summary.window_one",
+      "backup.summary.window_other"
+    ]
+  }
+}
