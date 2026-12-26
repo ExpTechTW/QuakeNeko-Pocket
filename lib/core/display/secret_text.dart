@@ -8,8 +8,9 @@ library;
 /// What stands in the place of a secret.
 const String secretMark = '****';
 
+// Whatever the host: a mistyped one is still the user's token.
 final RegExp _webhook = RegExp(
-  r'''(\bdiscord(?:app)?\.com/api/(?:v\d+/)?webhooks/[^/\s"'<>]+/)[^\s/?#"'<>)\],:]+''',
+  r'''(\bwebhooks/[^/\s"'<>]+/)[^\s/?#"'<>)\],:]+''',
   caseSensitive: false,
 );
 

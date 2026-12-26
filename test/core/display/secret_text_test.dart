@@ -39,6 +39,16 @@ void main() {
     );
   });
 
+  test('a webhook of a mistyped host loses its token too', () {
+    expect(
+      maskSecrets('https://discrod.test/api/webhooks/123/example-token'),
+      'https://discrod.test/api/webhooks/123/****',
+    );
+    // The engine masks its own texts; they stay as they are.
+    const masked = 'webhook \u2026/webhooks/123/**** is listed twice';
+    expect(maskSecrets(masked), masked);
+  });
+
   test('other text stays as it is', () {
     for (final text in [
       '',
