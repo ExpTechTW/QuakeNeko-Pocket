@@ -5,6 +5,8 @@
 /// notify about one either.
 library;
 
+import 'package:quakeneko_pocket/core/engine/model/monitor.dart';
+
 /// Revision last seen, by event id.
 typedef AutoSeen = Map<String, int>;
 
@@ -12,24 +14,21 @@ typedef AutoSeen = Map<String, int>;
 /// ids of its own, and they would pile up in the settings for good.
 const int autoSeenMax = 1000;
 
-/// What the unread rule needs to know of an automatic event.
-typedef AutoRevision = ({String id, int revision, bool withdrawn});
-
 /// Whether [item] is new or newer than what was seen.
-bool isUnread(AutoRevision item, AutoSeen seen) {
-  if (item.withdrawn) return false;
+bool isUnread(AutoEventItem item, AutoSeen seen) {
+  if (item.status == AutoEventStatus.withdrawn) return false;
   final revision = seen[item.id];
   return revision == null || item.revision > revision;
 }
 
 /// How many of [items] are unread.
-int unreadCount(Iterable<AutoRevision> items, AutoSeen seen) =>
+int unreadCount(Iterable<AutoEventItem> items, AutoSeen seen) =>
     items.where((item) => isUnread(item, seen)).length;
 
 /// [seen] with every item marked as viewed, or [seen] itself when nothing
 /// changes. Other ids are kept: a replay's list must not make the live list
 /// unread again.
-AutoSeen markSeen(AutoSeen seen, Iterable<AutoRevision> items) {
+AutoSeen markSeen(AutoSeen seen, Iterable<AutoEventItem> items) {
   final next = {...seen};
   var changed = false;
   for (final item in items) {

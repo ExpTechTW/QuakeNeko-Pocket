@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:quakeneko_pocket/core/workspace/nslc_key.dart';
 import 'package:quakeneko_pocket/core/workspace/time_window.dart';
 import 'package:quakeneko_pocket/core/workspace/wave_filter.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_actions.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
+
+import 'auto_item.dart';
 
 const double now = 1800000000;
 
@@ -37,7 +38,7 @@ void main() {
         'IU.TATO.00.BHZ',
       ]);
       expect(base.window, const LiveWindow(600));
-      expect(base.filter, WaveFilter.none);
+      expect(base.filter, const WaveFilter.none());
       expect(base.modal, isNull);
       expect(base.left.collapsed, isFalse);
     });
@@ -57,20 +58,6 @@ void main() {
       expect(desk.eventPanel.tab, RightTab.event);
       expect(desk.eventPanel.open.contains(EventSection.events), isFalse);
       expect(desk.eventPanel.open.contains(EventSection.picks), isTrue);
-    });
-
-    test('channel keys parse, with empty and -- locations', () {
-      expect(parseNslcKey('TW.NACB..BHZ'), (
-        net: 'TW',
-        sta: 'NACB',
-        loc: '',
-        cha: 'BHZ',
-      ));
-      expect(parseNslcKey('TW.NACB.--.BHZ')?.loc, '');
-      expect(parseNslcKey('TW.NACB.BHZ'), isNull);
-      expect(parseNslcKey('TW..00.BHZ'), isNull);
-      expect(canonicalNslcKey(' TW.NACB.--.BHZ '), 'TW.NACB..BHZ');
-      expect(stationOfKey('IU.TATO.00.BHN'), 'IU.TATO');
     });
   });
 
@@ -358,22 +345,22 @@ void main() {
   });
 
   group('filter', () {
-    const band = WaveFilter.bandpass(2, 8);
+    const band = WaveFilter.bandpass(lowHz: 2, highHz: 8);
 
     test('set remembers the last filter that was on', () {
       final state = base.setFilter(band);
       expect(state.filter, band);
       expect(state.lastFilter, band);
-      final off = state.setFilter(WaveFilter.none);
+      final off = state.setFilter(const WaveFilter.none());
       expect(off.lastFilter, band);
-      expect(off.setFilter(WaveFilter.none), same(off));
+      expect(off.setFilter(const WaveFilter.none()), same(off));
     });
 
     test('toggle goes between none and the last filter', () {
       final off = base.setFilter(band).toggleFilter();
-      expect(off.filter, WaveFilter.none);
+      expect(off.filter, const WaveFilter.none());
       expect(off.toggleFilter().filter, band);
-      expect(base.toggleFilter().filter, WaveFilter.defaultLast);
+      expect(base.toggleFilter().filter, defaultLastFilter);
     });
   });
 
@@ -398,7 +385,7 @@ void main() {
       );
       expect(base.updateHeli((heli) => heli), same(base));
       expect(base.setArmed(null), same(base));
-      expect(base.setArmed(Phase.p).armed, Phase.p);
+      expect(base.setArmed(PickPhase.p).armed, PickPhase.p);
       final legend = base.setMapLegend(locate: true);
       expect(legend.mapLegend, const MapLegendState(locate: true));
       expect(legend.setMapLegend(locate: true), same(legend));
@@ -466,22 +453,27 @@ void main() {
 
     test('open and confirm actions are engine commands', () {
       expect(
-        const ConfirmAction.removeEvent(id: 'e2', keepPicks: true).toCommand(),
+        const ConfirmAction.removeEvent(
+          id: 'e2',
+          keepPicks: true,
+        ).toCommand().toJson(),
         {'type': 'remove_event', 'id': 'e2', 'keep_picks': true},
       );
-      expect(const ConfirmAction.clearWorkspace().toCommand(), {
+      expect(const ConfirmAction.clearWorkspace().toCommand().toJson(), {
         'type': 'clear_workspace',
       });
-      expect(const OpenAction.newEvent().toCommand(), {'type': 'new_event'});
-      expect(const OpenAction.catalogEvent('us1').toCommand(), {
+      expect(const OpenAction.newEvent().toCommand().toJson(), {
+        'type': 'new_event',
+      });
+      expect(const OpenAction.catalogEvent('us1').toCommand().toJson(), {
         'type': 'load_catalog_event',
         'id': 'us1',
       });
-      expect(const OpenAction.savedEvent('/x/a.json').toCommand(), {
+      expect(const OpenAction.savedEvent('/x/a.json').toCommand().toJson(), {
         'type': 'open_event',
         'path': '/x/a.json',
       });
-      expect(const OpenAction.autoEvent('qn2026a').toCommand(), {
+      expect(const OpenAction.autoEvent('qn2026a').toCommand().toJson(), {
         'type': 'open_auto_event',
         'id': 'qn2026a',
       });
@@ -604,14 +596,8 @@ void main() {
   });
 
   test('automatic events are marked seen once', () {
-    final seen = base.markAutoSeen([
-      (id: 'a', revision: 2, withdrawn: false),
-      (id: 'b', revision: 1, withdrawn: false),
-    ]);
+    final seen = base.markAutoSeen([autoItem('a', 2), autoItem('b', 1)]);
     expect(seen.autoSeen, {'a': 2, 'b': 1});
-    expect(
-      seen.markAutoSeen([(id: 'a', revision: 2, withdrawn: false)]),
-      same(seen),
-    );
+    expect(seen.markAutoSeen([autoItem('a', 2)]), same(seen));
   });
 }

@@ -7,7 +7,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
-import 'package:quakeneko_pocket/core/workspace/auto_seen.dart';
+import 'package:quakeneko_pocket/core/engine/model/monitor.dart';
 import 'package:quakeneko_pocket/core/workspace/time_window.dart';
 import 'package:quakeneko_pocket/core/workspace/wave_filter.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_actions.dart';
@@ -188,7 +188,7 @@ class WorkspaceController extends ChangeNotifier {
   // ---------------------------------------------------------------- panels
 
   /// Arms the next tap to pick [phase]; null disarms.
-  void setArmed(Phase? phase) => update((s) => s.setArmed(phase));
+  void setArmed(PickPhase? phase) => update((s) => s.setArmed(phase));
 
   /// The left panel's tab or fold.
   void setLeft({LeftTab? tab, bool? collapsed}) =>
@@ -227,7 +227,7 @@ class WorkspaceController extends ChangeNotifier {
   void setLogSeen(int count) => update((s) => s.setLogSeen(count));
 
   /// The listed automatic events have been seen.
-  void markAutoSeen(Iterable<AutoRevision> items) =>
+  void markAutoSeen(Iterable<AutoEventItem> items) =>
       update((s) => s.markAutoSeen(items));
 
   // ---------------------------------------------------------------- modals

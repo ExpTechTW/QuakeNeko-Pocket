@@ -1,13 +1,19 @@
-/// The display filter of the wave pane: its value, its presets, and what the
-/// custom filter form accepts.
+/// The display filters the page offers, and what the custom filter form
+/// accepts.
 ///
 /// The engine does the filtering. The app only decides which filter to ask for.
 library;
 
-import 'package:flutter/foundation.dart' show immutable;
+import 'package:quakeneko_pocket/core/engine/model/viewport.dart';
 
-/// Butterworth order a filter has when it names none.
-const int defaultFilterOrder = 4;
+export 'package:quakeneko_pocket/core/engine/model/viewport.dart'
+    show
+        BandpassFilter,
+        HighpassFilter,
+        LowpassFilter,
+        NoFilter,
+        WaveFilter,
+        defaultFilterOrder;
 
 /// Lowest order the form accepts.
 const int minFilterOrder = 1;
@@ -33,157 +39,89 @@ enum FilterKind {
   bandpass,
 }
 
-/// One display filter. Two filters are equal when they do the same thing.
-@immutable
-final class WaveFilter {
-  const WaveFilter._(
-    this.kind, {
-    this.lowHz,
-    this.highHz,
-    this.order = defaultFilterOrder,
-    this.zeroPhase = false,
-  });
+/// What the filter key turns on before the user has chosen a filter.
+const WaveFilter defaultLastFilter = BandpassFilter(lowHz: 1, highHz: 10);
 
-  /// Keeps what is above [lowHz].
-  const WaveFilter.highpass(
-    double lowHz, {
-    int order = defaultFilterOrder,
-    bool zeroPhase = false,
-  }) : this._(
-         FilterKind.highpass,
-         lowHz: lowHz,
-         order: order,
-         zeroPhase: zeroPhase,
-       );
+/// The filter menu, in its order.
+const List<WaveFilter> filterPresets = [
+  NoFilter(),
+  HighpassFilter(lowHz: 1),
+  HighpassFilter(lowHz: 2),
+  BandpassFilter(lowHz: 1, highHz: 10),
+  BandpassFilter(lowHz: 2, highHz: 8),
+  BandpassFilter(lowHz: 0.5, highHz: 5),
+  LowpassFilter(highHz: 5),
+];
 
-  /// Keeps what is below [highHz].
-  const WaveFilter.lowpass(
-    double highHz, {
-    int order = defaultFilterOrder,
-    bool zeroPhase = false,
-  }) : this._(
-         FilterKind.lowpass,
-         highHz: highHz,
-         order: order,
-         zeroPhase: zeroPhase,
-       );
-
-  /// Keeps what is between [lowHz] and [highHz].
-  const WaveFilter.bandpass(
-    double lowHz,
-    double highHz, {
-    int order = defaultFilterOrder,
-    bool zeroPhase = false,
-  }) : this._(
-         FilterKind.bandpass,
-         lowHz: lowHz,
-         highHz: highHz,
-         order: order,
-         zeroPhase: zeroPhase,
-       );
-
-  /// Raw samples.
-  static const WaveFilter none = WaveFilter._(FilterKind.none);
-
-  /// What the filter key turns on before the user has chosen a filter.
-  static const WaveFilter defaultLast = WaveFilter.bandpass(1, 10);
-
-  /// The filter menu, in its order.
-  static const List<WaveFilter> presets = [
-    none,
-    WaveFilter.highpass(1),
-    WaveFilter.highpass(2),
-    WaveFilter.bandpass(1, 10),
-    WaveFilter.bandpass(2, 8),
-    WaveFilter.bandpass(0.5, 5),
-    WaveFilter.lowpass(5),
-  ];
-
+/// A filter by its parts, as the menu's label and the form read it.
+extension WaveFilterParts on WaveFilter {
   /// Which side of the corners it keeps.
-  final FilterKind kind;
+  FilterKind get kind => switch (this) {
+    NoFilter() => FilterKind.none,
+    HighpassFilter() => FilterKind.highpass,
+    LowpassFilter() => FilterKind.lowpass,
+    BandpassFilter() => FilterKind.bandpass,
+  };
 
-  /// Low corner, hertz; null when the kind has none.
-  final double? lowHz;
-
-  /// High corner, hertz; null when the kind has none.
-  final double? highHz;
+  /// The corners, hertz; null where the kind has none.
+  ({double? low, double? high}) get corners => switch (this) {
+    NoFilter() => (low: null, high: null),
+    HighpassFilter(:final lowHz) => (low: lowHz, high: null),
+    LowpassFilter(:final highHz) => (low: null, high: highHz),
+    BandpassFilter(:final lowHz, :final highHz) => (low: lowHz, high: highHz),
+  };
 
   /// Butterworth order.
-  final int order;
+  int get filterOrder => switch (this) {
+    NoFilter() => defaultFilterOrder,
+    HighpassFilter(:final order) ||
+    LowpassFilter(:final order) ||
+    BandpassFilter(:final order) => order,
+  };
 
   /// Forward and backward, so nothing is delayed. The engine only does this on
   /// a fixed window: the backward pass needs samples that a live one lacks.
-  final bool zeroPhase;
-
-  /// Whether samples are drawn as they came.
-  bool get isNone => kind == FilterKind.none;
-
-  /// Whether the filter menu lists it.
-  bool get isPreset => presets.contains(this);
-
-  /// Reads the engine's tagged object. Null when it is not a filter.
-  ///
-  /// An order outside 1 to 12 reads as the default, as on the desktop.
-  static WaveFilter? fromJson(Object? value) {
-    if (value is! Map) return null;
-    final low = _hz(value['low_hz']);
-    final high = _hz(value['high_hz']);
-    final rawOrder = value['order'];
-    final order =
-        rawOrder is num &&
-            rawOrder == rawOrder.roundToDouble() &&
-            rawOrder >= 1 &&
-            rawOrder <= 12
-        ? rawOrder.toInt()
-        : defaultFilterOrder;
-    final zeroPhase = value['zero_phase'] == true;
-    switch (value['kind']) {
-      case 'none':
-        return none;
-      case 'highpass' when low != null:
-        return WaveFilter.highpass(low, order: order, zeroPhase: zeroPhase);
-      case 'lowpass' when high != null:
-        return WaveFilter.lowpass(high, order: order, zeroPhase: zeroPhase);
-      case 'bandpass' when low != null && high != null && low < high:
-        return WaveFilter.bandpass(
-          low,
-          high,
-          order: order,
-          zeroPhase: zeroPhase,
-        );
-      default:
-        return null;
-    }
-  }
-
-  /// The engine's tagged object. A default order and one-way filtering are left
-  /// out, as the desktop does.
-  Map<String, Object?> toJson() => {
-    'kind': kind.name,
-    'low_hz': ?lowHz,
-    'high_hz': ?highHz,
-    if (!isNone && order != defaultFilterOrder) 'order': order,
-    if (zeroPhase) 'zero_phase': true,
+  bool get isZeroPhase => switch (this) {
+    NoFilter() => false,
+    HighpassFilter(:final zeroPhase) ||
+    LowpassFilter(:final zeroPhase) ||
+    BandpassFilter(:final zeroPhase) => zeroPhase,
   };
 
-  @override
-  bool operator ==(Object other) =>
-      other is WaveFilter &&
-      other.kind == kind &&
-      other.lowHz == lowHz &&
-      other.highHz == highHz &&
-      other.order == order &&
-      other.zeroPhase == zeroPhase;
+  /// Whether samples are drawn as they came.
+  bool get isNone => this is NoFilter;
 
-  @override
-  int get hashCode => Object.hash(kind, lowHz, highHz, order, zeroPhase);
-
-  @override
-  String toString() => 'WaveFilter(${toJson()})';
+  /// Whether the filter menu lists it.
+  bool get isPreset => filterPresets.contains(this);
 }
 
-double? _hz(Object? value) =>
-    value is num && value.isFinite && value > 0 ? value.toDouble() : null;
+/// A filter from a stored layout, null when it is none.
+///
+/// Stricter than [WaveFilter.fromJson], which reads what the engine wrote: a
+/// layout may come from an imported file. Corners have to be positive and in
+/// order, and an order outside 1 to 12 reads as the default, as on the desktop.
+WaveFilter? readStoredFilter(Object? value) {
+  final filter = WaveFilter.fromJson(value);
+  if (filter.isNone) {
+    return value is Map && value['kind'] == 'none' ? filter : null;
+  }
+  final (:low, :high) = filter.corners;
+  if ((low != null && low <= 0) ||
+      (high != null && high <= 0) ||
+      (low != null && high != null && low >= high)) {
+    return null;
+  }
+  final raw = (value! as Map)['order'];
+  final valid =
+      raw is num && raw == raw.roundToDouble() && raw >= 1 && raw <= 12;
+  if (valid) return filter;
+  return switch (filter) {
+    NoFilter() => filter,
+    HighpassFilter() => filter.copyWith(order: defaultFilterOrder),
+    LowpassFilter() => filter.copyWith(order: defaultFilterOrder),
+    BandpassFilter() => filter.copyWith(order: defaultFilterOrder),
+  };
+}
 
 /// A corner frequency as the filter menu writes it: at most two decimals.
 String filterHz(double value) {
@@ -236,14 +174,22 @@ enum CustomFilterError {
   if (l != null && h != null && l >= h) return refuse(CustomFilterError.order);
   final filter = switch ((l, h)) {
     (final l?, final h?) => WaveFilter.bandpass(
-      l,
-      h,
+      lowHz: l,
+      highHz: h,
       order: order,
       zeroPhase: zeroPhase,
     ),
-    (final l?, _) => WaveFilter.highpass(l, order: order, zeroPhase: zeroPhase),
-    (_, final h?) => WaveFilter.lowpass(h, order: order, zeroPhase: zeroPhase),
-    _ => WaveFilter.none,
+    (final l?, _) => WaveFilter.highpass(
+      lowHz: l,
+      order: order,
+      zeroPhase: zeroPhase,
+    ),
+    (_, final h?) => WaveFilter.lowpass(
+      highHz: h,
+      order: order,
+      zeroPhase: zeroPhase,
+    ),
+    _ => const WaveFilter.none(),
   };
   return (filter: filter, error: null);
 }
@@ -273,10 +219,10 @@ int? _parseOrder(String? text) {
 ({FilterKind kind, String low, String high, String order, bool zeroPhase})
 filterFormState(WaveFilter filter) => (
   kind: filter.isNone ? FilterKind.bandpass : filter.kind,
-  low: _plain(filter.lowHz ?? 1),
-  high: _plain(filter.highHz ?? 10),
-  order: '${filter.order}',
-  zeroPhase: filter.zeroPhase,
+  low: _plain(filter.corners.low ?? 1),
+  high: _plain(filter.corners.high ?? 10),
+  order: '${filter.filterOrder}',
+  zeroPhase: filter.isZeroPhase,
 );
 
 String _plain(double value) => value == value.roundToDouble()

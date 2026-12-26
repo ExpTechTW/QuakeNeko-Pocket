@@ -1,62 +1,26 @@
 /// Everything on the page that is not engine output, as one immutable value.
 ///
-/// Plain values only: channel keys, epoch seconds, ids. The engine's own types
-/// stay out, so the rules of the page are tested without an engine and do not
-/// change when a notice does.
+/// Plain values and the wire's own value types (a time window, a filter, a row
+/// kind); no notice and no session, so the rules of the page are tested without
+/// an engine.
 library;
 
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:quakeneko_pocket/core/engine/model/commands.dart';
+import 'package:quakeneko_pocket/core/engine/model/pick.dart';
+import 'package:quakeneko_pocket/core/engine/model/viewport.dart';
 import 'package:quakeneko_pocket/core/workspace/auto_seen.dart';
 import 'package:quakeneko_pocket/core/workspace/time_window.dart';
 import 'package:quakeneko_pocket/core/workspace/wave_filter.dart';
+
+export 'package:quakeneko_pocket/core/engine/model/pick.dart' show PickPhase;
+export 'package:quakeneko_pocket/core/engine/model/viewport.dart' show RowKind;
 
 part 'workspace_state.freezed.dart';
 
 /// Identity decides whether a slice changed, so lists keep theirs: freezed's
 /// unmodifiable views are a new object on every read.
 const _value = Freezed(makeCollectionsUnmodifiable: false);
-
-/// What a wave row draws.
-enum RowKind {
-  /// The waveform.
-  wave('wave'),
-
-  /// Energy over time and frequency.
-  spectrogram('spectrogram'),
-
-  /// Amplitude over frequency.
-  spectra('spectra'),
-
-  /// One component against another.
-  particleMotion('particle_motion');
-
-  const RowKind(this.wire);
-
-  /// The engine's name.
-  final String wire;
-
-  /// The kind called [wire], or null.
-  static RowKind? byWire(Object? wire) {
-    for (final kind in values) {
-      if (kind.wire == wire) return kind;
-    }
-    return null;
-  }
-}
-
-/// The phase a pick is of.
-enum Phase {
-  /// The first arrival.
-  p('P'),
-
-  /// The shear wave.
-  s('S');
-
-  const Phase(this.wire);
-
-  /// The engine's name, and the label.
-  final String wire;
-}
 
 /// How a tap on a row changes the selection.
 enum SelectMode {
@@ -161,7 +125,7 @@ abstract class HeliState with _$HeliState {
     @Default(900) int lineS,
     @Default(12) int spanH,
     double? end,
-    @Default(WaveFilter.none) WaveFilter filter,
+    @Default(NoFilter()) WaveFilter filter,
     @Default(RowKind.wave) RowKind kind,
   }) = _HeliState;
 }
@@ -188,14 +152,13 @@ sealed class ConfirmAction with _$ConfirmAction {
   /// Drops every event and pick.
   const factory ConfirmAction.clearWorkspace() = ClearWorkspace;
 
-  /// The event command the engine reads.
-  Map<String, Object?> toCommand() => switch (this) {
-    RemoveEvent(:final id, :final keepPicks) => {
-      'type': 'remove_event',
-      'id': id,
-      'keep_picks': keepPicks,
-    },
-    ClearWorkspace() => {'type': 'clear_workspace'},
+  /// The command that does it.
+  EventCommand toCommand() => switch (this) {
+    RemoveEvent(:final id, :final keepPicks) => EventCommand.removeEvent(
+      id,
+      keepPicks: keepPicks,
+    ),
+    ClearWorkspace() => const EventCommand.clearWorkspace(),
   };
 }
 
@@ -217,12 +180,12 @@ sealed class OpenAction with _$OpenAction {
   /// One the monitor located.
   const factory OpenAction.autoEvent(String id) = OpenAutoEvent;
 
-  /// The event command the engine reads.
-  Map<String, Object?> toCommand() => switch (this) {
-    NewEvent() => {'type': 'new_event'},
-    OpenCatalogEvent(:final id) => {'type': 'load_catalog_event', 'id': id},
-    OpenSavedEvent(:final path) => {'type': 'open_event', 'path': path},
-    OpenAutoEvent(:final id) => {'type': 'open_auto_event', 'id': id},
+  /// The command that does it.
+  EventCommand toCommand() => switch (this) {
+    NewEvent() => const EventCommand.newEvent(),
+    OpenCatalogEvent(:final id) => EventCommand.loadCatalogEvent(id),
+    OpenSavedEvent(:final path) => EventCommand.openEvent(path),
+    OpenAutoEvent(:final id) => EventCommand.openAutoEvent(id),
   };
 }
 
@@ -233,10 +196,10 @@ sealed class WorkspaceModal with _$WorkspaceModal {
   const factory WorkspaceModal.confirm(ConfirmAction then) = ConfirmModal;
 
   /// Asks before an automatic pick runs over [manualCount] manual picks.
-  /// [command] is the event command to send.
+  /// [command] is what to send.
   const factory WorkspaceModal.confirmAutopick({
     required int manualCount,
-    required Map<String, Object?> command,
+    required EventCommand command,
   }) = ConfirmAutopickModal;
 
   /// Asks before the monitor's event [id] is deleted.
@@ -321,13 +284,13 @@ abstract class WorkspaceState with _$WorkspaceState {
     @Default([]) List<TimeWindow> history,
 
     /// The display filter.
-    @Default(WaveFilter.none) WaveFilter filter,
+    @Default(NoFilter()) WaveFilter filter,
 
     /// The last filter that was on.
-    @Default(WaveFilter.defaultLast) WaveFilter lastFilter,
+    @Default(defaultLastFilter) WaveFilter lastFilter,
 
     /// The phase the next tap on the plot picks.
-    Phase? armed,
+    PickPhase? armed,
 
     /// The left panel.
     required LeftState left,
@@ -434,13 +397,6 @@ const List<int> heliLineSeconds = [300, 600, 900, 1800, 3600];
 const List<int> heliSpanHours = [2, 6, 12, 24, 48];
 
 /// The channels a new user starts with: Taiwan's broadband verticals.
-const List<WaveRow> defaultRows = [
-  WaveRow('TW.KMNB..BHZ'),
-  WaveRow('TW.NACB..BHZ'),
-  WaveRow('TW.SSLB..BHZ'),
-  WaveRow('TW.TPUB..BHZ'),
-  WaveRow('TW.TWGB..BHZ'),
-  WaveRow('TW.YHNB..BHZ'),
-  WaveRow('TW.YULB..BHZ'),
-  WaveRow('IU.TATO.00.BHZ'),
-];
+final List<WaveRow> defaultRows = List.unmodifiable([
+  for (final row in taiwanBhzRows) WaveRow(row.nslc.key),
+]);

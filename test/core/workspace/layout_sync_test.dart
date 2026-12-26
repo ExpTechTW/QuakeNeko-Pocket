@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quakeneko_pocket/core/engine/model/config.dart';
 import 'package:quakeneko_pocket/core/workspace/layout_sync.dart';
 import 'package:quakeneko_pocket/core/workspace/time_window.dart';
 import 'package:quakeneko_pocket/core/workspace/wave_filter.dart';
@@ -12,7 +13,7 @@ import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
 
 typedef Doc = Map<String, Object?>;
 
-WaveFilter band(double high) => WaveFilter.bandpass(1, high);
+WaveFilter band(double high) => WaveFilter.bandpass(lowHz: 1, highHz: high);
 
 final WorkspaceState base = WorkspaceState.monitor();
 
@@ -33,7 +34,7 @@ final Doc imported = layoutDoc(
           WaveRow('TW.YULB..BHN', RowKind.spectrogram),
         ],
       )
-      .setFilter(const WaveFilter.highpass(2))
+      .setFilter(const WaveFilter.highpass(lowHz: 2))
       .setLeft(tab: LeftTab.channels, collapsed: true),
   300,
 );
@@ -81,7 +82,7 @@ class Store {
     bases.add(baseRevision);
     beforeCommit?.call();
     beforeCommit = null;
-    if (baseRevision != revision) throw const StaleLayoutException();
+    if (baseRevision != revision) throw Exception('$staleRevision: workspace');
     revision += 1;
     doc = next;
     final reply = revision;
@@ -266,7 +267,7 @@ void main() {
     store.answer(1);
     await tester.pump();
     expect(page.state.rows.first.nslc, 'TW.YULB..BHZ');
-    expect(page.state.filter, const WaveFilter.highpass(2));
+    expect(page.state.filter, const WaveFilter.highpass(lowHz: 2));
     await tester.pump(const Duration(seconds: 2));
     expect(store.saves, isEmpty);
 
@@ -291,7 +292,7 @@ void main() {
     expect(store.loads, hasLength(2));
     store.answer(1);
     await tester.pump(const Duration(seconds: 2));
-    expect(page.state.filter, const WaveFilter.highpass(2));
+    expect(page.state.filter, const WaveFilter.highpass(lowHz: 2));
     sync.stop();
     expect(store.saves, isEmpty);
   });
@@ -337,7 +338,7 @@ void main() {
     expect(store.loads, hasLength(2));
     store.answer(1);
     await tester.pump(const Duration(seconds: 2));
-    expect(page.state.filter, const WaveFilter.highpass(2));
+    expect(page.state.filter, const WaveFilter.highpass(lowHz: 2));
     expect(store.doc, imported);
   });
 
@@ -353,7 +354,7 @@ void main() {
     expect(store.loads, hasLength(2));
     store.answer(1);
     await tester.pump(const Duration(seconds: 2));
-    expect(page.state.filter, const WaveFilter.highpass(2));
+    expect(page.state.filter, const WaveFilter.highpass(lowHz: 2));
     expect(store.saves, hasLength(1));
 
     page.setLeft(tab: LeftTab.map);
@@ -361,7 +362,7 @@ void main() {
     expect(store.bases, [2, 3]);
     expect(
       store.doc,
-      containsPair('filter', const WaveFilter.highpass(2).toJson()),
+      containsPair('filter', const WaveFilter.highpass(lowHz: 2).toJson()),
     );
   });
 

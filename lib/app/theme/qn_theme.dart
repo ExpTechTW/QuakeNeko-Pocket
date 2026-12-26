@@ -11,11 +11,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:quakeneko_pocket/app/theme/qn_colors.dart';
 import 'package:quakeneko_pocket/app/theme/qn_density.dart';
 import 'package:quakeneko_pocket/app/theme/qn_text.dart';
+import 'package:quakeneko_pocket/core/engine/model/config.dart';
 
 export 'package:quakeneko_pocket/app/theme/qn_colors.dart';
 export 'package:quakeneko_pocket/app/theme/qn_density.dart';
 export 'package:quakeneko_pocket/app/theme/qn_motion.dart';
 export 'package:quakeneko_pocket/app/theme/qn_text.dart';
+export 'package:quakeneko_pocket/core/engine/model/config.dart'
+    show ThemeSetting;
 
 /// Corner radii. Two sizes: the app has square corners that are not sharp.
 abstract final class QnRadius {
@@ -65,13 +68,24 @@ extension QnThemeContext on BuildContext {
   );
 }
 
+/// The theme the user chose, as Flutter's own setting.
+extension ThemeSettingMode on ThemeSetting {
+  /// Follows the system, or not.
+  ThemeMode get mode => switch (this) {
+    ThemeSetting.system => ThemeMode.system,
+    ThemeSetting.light => ThemeMode.light,
+    ThemeSetting.dark => ThemeMode.dark,
+  };
+}
+
 /// The theme for one [brightness] and [density].
 ThemeData qnThemeData({
   required Brightness brightness,
-  QnDensity density = QnDensity.compact,
+  Density density = Density.compact,
 }) {
   final colors = QnColors.of(brightness);
-  final text = QnText(colors, density);
+  final sizes = QnDensity.of(density);
+  final text = QnText(colors, sizes);
   final scheme = ColorScheme(
     brightness: brightness,
     primary: colors.accent,
@@ -109,12 +123,12 @@ ThemeData qnThemeData({
   );
 
   final buttonBase = ButtonStyle(
-    minimumSize: WidgetStatePropertyAll(Size(density.control, density.control)),
+    minimumSize: WidgetStatePropertyAll(Size(sizes.control, sizes.control)),
     padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 10)),
     shape: const WidgetStatePropertyAll(shape),
     elevation: const WidgetStatePropertyAll(0),
     textStyle: WidgetStatePropertyAll(text.uiStrong.copyWith(height: 1.1)),
-    iconSize: WidgetStatePropertyAll(density.icon),
+    iconSize: WidgetStatePropertyAll(sizes.icon),
     visualDensity: VisualDensity.standard,
     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     overlayColor: WidgetStateProperty.resolveWith(
@@ -145,7 +159,7 @@ ThemeData qnThemeData({
   return ThemeData(
     brightness: brightness,
     colorScheme: scheme,
-    extensions: [colors, density],
+    extensions: [colors, sizes],
     scaffoldBackgroundColor: colors.background,
     canvasColor: colors.panel,
     cardColor: colors.panel,
@@ -178,11 +192,8 @@ ThemeData qnThemeData({
       labelMedium: text.sm,
       labelSmall: text.micro,
     ),
-    iconTheme: IconThemeData(color: colors.foreground, size: density.icon),
-    primaryIconTheme: IconThemeData(
-      color: colors.foreground,
-      size: density.icon,
-    ),
+    iconTheme: IconThemeData(color: colors.foreground, size: sizes.icon),
+    primaryIconTheme: IconThemeData(color: colors.foreground, size: sizes.icon),
     dividerTheme: DividerThemeData(
       color: colors.border,
       thickness: 1,
@@ -195,10 +206,10 @@ ThemeData qnThemeData({
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      toolbarHeight: density.toolbar,
+      toolbarHeight: sizes.toolbar,
       titleSpacing: 8,
       titleTextStyle: text.lg.copyWith(fontWeight: FontWeight.w500),
-      iconTheme: IconThemeData(color: colors.foreground, size: density.icon),
+      iconTheme: IconThemeData(color: colors.foreground, size: sizes.icon),
       shape: Border(bottom: line),
     ),
     cardTheme: CardThemeData(
@@ -346,9 +357,7 @@ ThemeData qnThemeData({
     menuBarTheme: MenuBarThemeData(style: menuStyle),
     menuButtonTheme: MenuButtonThemeData(
       style: buttonBase.copyWith(
-        minimumSize: WidgetStatePropertyAll(
-          Size(density.listRow, density.listRow),
-        ),
+        minimumSize: WidgetStatePropertyAll(Size(sizes.listRow, sizes.listRow)),
         foregroundColor: WidgetStatePropertyAll(colors.foreground),
         textStyle: WidgetStatePropertyAll(text.ui),
         overlayColor: WidgetStatePropertyAll(
@@ -394,7 +403,7 @@ ThemeData qnThemeData({
     ),
     listTileTheme: ListTileThemeData(
       dense: true,
-      minTileHeight: density.listRow,
+      minTileHeight: sizes.listRow,
       minVerticalPadding: 4,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12),
       horizontalTitleGap: 8,

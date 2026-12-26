@@ -6,6 +6,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:quakeneko_pocket/core/engine/model/monitor.dart';
 import 'package:quakeneko_pocket/core/workspace/auto_seen.dart';
 import 'package:quakeneko_pocket/core/workspace/time_window.dart';
 import 'package:quakeneko_pocket/core/workspace/wave_filter.dart';
@@ -244,7 +245,7 @@ extension WorkspaceActions on WorkspaceState {
       savedRows: null,
       savedWindow: null,
       window: switch (savedWindow) {
-        LiveWindow(:final span) => LiveWindow(clampSpan(span)),
+        LiveWindow(:final spanS) => LiveWindow(clampSpan(spanS)),
         final FixedWindow fixed => fixed,
         null => window,
       },
@@ -301,11 +302,11 @@ extension WorkspaceActions on WorkspaceState {
   WorkspaceState setWindow(TimeWindow next, {bool push = false, double? now}) {
     final TimeWindow target;
     switch (next) {
-      case LiveWindow(:final span):
-        target = LiveWindow(clampSpan(span));
+      case LiveWindow(:final spanS):
+        target = LiveWindow(clampSpan(spanS));
       case FixedWindow(:final t0, :final t1):
         if (!(t1 > t0)) return this;
-        target = now == null ? next : FixedWindow.endingBy(t0, t1, now);
+        target = now == null ? next : fixedWindowBy(t0, t1, now);
     }
     if (window == target) return this;
     return push ? _navigate(target) : copyWith(window: target);
@@ -353,7 +354,7 @@ extension WorkspaceActions on WorkspaceState {
     if (window is LiveWindow && (fraction > 0 || !now.isFinite)) return this;
     final (:t0, :t1) = window.edges(now);
     final shift = fraction * (t1 - t0);
-    return _navigate(FixedWindow.endingBy(t0 + shift, t1 + shift, now));
+    return _navigate(fixedWindowBy(t0 + shift, t1 + shift, now));
   }
 
   /// Multiplies the span around the middle: 2 is out, 0.5 is in. Live stays
@@ -361,14 +362,12 @@ extension WorkspaceActions on WorkspaceState {
   WorkspaceState zoom(double factor, double now) {
     if (!(factor > 0)) return this;
     switch (window) {
-      case LiveWindow(:final span):
-        return _navigate(LiveWindow(clampSpan(span * factor)));
+      case LiveWindow(:final spanS):
+        return _navigate(LiveWindow(clampSpan(spanS * factor)));
       case FixedWindow(:final t0, :final t1):
         final span = clampSpan((t1 - t0) * factor);
         final mid = (t0 + t1) / 2;
-        return _navigate(
-          FixedWindow.endingBy(mid - span / 2, mid + span / 2, now),
-        );
+        return _navigate(fixedWindowBy(mid - span / 2, mid + span / 2, now));
     }
   }
 
@@ -378,7 +377,7 @@ extension WorkspaceActions on WorkspaceState {
     final t0 = math.min(a, b);
     final length = math.max(a, b) - t0;
     if (length < boxMinS) return this;
-    return _navigate(FixedWindow.endingBy(t0, t0 + clampSpan(length), now));
+    return _navigate(fixedWindowBy(t0, t0 + clampSpan(length), now));
   }
 
   /// A fixed window of the same span with [t] at [at] of its width.
@@ -386,7 +385,7 @@ extension WorkspaceActions on WorkspaceState {
     if (!t.isFinite) return this;
     final span = clampSpan(window.span);
     final t0 = t - at * span;
-    return _navigate(FixedWindow.endingBy(t0, t0 + span, now));
+    return _navigate(fixedWindowBy(t0, t0 + span, now));
   }
 
   /// One step of a drag: the plot shows `[t0, t0 + span]`.
@@ -418,16 +417,16 @@ extension WorkspaceActions on WorkspaceState {
   /// Off when on, else the last filter that was on.
   WorkspaceState toggleFilter() {
     if (!filter.isNone) {
-      return copyWith(filter: WaveFilter.none, lastFilter: filter);
+      return copyWith(filter: const WaveFilter.none(), lastFilter: filter);
     }
-    final next = lastFilter.isNone ? WaveFilter.defaultLast : lastFilter;
+    final next = lastFilter.isNone ? defaultLastFilter : lastFilter;
     return copyWith(filter: next, lastFilter: next);
   }
 
   // ---------------------------------------------------------------- panels
 
   /// Arms the next tap to pick [phase]; null disarms.
-  WorkspaceState setArmed(Phase? phase) =>
+  WorkspaceState setArmed(PickPhase? phase) =>
       armed == phase ? this : copyWith(armed: phase);
 
   /// The left panel's tab or fold.
@@ -496,7 +495,7 @@ extension WorkspaceActions on WorkspaceState {
       logSeen == count ? this : copyWith(logSeen: count);
 
   /// The listed automatic events have been seen.
-  WorkspaceState markAutoSeen(Iterable<AutoRevision> items) {
+  WorkspaceState markAutoSeen(Iterable<AutoEventItem> items) {
     final next = markSeen(autoSeen, items);
     return identical(next, autoSeen) ? this : copyWith(autoSeen: next);
   }

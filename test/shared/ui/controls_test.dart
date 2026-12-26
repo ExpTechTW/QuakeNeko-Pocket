@@ -72,7 +72,7 @@ void main() {
   testWidgets('every control is a finger tall in every density', (
     tester,
   ) async {
-    for (final density in QnDensity.values) {
+    for (final density in Density.values) {
       await pumpUi(
         tester,
         density: density,

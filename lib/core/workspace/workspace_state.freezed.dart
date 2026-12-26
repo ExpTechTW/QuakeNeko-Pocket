@@ -1126,7 +1126,7 @@ $Res call({
 });
 
 
-
+$WaveFilterCopyWith<$Res> get filter;
 
 }
 /// @nodoc
@@ -1151,7 +1151,16 @@ as WaveFilter,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to
 as RowKind,
   ));
 }
-
+/// Create a copy of HeliState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WaveFilterCopyWith<$Res> get filter {
+  
+  return $WaveFilterCopyWith<$Res>(_self.filter, (value) {
+    return _then(_self.copyWith(filter: value));
+  });
+}
 }
 
 
@@ -1289,7 +1298,7 @@ return $default(_that.nslc,_that.follow,_that.lineS,_that.spanH,_that.end,_that.
 
 
 class _HeliState implements HeliState {
-  const _HeliState({this.nslc, this.follow = true, this.lineS = 900, this.spanH = 12, this.end, this.filter = WaveFilter.none, this.kind = RowKind.wave});
+  const _HeliState({this.nslc, this.follow = true, this.lineS = 900, this.spanH = 12, this.end, this.filter = const NoFilter(), this.kind = RowKind.wave});
   
 
 @override final  String? nslc;
@@ -1336,7 +1345,7 @@ $Res call({
 });
 
 
-
+@override $WaveFilterCopyWith<$Res> get filter;
 
 }
 /// @nodoc
@@ -1362,7 +1371,16 @@ as RowKind,
   ));
 }
 
-
+/// Create a copy of HeliState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WaveFilterCopyWith<$Res> get filter {
+  
+  return $WaveFilterCopyWith<$Res>(_self.filter, (value) {
+    return _then(_self.copyWith(filter: value));
+  });
+}
 }
 
 /// @nodoc
@@ -2425,7 +2443,7 @@ return responseImport(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( ConfirmAction then)?  confirm,TResult Function( int manualCount,  Map<String, Object?> command)?  confirmAutopick,TResult Function( String id)?  deleteAuto,TResult Function( String? waitAutoId)?  shareReport,TResult Function( String scale,  double t0,  double t1)?  shareIntensity,TResult Function( String nslc,  double? t0,  double? t1)?  channelDetails,TResult Function( List<String> paths)?  responseImport,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( ConfirmAction then)?  confirm,TResult Function( int manualCount,  EventCommand command)?  confirmAutopick,TResult Function( String id)?  deleteAuto,TResult Function( String? waitAutoId)?  shareReport,TResult Function( String scale,  double t0,  double t1)?  shareIntensity,TResult Function( String nslc,  double? t0,  double? t1)?  channelDetails,TResult Function( List<String> paths)?  responseImport,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ConfirmModal() when confirm != null:
 return confirm(_that.then);case ConfirmAutopickModal() when confirmAutopick != null:
@@ -2452,7 +2470,7 @@ return responseImport(_that.paths);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( ConfirmAction then)  confirm,required TResult Function( int manualCount,  Map<String, Object?> command)  confirmAutopick,required TResult Function( String id)  deleteAuto,required TResult Function( String? waitAutoId)  shareReport,required TResult Function( String scale,  double t0,  double t1)  shareIntensity,required TResult Function( String nslc,  double? t0,  double? t1)  channelDetails,required TResult Function( List<String> paths)  responseImport,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( ConfirmAction then)  confirm,required TResult Function( int manualCount,  EventCommand command)  confirmAutopick,required TResult Function( String id)  deleteAuto,required TResult Function( String? waitAutoId)  shareReport,required TResult Function( String scale,  double t0,  double t1)  shareIntensity,required TResult Function( String nslc,  double? t0,  double? t1)  channelDetails,required TResult Function( List<String> paths)  responseImport,}) {final _that = this;
 switch (_that) {
 case ConfirmModal():
 return confirm(_that.then);case ConfirmAutopickModal():
@@ -2475,7 +2493,7 @@ return responseImport(_that.paths);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( ConfirmAction then)?  confirm,TResult? Function( int manualCount,  Map<String, Object?> command)?  confirmAutopick,TResult? Function( String id)?  deleteAuto,TResult? Function( String? waitAutoId)?  shareReport,TResult? Function( String scale,  double t0,  double t1)?  shareIntensity,TResult? Function( String nslc,  double? t0,  double? t1)?  channelDetails,TResult? Function( List<String> paths)?  responseImport,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( ConfirmAction then)?  confirm,TResult? Function( int manualCount,  EventCommand command)?  confirmAutopick,TResult? Function( String id)?  deleteAuto,TResult? Function( String? waitAutoId)?  shareReport,TResult? Function( String scale,  double t0,  double t1)?  shareIntensity,TResult? Function( String nslc,  double? t0,  double? t1)?  channelDetails,TResult? Function( List<String> paths)?  responseImport,}) {final _that = this;
 switch (_that) {
 case ConfirmModal() when confirm != null:
 return confirm(_that.then);case ConfirmAutopickModal() when confirmAutopick != null:
@@ -2577,7 +2595,7 @@ class ConfirmAutopickModal implements WorkspaceModal {
   
 
  final  int manualCount;
- final  Map<String, Object?> command;
+ final  EventCommand command;
 
 /// Create a copy of WorkspaceModal
 /// with the given fields replaced by the non-null parameter values.
@@ -2589,13 +2607,13 @@ $ConfirmAutopickModalCopyWith<ConfirmAutopickModal> get copyWith => _$ConfirmAut
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is ConfirmAutopickModal&&(identical(other.manualCount, manualCount) || other.manualCount == manualCount)&&const DeepCollectionEquality().equals(other.command, command));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ConfirmAutopickModal&&(identical(other.manualCount, manualCount) || other.manualCount == manualCount)&&(identical(other.command, command) || other.command == command));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,manualCount,const DeepCollectionEquality().hash(command));
+    return Object.hash(runtimeType,manualCount,command);
 }
 
 @override
@@ -2611,7 +2629,7 @@ abstract mixin class $ConfirmAutopickModalCopyWith<$Res> implements $WorkspaceMo
   factory $ConfirmAutopickModalCopyWith(ConfirmAutopickModal value, $Res Function(ConfirmAutopickModal) _then) = _$ConfirmAutopickModalCopyWithImpl;
 @useResult
 $Res call({
- int manualCount, Map<String, Object?> command
+ int manualCount, EventCommand command
 });
 
 
@@ -2632,7 +2650,7 @@ class _$ConfirmAutopickModalCopyWithImpl<$Res>
   return _then(ConfirmAutopickModal(
 manualCount: null == manualCount ? _self.manualCount : manualCount // ignore: cast_nullable_to_non_nullable
 as int,command: null == command ? _self.command : command // ignore: cast_nullable_to_non_nullable
-as Map<String, Object?>,
+as EventCommand,
   ));
 }
 
@@ -3604,7 +3622,7 @@ mixin _$WorkspaceState {
  List<TimeWindow> get history;/// The display filter.
  WaveFilter get filter;/// The last filter that was on.
  WaveFilter get lastFilter;/// The phase the next tap on the plot picks.
- Phase? get armed;/// The left panel.
+ PickPhase? get armed;/// The left panel.
  LeftState get left;/// The right column.
  EventPanelState get eventPanel;/// The map's legend.
  MapLegendState get mapLegend;/// The left panel's width where the panels stand beside the waves.
@@ -3644,11 +3662,11 @@ abstract mixin class $WorkspaceStateCopyWith<$Res>  {
   factory $WorkspaceStateCopyWith(WorkspaceState value, $Res Function(WorkspaceState) _then) = _$WorkspaceStateCopyWithImpl;
 @useResult
 $Res call({
- List<WaveRow> rows, List<WaveRow>? savedRows, TimeWindow? savedWindow, List<String> selection, String? anchor, TimeWindow window, List<TimeWindow> history, WaveFilter filter, WaveFilter lastFilter, Phase? armed, LeftState left, EventPanelState eventPanel, MapLegendState mapLegend, double leftWidth, double rightWidth, HeliState heli, Cursor? cursor, String? selectedPick, int logSeen, AutoSeen autoSeen, WorkspaceModal? modal, List<String> pendingResponses, MapFocus? mapFocus, InspectorReveal? inspectorReveal
+ List<WaveRow> rows, List<WaveRow>? savedRows, TimeWindow? savedWindow, List<String> selection, String? anchor, TimeWindow window, List<TimeWindow> history, WaveFilter filter, WaveFilter lastFilter, PickPhase? armed, LeftState left, EventPanelState eventPanel, MapLegendState mapLegend, double leftWidth, double rightWidth, HeliState heli, Cursor? cursor, String? selectedPick, int logSeen, AutoSeen autoSeen, WorkspaceModal? modal, List<String> pendingResponses, MapFocus? mapFocus, InspectorReveal? inspectorReveal
 });
 
 
-$LeftStateCopyWith<$Res> get left;$EventPanelStateCopyWith<$Res> get eventPanel;$MapLegendStateCopyWith<$Res> get mapLegend;$HeliStateCopyWith<$Res> get heli;$CursorCopyWith<$Res>? get cursor;$WorkspaceModalCopyWith<$Res>? get modal;$MapFocusCopyWith<$Res>? get mapFocus;$InspectorRevealCopyWith<$Res>? get inspectorReveal;
+$TimeWindowCopyWith<$Res>? get savedWindow;$TimeWindowCopyWith<$Res> get window;$WaveFilterCopyWith<$Res> get filter;$WaveFilterCopyWith<$Res> get lastFilter;$LeftStateCopyWith<$Res> get left;$EventPanelStateCopyWith<$Res> get eventPanel;$MapLegendStateCopyWith<$Res> get mapLegend;$HeliStateCopyWith<$Res> get heli;$CursorCopyWith<$Res>? get cursor;$WorkspaceModalCopyWith<$Res>? get modal;$MapFocusCopyWith<$Res>? get mapFocus;$InspectorRevealCopyWith<$Res>? get inspectorReveal;
 
 }
 /// @nodoc
@@ -3673,7 +3691,7 @@ as TimeWindow,history: null == history ? _self.history : history // ignore: cast
 as List<TimeWindow>,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
 as WaveFilter,lastFilter: null == lastFilter ? _self.lastFilter : lastFilter // ignore: cast_nullable_to_non_nullable
 as WaveFilter,armed: freezed == armed ? _self.armed : armed // ignore: cast_nullable_to_non_nullable
-as Phase?,left: null == left ? _self.left : left // ignore: cast_nullable_to_non_nullable
+as PickPhase?,left: null == left ? _self.left : left // ignore: cast_nullable_to_non_nullable
 as LeftState,eventPanel: null == eventPanel ? _self.eventPanel : eventPanel // ignore: cast_nullable_to_non_nullable
 as EventPanelState,mapLegend: null == mapLegend ? _self.mapLegend : mapLegend // ignore: cast_nullable_to_non_nullable
 as MapLegendState,leftWidth: null == leftWidth ? _self.leftWidth : leftWidth // ignore: cast_nullable_to_non_nullable
@@ -3691,6 +3709,45 @@ as InspectorReveal?,
   ));
 }
 /// Create a copy of WorkspaceState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TimeWindowCopyWith<$Res>? get savedWindow {
+    if (_self.savedWindow == null) {
+    return null;
+  }
+
+  return $TimeWindowCopyWith<$Res>(_self.savedWindow!, (value) {
+    return _then(_self.copyWith(savedWindow: value));
+  });
+}/// Create a copy of WorkspaceState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TimeWindowCopyWith<$Res> get window {
+  
+  return $TimeWindowCopyWith<$Res>(_self.window, (value) {
+    return _then(_self.copyWith(window: value));
+  });
+}/// Create a copy of WorkspaceState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WaveFilterCopyWith<$Res> get filter {
+  
+  return $WaveFilterCopyWith<$Res>(_self.filter, (value) {
+    return _then(_self.copyWith(filter: value));
+  });
+}/// Create a copy of WorkspaceState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WaveFilterCopyWith<$Res> get lastFilter {
+  
+  return $WaveFilterCopyWith<$Res>(_self.lastFilter, (value) {
+    return _then(_self.copyWith(lastFilter: value));
+  });
+}/// Create a copy of WorkspaceState
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -3856,7 +3913,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<WaveRow> rows,  List<WaveRow>? savedRows,  TimeWindow? savedWindow,  List<String> selection,  String? anchor,  TimeWindow window,  List<TimeWindow> history,  WaveFilter filter,  WaveFilter lastFilter,  Phase? armed,  LeftState left,  EventPanelState eventPanel,  MapLegendState mapLegend,  double leftWidth,  double rightWidth,  HeliState heli,  Cursor? cursor,  String? selectedPick,  int logSeen,  AutoSeen autoSeen,  WorkspaceModal? modal,  List<String> pendingResponses,  MapFocus? mapFocus,  InspectorReveal? inspectorReveal)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<WaveRow> rows,  List<WaveRow>? savedRows,  TimeWindow? savedWindow,  List<String> selection,  String? anchor,  TimeWindow window,  List<TimeWindow> history,  WaveFilter filter,  WaveFilter lastFilter,  PickPhase? armed,  LeftState left,  EventPanelState eventPanel,  MapLegendState mapLegend,  double leftWidth,  double rightWidth,  HeliState heli,  Cursor? cursor,  String? selectedPick,  int logSeen,  AutoSeen autoSeen,  WorkspaceModal? modal,  List<String> pendingResponses,  MapFocus? mapFocus,  InspectorReveal? inspectorReveal)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WorkspaceState() when $default != null:
 return $default(_that.rows,_that.savedRows,_that.savedWindow,_that.selection,_that.anchor,_that.window,_that.history,_that.filter,_that.lastFilter,_that.armed,_that.left,_that.eventPanel,_that.mapLegend,_that.leftWidth,_that.rightWidth,_that.heli,_that.cursor,_that.selectedPick,_that.logSeen,_that.autoSeen,_that.modal,_that.pendingResponses,_that.mapFocus,_that.inspectorReveal);case _:
@@ -3877,7 +3934,7 @@ return $default(_that.rows,_that.savedRows,_that.savedWindow,_that.selection,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<WaveRow> rows,  List<WaveRow>? savedRows,  TimeWindow? savedWindow,  List<String> selection,  String? anchor,  TimeWindow window,  List<TimeWindow> history,  WaveFilter filter,  WaveFilter lastFilter,  Phase? armed,  LeftState left,  EventPanelState eventPanel,  MapLegendState mapLegend,  double leftWidth,  double rightWidth,  HeliState heli,  Cursor? cursor,  String? selectedPick,  int logSeen,  AutoSeen autoSeen,  WorkspaceModal? modal,  List<String> pendingResponses,  MapFocus? mapFocus,  InspectorReveal? inspectorReveal)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<WaveRow> rows,  List<WaveRow>? savedRows,  TimeWindow? savedWindow,  List<String> selection,  String? anchor,  TimeWindow window,  List<TimeWindow> history,  WaveFilter filter,  WaveFilter lastFilter,  PickPhase? armed,  LeftState left,  EventPanelState eventPanel,  MapLegendState mapLegend,  double leftWidth,  double rightWidth,  HeliState heli,  Cursor? cursor,  String? selectedPick,  int logSeen,  AutoSeen autoSeen,  WorkspaceModal? modal,  List<String> pendingResponses,  MapFocus? mapFocus,  InspectorReveal? inspectorReveal)  $default,) {final _that = this;
 switch (_that) {
 case _WorkspaceState():
 return $default(_that.rows,_that.savedRows,_that.savedWindow,_that.selection,_that.anchor,_that.window,_that.history,_that.filter,_that.lastFilter,_that.armed,_that.left,_that.eventPanel,_that.mapLegend,_that.leftWidth,_that.rightWidth,_that.heli,_that.cursor,_that.selectedPick,_that.logSeen,_that.autoSeen,_that.modal,_that.pendingResponses,_that.mapFocus,_that.inspectorReveal);case _:
@@ -3897,7 +3954,7 @@ return $default(_that.rows,_that.savedRows,_that.savedWindow,_that.selection,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<WaveRow> rows,  List<WaveRow>? savedRows,  TimeWindow? savedWindow,  List<String> selection,  String? anchor,  TimeWindow window,  List<TimeWindow> history,  WaveFilter filter,  WaveFilter lastFilter,  Phase? armed,  LeftState left,  EventPanelState eventPanel,  MapLegendState mapLegend,  double leftWidth,  double rightWidth,  HeliState heli,  Cursor? cursor,  String? selectedPick,  int logSeen,  AutoSeen autoSeen,  WorkspaceModal? modal,  List<String> pendingResponses,  MapFocus? mapFocus,  InspectorReveal? inspectorReveal)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<WaveRow> rows,  List<WaveRow>? savedRows,  TimeWindow? savedWindow,  List<String> selection,  String? anchor,  TimeWindow window,  List<TimeWindow> history,  WaveFilter filter,  WaveFilter lastFilter,  PickPhase? armed,  LeftState left,  EventPanelState eventPanel,  MapLegendState mapLegend,  double leftWidth,  double rightWidth,  HeliState heli,  Cursor? cursor,  String? selectedPick,  int logSeen,  AutoSeen autoSeen,  WorkspaceModal? modal,  List<String> pendingResponses,  MapFocus? mapFocus,  InspectorReveal? inspectorReveal)?  $default,) {final _that = this;
 switch (_that) {
 case _WorkspaceState() when $default != null:
 return $default(_that.rows,_that.savedRows,_that.savedWindow,_that.selection,_that.anchor,_that.window,_that.history,_that.filter,_that.lastFilter,_that.armed,_that.left,_that.eventPanel,_that.mapLegend,_that.leftWidth,_that.rightWidth,_that.heli,_that.cursor,_that.selectedPick,_that.logSeen,_that.autoSeen,_that.modal,_that.pendingResponses,_that.mapFocus,_that.inspectorReveal);case _:
@@ -3912,7 +3969,7 @@ return $default(_that.rows,_that.savedRows,_that.savedWindow,_that.selection,_th
 
 
 class _WorkspaceState implements WorkspaceState {
-  const _WorkspaceState({required this.rows, this.savedRows, this.savedWindow, this.selection = const [], this.anchor, required this.window, this.history = const [], this.filter = WaveFilter.none, this.lastFilter = WaveFilter.defaultLast, this.armed, required this.left, required this.eventPanel, this.mapLegend = const MapLegendState(), required this.leftWidth, required this.rightWidth, this.heli = const HeliState(), this.cursor, this.selectedPick, this.logSeen = 0, this.autoSeen = const {}, this.modal, this.pendingResponses = const [], this.mapFocus, this.inspectorReveal});
+  const _WorkspaceState({required this.rows, this.savedRows, this.savedWindow, this.selection = const [], this.anchor, required this.window, this.history = const [], this.filter = const NoFilter(), this.lastFilter = defaultLastFilter, this.armed, required this.left, required this.eventPanel, this.mapLegend = const MapLegendState(), required this.leftWidth, required this.rightWidth, this.heli = const HeliState(), this.cursor, this.selectedPick, this.logSeen = 0, this.autoSeen = const {}, this.modal, this.pendingResponses = const [], this.mapFocus, this.inspectorReveal});
   
 
 /// The wave rows, top to bottom.
@@ -3935,7 +3992,7 @@ class _WorkspaceState implements WorkspaceState {
 /// The last filter that was on.
 @override@JsonKey() final  WaveFilter lastFilter;
 /// The phase the next tap on the plot picks.
-@override final  Phase? armed;
+@override final  PickPhase? armed;
 /// The left panel.
 @override final  LeftState left;
 /// The right column.
@@ -3989,11 +4046,11 @@ abstract mixin class _$WorkspaceStateCopyWith<$Res> implements $WorkspaceStateCo
   factory _$WorkspaceStateCopyWith(_WorkspaceState value, $Res Function(_WorkspaceState) _then) = __$WorkspaceStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<WaveRow> rows, List<WaveRow>? savedRows, TimeWindow? savedWindow, List<String> selection, String? anchor, TimeWindow window, List<TimeWindow> history, WaveFilter filter, WaveFilter lastFilter, Phase? armed, LeftState left, EventPanelState eventPanel, MapLegendState mapLegend, double leftWidth, double rightWidth, HeliState heli, Cursor? cursor, String? selectedPick, int logSeen, AutoSeen autoSeen, WorkspaceModal? modal, List<String> pendingResponses, MapFocus? mapFocus, InspectorReveal? inspectorReveal
+ List<WaveRow> rows, List<WaveRow>? savedRows, TimeWindow? savedWindow, List<String> selection, String? anchor, TimeWindow window, List<TimeWindow> history, WaveFilter filter, WaveFilter lastFilter, PickPhase? armed, LeftState left, EventPanelState eventPanel, MapLegendState mapLegend, double leftWidth, double rightWidth, HeliState heli, Cursor? cursor, String? selectedPick, int logSeen, AutoSeen autoSeen, WorkspaceModal? modal, List<String> pendingResponses, MapFocus? mapFocus, InspectorReveal? inspectorReveal
 });
 
 
-@override $LeftStateCopyWith<$Res> get left;@override $EventPanelStateCopyWith<$Res> get eventPanel;@override $MapLegendStateCopyWith<$Res> get mapLegend;@override $HeliStateCopyWith<$Res> get heli;@override $CursorCopyWith<$Res>? get cursor;@override $WorkspaceModalCopyWith<$Res>? get modal;@override $MapFocusCopyWith<$Res>? get mapFocus;@override $InspectorRevealCopyWith<$Res>? get inspectorReveal;
+@override $TimeWindowCopyWith<$Res>? get savedWindow;@override $TimeWindowCopyWith<$Res> get window;@override $WaveFilterCopyWith<$Res> get filter;@override $WaveFilterCopyWith<$Res> get lastFilter;@override $LeftStateCopyWith<$Res> get left;@override $EventPanelStateCopyWith<$Res> get eventPanel;@override $MapLegendStateCopyWith<$Res> get mapLegend;@override $HeliStateCopyWith<$Res> get heli;@override $CursorCopyWith<$Res>? get cursor;@override $WorkspaceModalCopyWith<$Res>? get modal;@override $MapFocusCopyWith<$Res>? get mapFocus;@override $InspectorRevealCopyWith<$Res>? get inspectorReveal;
 
 }
 /// @nodoc
@@ -4018,7 +4075,7 @@ as TimeWindow,history: null == history ? _self.history : history // ignore: cast
 as List<TimeWindow>,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
 as WaveFilter,lastFilter: null == lastFilter ? _self.lastFilter : lastFilter // ignore: cast_nullable_to_non_nullable
 as WaveFilter,armed: freezed == armed ? _self.armed : armed // ignore: cast_nullable_to_non_nullable
-as Phase?,left: null == left ? _self.left : left // ignore: cast_nullable_to_non_nullable
+as PickPhase?,left: null == left ? _self.left : left // ignore: cast_nullable_to_non_nullable
 as LeftState,eventPanel: null == eventPanel ? _self.eventPanel : eventPanel // ignore: cast_nullable_to_non_nullable
 as EventPanelState,mapLegend: null == mapLegend ? _self.mapLegend : mapLegend // ignore: cast_nullable_to_non_nullable
 as MapLegendState,leftWidth: null == leftWidth ? _self.leftWidth : leftWidth // ignore: cast_nullable_to_non_nullable
@@ -4037,6 +4094,45 @@ as InspectorReveal?,
 }
 
 /// Create a copy of WorkspaceState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TimeWindowCopyWith<$Res>? get savedWindow {
+    if (_self.savedWindow == null) {
+    return null;
+  }
+
+  return $TimeWindowCopyWith<$Res>(_self.savedWindow!, (value) {
+    return _then(_self.copyWith(savedWindow: value));
+  });
+}/// Create a copy of WorkspaceState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TimeWindowCopyWith<$Res> get window {
+  
+  return $TimeWindowCopyWith<$Res>(_self.window, (value) {
+    return _then(_self.copyWith(window: value));
+  });
+}/// Create a copy of WorkspaceState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WaveFilterCopyWith<$Res> get filter {
+  
+  return $WaveFilterCopyWith<$Res>(_self.filter, (value) {
+    return _then(_self.copyWith(filter: value));
+  });
+}/// Create a copy of WorkspaceState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WaveFilterCopyWith<$Res> get lastFilter {
+  
+  return $WaveFilterCopyWith<$Res>(_self.lastFilter, (value) {
+    return _then(_self.copyWith(lastFilter: value));
+  });
+}/// Create a copy of WorkspaceState
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')

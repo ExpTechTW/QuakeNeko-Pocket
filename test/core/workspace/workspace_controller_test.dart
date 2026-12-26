@@ -25,10 +25,10 @@ void main() {
   test('listeners hear real changes only', () {
     page
       ..setArmed(null)
-      ..setArmed(Phase.s)
-      ..setArmed(Phase.s);
+      ..setArmed(PickPhase.s)
+      ..setArmed(PickPhase.s);
     expect(calls, 1);
-    expect(page.state.armed, Phase.s);
+    expect(page.state.armed, PickPhase.s);
   });
 
   test('a slice fires for its own part and lets go when unused', () {
@@ -36,7 +36,7 @@ void main() {
     var heard = 0;
     void listener() => heard += 1;
     cursor.addListener(listener);
-    page.setArmed(Phase.p);
+    page.setArmed(PickPhase.p);
     expect(heard, 0);
     page.setCursor(const Cursor(t: 5));
     expect(heard, 1);

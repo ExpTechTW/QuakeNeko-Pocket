@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:quakeneko_pocket/core/engine/model/wire.dart';
 import 'package:quakeneko_pocket/core/settings/setting_keys.dart';
 import 'package:quakeneko_pocket/core/settings/settings_store.dart';
 import 'package:quakeneko_pocket/l10n/app_language.dart';
@@ -54,14 +55,16 @@ class SettingsPage extends StatelessWidget {
                 onSelected: (value) =>
                     unawaited(_writeLanguage(settings, value)),
               ),
-              _Choice<_Theme>(
+              _Choice<ThemeSetting>(
                 title: l10n.settingsTheme,
                 value: _themeOf(settings),
-                onSelected: (value) => unawaited(_writeTheme(settings, value)),
+                onSelected: (value) => unawaited(
+                  settings.setString(SettingKeys.themeMode, value.wire),
+                ),
                 options: [
-                  (_Theme.dark, l10n.settingsThemeDark),
-                  (_Theme.light, l10n.settingsThemeLight),
-                  (_Theme.system, l10n.settingsThemeSystem),
+                  (ThemeSetting.dark, l10n.settingsThemeDark),
+                  (ThemeSetting.light, l10n.settingsThemeLight),
+                  (ThemeSetting.system, l10n.settingsThemeSystem),
                 ],
               ),
               if (kDebugMode)
@@ -154,26 +157,15 @@ class _Language extends StatelessWidget {
   }
 }
 
-enum _Theme { dark, light, system }
-
 Future<void> _writeLanguage(SettingsStore settings, AppLanguage? language) {
   return language == null
       ? settings.remove(SettingKeys.locale)
       : settings.setString(SettingKeys.locale, language.tag);
 }
 
-_Theme _themeOf(SettingsStore settings) {
-  return switch (settings.getString(SettingKeys.themeMode)) {
-    SettingKeys.themeLight => _Theme.light,
-    SettingKeys.themeSystem => _Theme.system,
-    _ => _Theme.dark,
-  };
-}
-
-Future<void> _writeTheme(SettingsStore settings, _Theme theme) {
-  return settings.setString(SettingKeys.themeMode, switch (theme) {
-    _Theme.dark => SettingKeys.themeDark,
-    _Theme.light => SettingKeys.themeLight,
-    _Theme.system => SettingKeys.themeSystem,
-  });
-}
+/// Absent means dark, as on the desktop.
+ThemeSetting _themeOf(SettingsStore settings) => wireEnum(
+  ThemeSetting.values,
+  settings.getString(SettingKeys.themeMode),
+  ThemeSetting.dark,
+);

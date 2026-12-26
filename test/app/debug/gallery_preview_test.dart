@@ -145,7 +145,7 @@ void main() {
             review: true,
             initial: WorkspaceState.monitor()
                 .setLeft(tab: LeftTab.channels)
-                .setArmed(Phase.p),
+                .setArmed(PickPhase.p),
           ),
           brightness: brightness,
           padding: inset(size),
@@ -154,7 +154,7 @@ void main() {
     }
   }
 
-  for (final density in QnDensity.values) {
+  for (final density in Density.values) {
     testWidgets('gallery ${density.name}', (tester) async {
       await shoot(
         tester,

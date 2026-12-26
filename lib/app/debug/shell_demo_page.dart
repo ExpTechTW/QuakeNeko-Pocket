@@ -22,7 +22,7 @@ class ShellDemoPage extends StatefulWidget {
   /// Starts at [initial], or as the monitor wall opens on this screen.
   const ShellDemoPage({
     this.brightness = Brightness.dark,
-    this.density = QnDensity.compact,
+    this.density = Density.compact,
     this.initial,
     this.review = false,
     super.key,
@@ -32,7 +32,7 @@ class ShellDemoPage extends StatefulWidget {
   final Brightness brightness;
 
   /// The density.
-  final QnDensity density;
+  final Density density;
 
   /// The page as it opens.
   final WorkspaceState? initial;
@@ -393,7 +393,7 @@ class _WaveToolbar extends StatelessWidget {
         ),
     ];
     List<QnMenuEntry> filters(BuildContext context) => [
-      for (final filter in [WaveFilter.none, ...WaveFilter.presets])
+      for (final filter in filterPresets)
         QnMenuItem(
           label: _filterName(filter),
           checked: state.filter == filter,
@@ -518,7 +518,7 @@ class _WaveToolbar extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                for (final phase in Phase.values)
+                for (final phase in PickPhase.values)
                   QnButton(
                     label: phase.name.toUpperCase(),
                     variant: QnButtonVariant.ghost,
@@ -529,7 +529,7 @@ class _WaveToolbar extends StatelessWidget {
               ],
             ),
             entries: (context) => [
-              for (final phase in Phase.values)
+              for (final phase in PickPhase.values)
                 QnMenuItem(
                   label: phase.name.toUpperCase(),
                   checked: state.armed == phase,

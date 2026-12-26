@@ -3,8 +3,9 @@
 /// either app.
 library;
 
+import 'package:quakeneko_pocket/core/engine/model/nslc.dart';
+import 'package:quakeneko_pocket/core/engine/model/wire.dart';
 import 'package:quakeneko_pocket/core/workspace/auto_seen.dart';
-import 'package:quakeneko_pocket/core/workspace/nslc_key.dart';
 import 'package:quakeneko_pocket/core/workspace/wave_filter.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_actions.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
@@ -66,14 +67,14 @@ enum LayoutSlice {
 /// new window opens on the startup span of the display settings.
 WorkspaceState readLayout(Object? doc, WorkspaceState fallback) {
   final raw = doc is Map ? doc : const <Object?, Object?>{};
-  final lastFilter = WaveFilter.fromJson(raw['last_filter']);
+  final lastFilter = readStoredFilter(raw['last_filter']);
   return fallback.copyWith(
     rows: groupStationRows(_readRows(raw['rows']) ?? fallback.rows),
     savedRows: null,
     savedWindow: null,
     selection: const [],
     anchor: null,
-    filter: WaveFilter.fromJson(raw['filter']) ?? fallback.filter,
+    filter: readStoredFilter(raw['filter']) ?? fallback.filter,
     lastFilter: lastFilter != null && !lastFilter.isNone
         ? lastFilter
         : fallback.lastFilter,
@@ -91,7 +92,7 @@ WorkspaceState readLayout(Object? doc, WorkspaceState fallback) {
 ///
 /// While an event is open the rows are the ones from before it: the event's
 /// channels are a visit, not the user's list.
-Map<String, Object?> layoutDoc(WorkspaceState state, double liveSpan) => {
+JsonMap layoutDoc(WorkspaceState state, double liveSpan) => {
   'rows': [
     for (final row in state.savedRows ?? state.rows)
       {'nslc': row.nslc, 'kind': row.kind.wire},
@@ -158,8 +159,8 @@ List<WaveRow>? _readRows(Object? value) {
   for (final item in value) {
     if (item is! Map) return null;
     final nslc = item['nslc'];
-    final kind = RowKind.byWire(item['kind']);
-    if (nslc is! String || parseNslcKey(nslc) == null || kind == null) {
+    final kind = wireEnumOrNull(RowKind.values, item['kind']);
+    if (nslc is! String || Nslc.tryParse(nslc) == null || kind == null) {
       return null;
     }
     if (seen.add(nslc)) rows.add(WaveRow(nslc, kind));
@@ -231,11 +232,11 @@ HeliState _readHeli(Object? value, HeliState fallback) {
   if (value is! Map) return fallback.copyWith(end: null);
   final nslc = value['nslc'];
   return HeliState(
-    nslc: nslc is String && parseNslcKey(nslc) != null ? nslc : null,
+    nslc: nslc is String && Nslc.tryParse(nslc) != null ? nslc : null,
     follow: _readBool(value['follow'], fallback.follow),
     lineS: _readChoice(value['line_s'], heliLineSeconds, fallback.lineS),
     spanH: _readChoice(value['span_h'], heliSpanHours, fallback.spanH),
-    filter: WaveFilter.fromJson(value['filter']) ?? fallback.filter,
-    kind: RowKind.byWire(value['kind']) ?? fallback.kind,
+    filter: readStoredFilter(value['filter']) ?? fallback.filter,
+    kind: wireEnumOrNull(RowKind.values, value['kind']) ?? fallback.kind,
   );
 }

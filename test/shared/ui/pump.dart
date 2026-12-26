@@ -10,7 +10,7 @@ Future<void> pumpUi(
   Widget child, {
   Size size = const Size(874, 402),
   Brightness brightness = Brightness.dark,
-  QnDensity density = QnDensity.compact,
+  Density density = Density.compact,
   double textScale = 1,
   bool reducedMotion = false,
   bool center = true,

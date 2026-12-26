@@ -1,10 +1,15 @@
-/// The wave pane's time window, and the arithmetic of moving through time.
+/// The arithmetic of moving the wave pane through time.
 ///
 /// Every edge is an epoch second. `now` always comes in as an argument: which
 /// clock it is (the engine's, for live data) is not this file's decision.
 library;
 
 import 'dart:math' as math;
+
+import 'package:quakeneko_pocket/core/engine/model/viewport.dart';
+
+export 'package:quakeneko_pocket/core/engine/model/viewport.dart'
+    show FixedWindow, LiveWindow, TimeWindow;
 
 /// The windows `back` can return to.
 const int historyMax = 50;
@@ -61,82 +66,27 @@ const double zoomStep = 2;
 /// without the user having let go of the plot.
 const Duration gestureGap = Duration(milliseconds: 400);
 
-/// A window that follows now, or one that stays where it is.
-sealed class TimeWindow {
-  const TimeWindow();
-
+/// What the page asks of a window: its length and its edges.
+extension TimeWindowEdges on TimeWindow {
   /// Length in seconds.
-  double get span;
+  double get span => switch (this) {
+    LiveWindow(:final spanS) => spanS,
+    FixedWindow(:final t0, :final t1) => t1 - t0,
+  };
 
   /// The edges; a live window ends at [now].
-  ({double t0, double t1}) edges(double now);
-
-  /// The shape the engine's viewport command reads.
-  Map<String, Object?> toJson();
+  ({double t0, double t1}) edges(double now) => switch (this) {
+    LiveWindow(:final spanS) => (t0: now - spanS, t1: now),
+    FixedWindow(:final t0, :final t1) => (t0: t0, t1: t1),
+  };
 }
 
-/// Follows now.
-final class LiveWindow extends TimeWindow {
-  /// The last [span] seconds.
-  const LiveWindow(this.span);
-
-  @override
-  final double span;
-
-  @override
-  ({double t0, double t1}) edges(double now) => (t0: now - span, t1: now);
-
-  @override
-  Map<String, Object?> toJson() => {'kind': 'live', 'span_s': span};
-
-  @override
-  bool operator ==(Object other) => other is LiveWindow && other.span == span;
-
-  @override
-  int get hashCode => Object.hash(LiveWindow, span);
-
-  @override
-  String toString() => 'LiveWindow($span)';
-}
-
-/// Stays at `[t0, t1]`.
-final class FixedWindow extends TimeWindow {
-  /// From [t0] to [t1], epoch seconds.
-  const FixedWindow(this.t0, this.t1);
-
-  /// A window that would end after [now] is moved back so it ends there: there
-  /// is nothing to show in the future, and an empty right edge looks like an
-  /// outage.
-  factory FixedWindow.endingBy(double t0, double t1, double now) =>
-      now.isFinite && t1 > now
-      ? FixedWindow(t0 - (t1 - now), now)
-      : FixedWindow(t0, t1);
-
-  /// Left edge, epoch seconds.
-  final double t0;
-
-  /// Right edge, epoch seconds.
-  final double t1;
-
-  @override
-  double get span => t1 - t0;
-
-  @override
-  ({double t0, double t1}) edges(double now) => (t0: t0, t1: t1);
-
-  @override
-  Map<String, Object?> toJson() => {'kind': 'fixed', 't0': t0, 't1': t1};
-
-  @override
-  bool operator ==(Object other) =>
-      other is FixedWindow && other.t0 == t0 && other.t1 == t1;
-
-  @override
-  int get hashCode => Object.hash(FixedWindow, t0, t1);
-
-  @override
-  String toString() => 'FixedWindow($t0, $t1)';
-}
+/// The window `[t0, t1]`, moved back when it would end after [now]: there is
+/// nothing to show in the future, and an empty right edge looks like an outage.
+FixedWindow fixedWindowBy(double t0, double t1, double now) =>
+    now.isFinite && t1 > now
+    ? FixedWindow(t0 - (t1 - now), now)
+    : FixedWindow(t0, t1);
 
 /// [span] within the limits; the default span when it is not a number.
 double clampSpan(double span) =>

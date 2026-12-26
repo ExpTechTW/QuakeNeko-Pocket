@@ -7,6 +7,7 @@ import 'package:quakeneko_pocket/app/router/app_router.dart';
 import 'package:quakeneko_pocket/app/theme/qn_theme.dart';
 import 'package:quakeneko_pocket/core/di/core_providers.dart';
 import 'package:quakeneko_pocket/core/di/shared_deps.dart';
+import 'package:quakeneko_pocket/core/engine/model/wire.dart';
 import 'package:quakeneko_pocket/core/settings/setting_keys.dart';
 import 'package:quakeneko_pocket/core/settings/settings_store.dart';
 import 'package:quakeneko_pocket/features/wave/data/wave_repository.dart';
@@ -52,10 +53,8 @@ class QnpApp extends StatelessWidget {
 
 /// Dark until the user says otherwise, as on the desktop: a monitor is watched
 /// at night, and a system that switches at sunrise should not switch it.
-ThemeMode _themeModeOf(SettingsStore settings) {
-  return switch (settings.getString(SettingKeys.themeMode)) {
-    SettingKeys.themeLight => ThemeMode.light,
-    SettingKeys.themeSystem => ThemeMode.system,
-    _ => ThemeMode.dark,
-  };
-}
+ThemeMode _themeModeOf(SettingsStore settings) => wireEnum(
+  ThemeSetting.values,
+  settings.getString(SettingKeys.themeMode),
+  ThemeSetting.dark,
+).mode;

@@ -16,6 +16,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:quakeneko_pocket/core/engine/model/config.dart';
+import 'package:quakeneko_pocket/core/engine/model/wire.dart';
 import 'package:quakeneko_pocket/core/logging/log.dart';
 import 'package:quakeneko_pocket/core/workspace/time_window.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_controller.dart';
@@ -26,20 +28,14 @@ import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
 const Duration layoutSaveDelay = Duration(seconds: 1);
 
 /// The `workspace` section, and the revision it was read at.
-typedef StoredLayout = ({Object? doc, int revision});
-
-/// The engine refused a save: the section has changed since.
-class StaleLayoutException implements Exception {
-  /// Thrown by the injected save function.
-  const StaleLayoutException();
-}
+typedef StoredLayout = ({JsonMap? doc, int revision});
 
 /// Loads and saves one [WorkspaceController]'s layout until it is stopped.
 class LayoutSync {
   /// [views] fires when a new settings view is in, and [revision] is that
   /// view's `workspace` revision, null before the first one. [load] reads the
   /// section. [save] writes it over the given revision and returns the new one,
-  /// or throws [StaleLayoutException].
+  /// or throws the engine's refusal ([isStaleRevision]).
   LayoutSync({
     required WorkspaceController controller,
     required this._views,
@@ -51,7 +47,7 @@ class LayoutSync {
        _first = controller.state,
        _previous = controller.state,
        _liveSpan = switch (controller.state.window) {
-         LiveWindow(:final span) => span,
+         LiveWindow(:final spanS) => spanS,
          FixedWindow() => defaultLiveSpanS,
        } {
     controller.addListener(_onPage);
@@ -63,7 +59,7 @@ class LayoutSync {
   final Listenable _views;
   final int? Function() _revision;
   final Future<StoredLayout> Function() _load;
-  final Future<int> Function(Map<String, Object?> doc, int baseRevision) _save;
+  final Future<int> Function(JsonMap doc, int baseRevision) _save;
   final Duration _delay;
 
   /// What the window drew first. A slice that is still this one has not been
@@ -144,8 +140,8 @@ class LayoutSync {
     var changed =
         !identical(next.savedRows, _previous.savedRows) ||
         LayoutSlice.values.any((s) => !identical(s.of(next), s.of(_previous)));
-    if (next.window case LiveWindow(:final span) when span != _liveSpan) {
-      _liveSpan = span;
+    if (next.window case LiveWindow(:final spanS) when spanS != _liveSpan) {
+      _liveSpan = spanS;
       changed = true;
     }
     _previous = next;
@@ -194,11 +190,12 @@ class LayoutSync {
     _saving = true;
     try {
       _learn(await _save(layoutDoc(_controller.state, _liveSpan), _known));
-    } on StaleLayoutException {
-      _saving = false;
-      Log.info('workspace: layout replaced by another writer, loading it');
-      return _reload();
     } catch (error, stackTrace) {
+      if (isStaleRevision(error)) {
+        _saving = false;
+        Log.info('workspace: layout replaced by another writer, loading it');
+        return _reload();
+      }
       Log.handle(error, stackTrace, 'workspace: save failed');
     }
     _saving = false;

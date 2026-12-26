@@ -23,10 +23,13 @@ void main() {
   }) => customFilter(low, high, kind: kind, orderText: order).error;
 
   test('the filled corners decide the kind', () {
-    expect(parse('1', ''), const WaveFilter.highpass(1));
-    expect(parse('', ' 5 '), const WaveFilter.lowpass(5));
-    expect(parse('0.5', '12.5'), const WaveFilter.bandpass(0.5, 12.5));
-    expect(parse('0,5', ''), const WaveFilter.highpass(0.5));
+    expect(parse('1', ''), const WaveFilter.highpass(lowHz: 1));
+    expect(parse('', ' 5 '), const WaveFilter.lowpass(highHz: 5));
+    expect(
+      parse('0.5', '12.5'),
+      const WaveFilter.bandpass(lowHz: 0.5, highHz: 12.5),
+    );
+    expect(parse('0,5', ''), const WaveFilter.highpass(lowHz: 0.5));
   });
 
   test('an explicit kind, order and direction', () {
@@ -38,15 +41,15 @@ void main() {
         order: '2',
         zeroPhase: true,
       ),
-      const WaveFilter.highpass(0.5, order: 2, zeroPhase: true),
+      const WaveFilter.highpass(lowHz: 0.5, order: 2, zeroPhase: true),
     );
     expect(
       parse('1', '8', kind: FilterKind.lowpass, order: '6'),
-      const WaveFilter.lowpass(8, order: 6),
+      const WaveFilter.lowpass(highHz: 8, order: 6),
     );
     expect(
       parse('1', '10', kind: FilterKind.bandpass, order: '20'),
-      const WaveFilter.bandpass(1, 10, order: 20),
+      const WaveFilter.bandpass(lowHz: 1, highHz: 10, order: 20),
     );
     for (final order in ['0', '21', '2.5', 'x']) {
       expect(
@@ -68,19 +71,30 @@ void main() {
     // The corner the kind does not use is not looked at.
     expect(
       parse('2', 'abc', kind: FilterKind.highpass),
-      const WaveFilter.highpass(2),
+      const WaveFilter.highpass(lowHz: 2),
     );
   });
 
   test('presets are known by what they do', () {
-    expect(WaveFilter.presets.every((filter) => filter.isPreset), isTrue);
-    expect(const WaveFilter.bandpass(0.2, 3).isPreset, isFalse);
-    expect(const WaveFilter.bandpass(1, 10, order: 2).isPreset, isFalse);
-    expect(const WaveFilter.bandpass(1, 10, zeroPhase: true).isPreset, isFalse);
+    expect(filterPresets.every((filter) => filter.isPreset), isTrue);
+    expect(const WaveFilter.bandpass(lowHz: 0.2, highHz: 3).isPreset, isFalse);
+    expect(
+      const WaveFilter.bandpass(lowHz: 1, highHz: 10, order: 2).isPreset,
+      isFalse,
+    );
+    expect(
+      const WaveFilter.bandpass(lowHz: 1, highHz: 10, zeroPhase: true).isPreset,
+      isFalse,
+    );
   });
 
   test('a filter goes to the engine and back', () {
-    const filter = WaveFilter.bandpass(0.5, 8, order: 6, zeroPhase: true);
+    const filter = WaveFilter.bandpass(
+      lowHz: 0.5,
+      highHz: 8,
+      order: 6,
+      zeroPhase: true,
+    );
     expect(filter.toJson(), {
       'kind': 'bandpass',
       'low_hz': 0.5,
@@ -88,32 +102,34 @@ void main() {
       'order': 6,
       'zero_phase': true,
     });
-    expect(WaveFilter.fromJson(filter.toJson()), filter);
-    expect(WaveFilter.none.toJson(), {'kind': 'none'});
-    expect(const WaveFilter.highpass(1).toJson(), {
+    expect(readStoredFilter(filter.toJson()), filter);
+    expect(const WaveFilter.none().toJson(), {'kind': 'none'});
+    expect(const WaveFilter.highpass(lowHz: 1).toJson(), {
       'kind': 'highpass',
       'low_hz': 1.0,
     });
     expect(
-      WaveFilter.fromJson({
+      readStoredFilter({
         'kind': 'highpass',
         'low_hz': 1,
         'order': 4,
         'zero_phase': false,
       }),
-      const WaveFilter.highpass(1),
+      const WaveFilter.highpass(lowHz: 1),
     );
     expect(
-      WaveFilter.fromJson({'kind': 'bandpass', 'low_hz': 5, 'high_hz': 1}),
+      readStoredFilter({'kind': 'bandpass', 'low_hz': 5, 'high_hz': 1}),
       isNull,
     );
-    expect(WaveFilter.fromJson({'kind': 'highpass', 'low_hz': 0}), isNull);
-    expect(WaveFilter.fromJson('none'), isNull);
+    expect(readStoredFilter({'kind': 'highpass', 'low_hz': 0}), isNull);
+    expect(readStoredFilter('none'), isNull);
   });
 
   test('the form starts from the filter in force', () {
     expect(
-      filterFormState(const WaveFilter.highpass(2, order: 6, zeroPhase: true)),
+      filterFormState(
+        const WaveFilter.highpass(lowHz: 2, order: 6, zeroPhase: true),
+      ),
       (
         kind: FilterKind.highpass,
         low: '2',
@@ -122,8 +138,11 @@ void main() {
         zeroPhase: true,
       ),
     );
-    expect(filterFormState(WaveFilter.none).kind, FilterKind.bandpass);
-    expect(filterFormState(const WaveFilter.bandpass(0.2, 3)).low, '0.2');
+    expect(filterFormState(const WaveFilter.none()).kind, FilterKind.bandpass);
+    expect(
+      filterFormState(const WaveFilter.bandpass(lowHz: 0.2, highHz: 3)).low,
+      '0.2',
+    );
   });
 
   test('corners are written without trailing zeros', () {

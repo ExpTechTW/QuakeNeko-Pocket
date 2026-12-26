@@ -7,6 +7,8 @@ import 'package:quakeneko_pocket/core/workspace/workspace_actions.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_layout.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
 
+import 'auto_item.dart';
+
 void main() {
   final base = WorkspaceState.monitor();
   WorkspaceState read(Object? doc) => readLayout(doc, base);
@@ -39,8 +41,8 @@ void main() {
       'right_width_px': 'wide',
     });
     expect(layout.rows, const [WaveRow('A.B..Z', RowKind.spectra)]);
-    expect(layout.filter, WaveFilter.none);
-    expect(layout.lastFilter, WaveFilter.defaultLast);
+    expect(layout.filter, const WaveFilter.none());
+    expect(layout.lastFilter, defaultLastFilter);
     expect(layout.heli, const HeliState(follow: false, spanH: 24));
     expect(layout.eventPanel.open, {
       EventSection.summary,
@@ -99,7 +101,7 @@ void main() {
       final state = base
           .setAllKind(RowKind.spectrogram)
           .addRows(['X.Y..BHZ'])
-          .setFilter(const WaveFilter.highpass(2))
+          .setFilter(const WaveFilter.highpass(lowHz: 2))
           .setEventPanel(
             tab: RightTab.event,
             open: {EventSection.events: false},
@@ -108,7 +110,7 @@ void main() {
           .setLeftWidth(455)
           .setRightWidth(612)
           .updateHeli((heli) => heli.copyWith(end: 123, lineS: 600))
-          .markAutoSeen([(id: 'a', revision: 3, withdrawn: false)])
+          .markAutoSeen([autoItem('a', 3)])
           .setSelectedPick('p9')
           .select('X.Y..BHZ');
       final stored = jsonDecode(jsonEncode(layoutDoc(state, 300))) as Object?;
@@ -116,8 +118,8 @@ void main() {
       expect(stored, containsPair('left_width_px', 455));
       final back = withLayout(base, read(stored));
       expect(back.rows, state.rows);
-      expect(back.filter, const WaveFilter.highpass(2));
-      expect(back.lastFilter, const WaveFilter.highpass(2));
+      expect(back.filter, const WaveFilter.highpass(lowHz: 2));
+      expect(back.lastFilter, const WaveFilter.highpass(lowHz: 2));
       expect(back.eventPanel, state.eventPanel);
       expect(back.left, state.left);
       expect((back.leftWidth, back.rightWidth), (455, 612));

@@ -15,7 +15,7 @@ class GalleryPage extends StatefulWidget {
   /// Starts at [brightness] and [density].
   const GalleryPage({
     this.brightness = Brightness.dark,
-    this.density = QnDensity.compact,
+    this.density = Density.compact,
     super.key,
   });
 
@@ -23,7 +23,7 @@ class GalleryPage extends StatefulWidget {
   final Brightness brightness;
 
   /// The density it opens in.
-  final QnDensity density;
+  final Density density;
 
   @override
   State<GalleryPage> createState() => _GalleryPageState();
@@ -31,7 +31,7 @@ class GalleryPage extends StatefulWidget {
 
 class _GalleryPageState extends State<GalleryPage> {
   late Brightness _brightness = widget.brightness;
-  late QnDensity _density = widget.density;
+  late Density _density = widget.density;
 
   @override
   Widget build(BuildContext context) => Theme(
@@ -70,10 +70,10 @@ class _GalleryPageState extends State<GalleryPage> {
                             onSelected: (value) =>
                                 setState(() => _brightness = value),
                           ),
-                          QnSegmented<QnDensity>(
+                          QnSegmented<Density>(
                             semanticLabel: 'Density',
                             segments: [
-                              for (final density in QnDensity.values)
+                              for (final density in Density.values)
                                 QnSegment(value: density, label: density.name),
                             ],
                             value: _density,

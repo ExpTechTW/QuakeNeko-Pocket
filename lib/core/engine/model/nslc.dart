@@ -102,3 +102,10 @@ String stationOf(String key) => key.contains('.') ? stationKey(key) : '$key.';
 
 /// `NET.STA` of anything with a network and a station code.
 String netStaKey(String net, String sta) => '$net.$sta';
+
+final RegExp _stationCode = RegExp(
+  r'^[A-Za-z0-9_-]{1,16}\.[A-Za-z0-9_-]{1,16}$',
+);
+
+/// Whether [text] is a `NET.STA` that a query can name.
+bool isStationCode(String text) => _stationCode.hasMatch(text);

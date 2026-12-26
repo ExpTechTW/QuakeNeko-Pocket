@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:quakeneko_pocket/core/engine/model/config.dart';
 import 'package:quakeneko_pocket/core/settings/setting_keys.dart';
 import 'package:quakeneko_pocket/core/settings/settings_store.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/settings_page.dart';
@@ -19,11 +20,11 @@ void main() {
     await tester.tap(find.text(l10n.settingsThemeDark));
     await tester.pump();
 
-    expect(store.getString(SettingKeys.themeMode), SettingKeys.themeDark);
+    expect(store.getString(SettingKeys.themeMode), ThemeSetting.dark.wire);
     // "Follow system" is stored too: absent means dark.
     await tester.tap(find.text(l10n.settingsThemeSystem).last);
     await tester.pump();
-    expect(store.getString(SettingKeys.themeMode), SettingKeys.themeSystem);
+    expect(store.getString(SettingKeys.themeMode), ThemeSetting.system.wire);
   });
 
   testWidgets('each language can be chosen, and following the system again', (

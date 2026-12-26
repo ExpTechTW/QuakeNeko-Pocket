@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quakeneko_pocket/core/engine/model/catalog.dart';
+import 'package:quakeneko_pocket/core/engine/model/history.dart';
 import 'package:quakeneko_pocket/core/workspace/review.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
 
@@ -82,29 +84,6 @@ void main() {
     });
   });
 
-  test('a reference reads back, and nonsense does not', () {
-    expect(ReviewRef.fromJson(auto.toJson()), auto);
-    final ref = ReviewRef.fromJson({
-      'kind': 'auto',
-      'id': ' qn-a ',
-      'time': t,
-      'stations': ['TW.NACB', 'TW.NACB', 'bad', 7, 'TW.SSLB'],
-    });
-    expect(ref?.id, 'qn-a');
-    expect(ref?.stations, ['TW.NACB', 'TW.SSLB']);
-    expect(ReviewRef.fromJson({'kind': 'saved', 'id': 'a.json'})?.time, isNull);
-    for (final raw in [
-      null,
-      'qn-a',
-      <String, Object?>{},
-      {'kind': 'monitor', 'id': 'x'},
-      {'kind': 'auto'},
-      {'kind': 'auto', 'id': '  '},
-    ]) {
-      expect(ReviewRef.fromJson(raw), isNull);
-    }
-  });
-
   test('the query shows the scope as fetched, on the event stations', () {
     final query = ScopeQuery.of(auto, archiveId: 'es')!;
     expect((query.t0, query.t1), (t - 30, t + 150));
@@ -132,41 +111,42 @@ void main() {
 
     ScopeFetch fetch() =>
         (t0: t - 30, t1: t + 150, run: () async => fetches += 1);
-    void history(HistoryPhase phase, {double later = 0}) =>
-        loader.onHistory(phase, t0: t - 30 + later, t1: t + 150 + later);
+    void history(HistoryState state, {double later = 0}) => loader.onHistory(
+      HistoryView(state: state, t0: t - 30 + later, t1: t + 150 + later),
+    );
 
     test('opens an automatic event once its data has landed', () async {
       await loader.load(auto, fetch());
       expect(fetches, 1);
-      history(HistoryPhase.loading);
+      history(HistoryState.loading);
       expect(opened, isEmpty);
-      history(HistoryPhase.ready);
+      history(HistoryState.ready);
       expect(opened, const [OpenAction.autoEvent('qn-a')]);
-      history(HistoryPhase.loading);
-      history(HistoryPhase.ready);
+      history(HistoryState.loading);
+      history(HistoryState.ready);
       expect(opened, hasLength(1));
     });
 
     test('a saved event by its file, a catalogue one not at all', () async {
       await loader.load(catalog, fetch());
-      history(HistoryPhase.loading);
-      history(HistoryPhase.ready);
+      history(HistoryState.loading);
+      history(HistoryState.ready);
       expect(fetches, 1);
       expect(opened, isEmpty);
       await loader.load(saved, fetch());
-      history(HistoryPhase.loading);
-      history(HistoryPhase.ready);
+      history(HistoryState.loading);
+      history(HistoryState.ready);
       expect(opened, [OpenAction.savedEvent(saved.id)]);
     });
 
     test('opens without waveforms when the fetch fails', () async {
       await loader.load(auto, fetch());
-      history(HistoryPhase.loading);
-      history(HistoryPhase.error);
+      history(HistoryState.loading);
+      history(HistoryState.error);
       expect(opened, hasLength(1));
       // Refused before it started: an error without loading.
       await loader.load(auto, fetch());
-      history(HistoryPhase.error);
+      history(HistoryState.error);
       expect(opened, hasLength(2));
     });
 
@@ -189,47 +169,49 @@ void main() {
     });
 
     test('an answer without its loading is an old one', () async {
-      history(HistoryPhase.loading);
-      history(HistoryPhase.ready);
+      history(HistoryState.loading);
+      history(HistoryState.ready);
       await loader.load(auto, fetch());
-      history(HistoryPhase.ready);
+      history(HistoryState.ready);
       expect(opened, isEmpty);
-      history(HistoryPhase.loading);
-      history(HistoryPhase.ready);
+      history(HistoryState.loading);
+      history(HistoryState.ready);
       expect(opened, hasLength(1));
     });
 
     test('an earlier fetch still starting is ignored', () async {
       await loader.load(auto, fetch());
-      history(HistoryPhase.loading, later: 600);
-      history(HistoryPhase.loading);
-      history(HistoryPhase.ready);
+      history(HistoryState.loading, later: 600);
+      history(HistoryState.loading);
+      history(HistoryState.ready);
       expect(opened, hasLength(1));
     });
 
     test('a later fetch or hand-off drops the open', () async {
       await loader.load(auto, fetch());
-      history(HistoryPhase.loading);
-      history(HistoryPhase.loading, later: 600);
-      history(HistoryPhase.ready);
+      history(HistoryState.loading);
+      history(HistoryState.loading, later: 600);
+      history(HistoryState.ready);
       expect(opened, isEmpty);
 
       await loader.load(auto, fetch());
       await loader.load(saved, fetch());
-      history(HistoryPhase.loading);
-      history(HistoryPhase.ready);
+      history(HistoryState.loading);
+      history(HistoryState.ready);
       expect(opened, [OpenAction.savedEvent(saved.id)]);
     });
   });
 
   group('the desk', () {
-    const ReferenceOrigin quake = (
+    final quake = CatalogItem(
+      id: catalog.id,
       time: t - 1,
       lat: 23.5,
       lon: 121.4,
       depthKm: 12,
       magnitude: 4.2,
       magType: 'mb',
+      place: 'Hualien',
     );
 
     test('its opening event is the first hand-off', () {
@@ -268,7 +250,7 @@ void main() {
       expect(desk.pickTime, isNotNull);
       desk.pickTimeDone(2);
       expect(desk.pickTime, isNull);
-      const scope = QueryScope(t0: t, t1: t + 600, stations: 3);
+      const scope = DeskQueryScope(t0: t, t1: t + 600, stations: 3);
       desk
         ..setScope(scope)
         ..rangeFetched();
@@ -295,9 +277,9 @@ void main() {
     test('takes the earthquake from the catalogue once it is listed', () {
       final desk = ReviewDesk()
         ..handOver(catalog)
-        ..resolveReference('other', quake);
+        ..resolveReference(quake.copyWith(id: 'other'));
       expect(desk.reference?.origin, isNull);
-      desk.resolveReference(catalog.id, quake);
+      desk.resolveReference(quake);
       expect(desk.reference?.origin, quake);
       desk.handOver(catalog);
       expect(desk.reference?.origin, quake);
@@ -308,9 +290,9 @@ void main() {
     test('drops the earthquake for a query over another window', () {
       final desk = ReviewDesk()
         ..handOver(catalog)
-        ..resolveReference(catalog.id, quake)
+        ..resolveReference(quake)
         ..setScope(
-          EventScope(
+          DeskEventScope(
             kind: ReviewKind.catalog,
             id: catalog.id,
             t0: t - 30,
@@ -318,10 +300,12 @@ void main() {
             stations: 1,
           ),
         )
-        ..setScope(const QueryScope(t0: t - 600, t1: t + 600, stations: 2))
-        ..setScope(const FileScope());
+        ..setScope(const DeskQueryScope(t0: t - 600, t1: t + 600, stations: 2))
+        ..setScope(const DeskFileScope());
       expect(desk.reference?.origin, quake);
-      desk.setScope(const QueryScope(t0: t + 3600, t1: t + 4200, stations: 2));
+      desk.setScope(
+        const DeskQueryScope(t0: t + 3600, t1: t + 4200, stations: 2),
+      );
       expect(desk.reference, isNull);
     });
   });

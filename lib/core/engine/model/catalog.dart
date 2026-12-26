@@ -4,6 +4,7 @@ library;
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:quakeneko_pocket/core/engine/model/message.dart';
+import 'package:quakeneko_pocket/core/engine/model/nslc.dart';
 import 'package:quakeneko_pocket/core/engine/model/wire.dart';
 
 part 'catalog.freezed.dart';
@@ -183,17 +184,21 @@ abstract class ReviewRef with _$ReviewRef {
   const ReviewRef._();
 
   /// Reads one target, null when its kind is unknown: opening the wrong list's
-  /// id would load another earthquake.
+  /// id would load another earthquake. What is no station code is dropped; the
+  /// rest go into a history query.
   static ReviewRef? tryParse(Object? json) {
     final wire = Wire(json);
     final kind = wireEnumOrNull(ReviewKind.values, wire['kind']);
-    final id = wire.text('id');
+    final id = wire.text('id').trim();
     if (kind == null || id.isEmpty) return null;
     return ReviewRef(
       kind: kind,
       id: id,
       time: wire.numberOrNull('time'),
-      stations: wire.texts('stations'),
+      stations: List.unmodifiable({
+        for (final code in wire.texts('stations'))
+          if (isStationCode(code)) code,
+      }),
     );
   }
 

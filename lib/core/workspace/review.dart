@@ -9,8 +9,13 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:quakeneko_pocket/core/workspace/nslc_key.dart';
+import 'package:quakeneko_pocket/core/engine/model/catalog.dart';
+import 'package:quakeneko_pocket/core/engine/model/history.dart';
+import 'package:quakeneko_pocket/core/engine/model/nslc.dart';
 import 'package:quakeneko_pocket/core/workspace/workspace_state.dart';
+
+export 'package:quakeneko_pocket/core/engine/model/catalog.dart'
+    show ReviewKind, ReviewRef;
 
 /// The review window starts this long before the origin time, seconds.
 const double reviewLeadS = 30;
@@ -23,88 +28,15 @@ const double reviewTailS = 150;
 ({double t0, double t1}) reviewWindow(double time) =>
     (t0: time - reviewLeadS, t1: time + reviewTailS);
 
-final RegExp _stationCode = RegExp(
-  r'^[A-Za-z0-9_-]{1,16}\.[A-Za-z0-9_-]{1,16}$',
-);
-
 /// The `NET.STA` of each picked channel, in first-seen order, once each.
 List<String> pickStations(Iterable<String> nslcs) => {
   for (final nslc in nslcs)
     if (nslc.contains('.'))
-      if (stationOfKey(nslc.trim()) case final code
-          when _stationCode.hasMatch(code))
-        code,
+      if (stationOf(nslc.trim()) case final code when isStationCode(code)) code,
 }.toList();
 
-/// Where an event came from, which is how the desk opens it.
-enum ReviewKind {
-  /// The monitor located it.
-  auto,
-
-  /// The catalogue lists it.
-  catalog,
-
-  /// It is a saved file.
-  saved,
-}
-
-/// An event to review.
-@immutable
-final class ReviewRef {
-  /// [id] is the automatic event's id, the catalogue's id or the file, by
-  /// [kind]. [time] is null when no time is known.
-  const ReviewRef({
-    required this.kind,
-    required this.id,
-    this.time,
-    this.stations = const [],
-  });
-
-  /// Where it came from.
-  final ReviewKind kind;
-
-  /// What names it there.
-  final String id;
-
-  /// Origin time, epoch seconds.
-  final double? time;
-
-  /// `NET.STA` of its picks; empty when unknown.
-  final List<String> stations;
-
-  /// Reads a reference that came from outside. Null when it is none; a station
-  /// that is no station code is dropped.
-  static ReviewRef? fromJson(Object? raw) {
-    if (raw is! Map) return null;
-    final id = raw['id'];
-    final time = raw['time'];
-    final stations = raw['stations'];
-    for (final kind in ReviewKind.values) {
-      if (kind.name != raw['kind']) continue;
-      if (id is! String || id.trim().isEmpty) return null;
-      return ReviewRef(
-        kind: kind,
-        id: id.trim(),
-        time: time is num && time.isFinite ? time.toDouble() : null,
-        stations: stations is List
-            ? {
-                for (final code in stations)
-                  if (code is String && _stationCode.hasMatch(code)) code,
-              }.toList()
-            : const [],
-      );
-    }
-    return null;
-  }
-
-  /// The shape `review` notices carry.
-  Map<String, Object?> toJson() => {
-    'kind': kind.name,
-    'id': id,
-    'time': time,
-    'stations': stations,
-  };
-
+/// How the desk opens what it was handed.
+extension ReviewRefOpen on ReviewRef {
   /// What loads its own picks and origin. Null for a catalogue earthquake: its
   /// waveforms are all there is to load.
   OpenAction? get openAction => switch (kind) {
@@ -112,20 +44,6 @@ final class ReviewRef {
     ReviewKind.saved => OpenAction.savedEvent(id),
     ReviewKind.catalog => null,
   };
-
-  @override
-  bool operator ==(Object other) =>
-      other is ReviewRef &&
-      other.kind == kind &&
-      other.id == id &&
-      other.time == time &&
-      listEquals(other.stations, stations);
-
-  @override
-  int get hashCode => Object.hash(kind, id, time, Object.hashAll(stations));
-
-  @override
-  String toString() => 'ReviewRef(${toJson()})';
 }
 
 /// The reference of the event on show, or null when it names none.
@@ -221,21 +139,6 @@ final class ScopeQuery {
   double get span => (t1 - t0).roundToDouble();
 }
 
-/// Where a history fetch is.
-enum HistoryPhase {
-  /// Nothing asked.
-  idle,
-
-  /// On its way.
-  loading,
-
-  /// Landed.
-  ready,
-
-  /// Failed, or refused.
-  error,
-}
-
 /// The scope fetch a hand-off starts: its window, and what starts it.
 typedef ScopeFetch = ({double t0, double t1, Future<void> Function() run});
 
@@ -281,24 +184,24 @@ class ReviewLoader {
   /// answer. Another window loading before this one is an earlier fetch and is
   /// ignored; one loading after it drops the open, because it replaces the
   /// workspace.
-  void onHistory(HistoryPhase phase, {double? t0, double? t1}) {
+  void onHistory(HistoryView history) {
     final waiting = _waiting;
     if (waiting == null) return;
-    final ours = t0 == waiting.t0 && t1 == waiting.t1;
-    switch (phase) {
-      case HistoryPhase.idle:
+    final ours = history.t0 == waiting.t0 && history.t1 == waiting.t1;
+    switch (history.state) {
+      case HistoryState.idle:
         return;
-      case HistoryPhase.loading:
+      case HistoryState.loading:
         if (ours) {
           waiting.loading = true;
         } else if (waiting.loading) {
           _finish(opens: false);
         }
-      case HistoryPhase.error when ours:
+      case HistoryState.error when ours:
         _finish(opens: true);
-      case HistoryPhase.ready when ours && waiting.loading:
+      case HistoryState.ready when ours && waiting.loading:
         _finish(opens: true);
-      case HistoryPhase.ready || HistoryPhase.error:
+      case HistoryState.ready || HistoryState.error:
         return;
     }
   }
@@ -326,9 +229,9 @@ sealed class DeskScope {
 }
 
 /// A handed-over event's scope.
-final class EventScope extends DeskScope {
+final class DeskEventScope extends DeskScope {
   /// The event [id] of [kind], over `[t0, t1]` on [stations] stations.
-  const EventScope({
+  const DeskEventScope({
     required this.kind,
     required this.id,
     required this.t0,
@@ -353,9 +256,9 @@ final class EventScope extends DeskScope {
 }
 
 /// A history query of the user's.
-final class QueryScope extends DeskScope {
+final class DeskQueryScope extends DeskScope {
   /// Over `[t0, t1]` on [stations] stations.
-  const QueryScope({
+  const DeskQueryScope({
     required this.t0,
     required this.t1,
     required this.stations,
@@ -372,9 +275,9 @@ final class QueryScope extends DeskScope {
 }
 
 /// Files.
-final class FileScope extends DeskScope {
+final class DeskFileScope extends DeskScope {
   /// The files the user imported.
-  const FileScope();
+  const DeskFileScope();
 }
 
 /// The data tab's two sources.
@@ -386,20 +289,10 @@ enum DeskSource {
   file,
 }
 
-/// An earthquake of the catalogue, as the desk keeps it for reference.
-typedef ReferenceOrigin = ({
-  double time,
-  double lat,
-  double lon,
-  double? depthKm,
-  double? magnitude,
-  String? magType,
-});
-
 /// A catalogue hand-off's earthquake: what the station list sorts by and the
 /// magnitude shown while the desk has none of its own. Never a located origin,
 /// and it creates no event. [origin] is null until the catalogue lists [id].
-typedef DeskReference = ({String id, double? time, ReferenceOrigin? origin});
+typedef DeskReference = ({String id, double? time, CatalogItem? origin});
 
 /// The review desk's own state: what its data chip, its data tab and the
 /// hand-off share.
@@ -498,7 +391,7 @@ class ReviewDesk extends ChangeNotifier {
   void setScope(DeskScope? scope) {
     if (identical(_scope, scope)) return;
     _scope = scope;
-    if (scope is QueryScope) {
+    if (scope is DeskQueryScope) {
       final time = _reference?.origin?.time ?? _reference?.time;
       if (time == null || time < scope.t0 || time > scope.t1) {
         _reference = null;
@@ -514,18 +407,18 @@ class ReviewDesk extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The catalogue has listed the earthquake [id]. Taken once, and only when it
-  /// is the one waited for.
-  void resolveReference(String id, ReferenceOrigin origin) {
+  /// The catalogue has listed [item]. Taken once, and only when it is the one
+  /// waited for.
+  void resolveReference(CatalogItem item) {
     final reference = _reference;
     if (reference == null ||
-        reference.id != id ||
+        reference.id != item.id ||
         reference.origin != null ||
-        !origin.lat.isFinite ||
-        !origin.lon.isFinite) {
+        !item.lat.isFinite ||
+        !item.lon.isFinite) {
       return;
     }
-    _reference = (id: id, time: reference.time, origin: origin);
+    _reference = (id: item.id, time: reference.time, origin: item);
     notifyListeners();
   }
 

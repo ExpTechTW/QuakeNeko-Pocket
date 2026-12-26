@@ -1,6 +1,6 @@
 /// Control, row and text sizes for the three densities.
 ///
-/// `display.density` is the engine's setting and has the desktop's names. The
+/// Which density it is comes from the engine's settings ([Density]). The
 /// numbers are not the desktop's: a finger needs a taller control than a
 /// pointer, and a phone is held further from the eye than its pixel size
 /// suggests. The compact text sizes are the desktop's spacious ones, and each
@@ -8,12 +8,14 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:quakeneko_pocket/core/engine/model/config.dart';
+
+export 'package:quakeneko_pocket/core/engine/model/config.dart' show Density;
 
 /// The sizes of one density.
 @immutable
 class QnDensity extends ThemeExtension<QnDensity> {
   const QnDensity._({
-    required this.name,
     required this.control,
     required this.listRow,
     required this.toolbar,
@@ -28,7 +30,6 @@ class QnDensity extends ThemeExtension<QnDensity> {
 
   /// The default.
   static const QnDensity compact = QnDensity._(
-    name: 'compact',
     control: 32,
     listRow: 34,
     toolbar: 38,
@@ -43,7 +44,6 @@ class QnDensity extends ThemeExtension<QnDensity> {
 
   /// One step larger.
   static const QnDensity standard = QnDensity._(
-    name: 'standard',
     control: 36,
     listRow: 38,
     toolbar: 42,
@@ -58,7 +58,6 @@ class QnDensity extends ThemeExtension<QnDensity> {
 
   /// The largest.
   static const QnDensity spacious = QnDensity._(
-    name: 'spacious',
     control: 42,
     listRow: 44,
     toolbar: 48,
@@ -71,23 +70,16 @@ class QnDensity extends ThemeExtension<QnDensity> {
     fontMicro: 14,
   );
 
-  /// Every density, smallest first.
-  static const List<QnDensity> values = [compact, standard, spacious];
+  /// The sizes of the setting [density].
+  static QnDensity of(Density density) => switch (density) {
+    Density.compact => compact,
+    Density.standard => standard,
+    Density.spacious => spacious,
+  };
 
   /// The smallest height a finger may be asked to hit. A control that is drawn
   /// shorter takes the difference as invisible margin.
   static const double minTouch = 36;
-
-  /// The density called [name] in the engine's settings, else [compact].
-  static QnDensity byName(String? name) {
-    for (final density in values) {
-      if (density.name == name) return density;
-    }
-    return compact;
-  }
-
-  /// `display.density` in the engine's settings.
-  final String name;
 
   /// Buttons, inputs, segmented items.
   final double control;

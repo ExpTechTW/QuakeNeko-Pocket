@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:quakeneko_pocket/core/engine/model/config.dart';
 import 'package:quakeneko_pocket/core/settings/setting_keys.dart';
 import 'package:quakeneko_pocket/core/settings/settings_store.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite3;
@@ -16,20 +17,20 @@ void main() {
     expect(store.getString(SettingKeys.themeMode), isNull);
 
     await store.setString(SettingKeys.locale, 'zh-TW');
-    await store.setString(SettingKeys.themeMode, SettingKeys.themeDark);
+    await store.setString(SettingKeys.themeMode, ThemeSetting.dark.wire);
 
     final reopened = await SettingsStore.open(db);
     expect(reopened.getString(SettingKeys.locale), 'zh-TW');
-    expect(reopened.getString(SettingKeys.themeMode), SettingKeys.themeDark);
+    expect(reopened.getString(SettingKeys.themeMode), ThemeSetting.dark.wire);
   });
 
   test('in-memory store round-trips locale and themeMode', () async {
     final store = SettingsStore.inMemory();
     await store.setString(SettingKeys.locale, 'en');
-    await store.setString(SettingKeys.themeMode, SettingKeys.themeLight);
+    await store.setString(SettingKeys.themeMode, ThemeSetting.light.wire);
 
     expect(store.getString(SettingKeys.locale), 'en');
-    expect(store.getString(SettingKeys.themeMode), SettingKeys.themeLight);
+    expect(store.getString(SettingKeys.themeMode), ThemeSetting.light.wire);
 
     await store.remove(SettingKeys.locale);
     expect(store.getString(SettingKeys.locale), isNull);

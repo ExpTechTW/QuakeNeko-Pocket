@@ -53,7 +53,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   }
 
-  for (final density in QnDensity.values) {
+  for (final density in Density.values) {
     for (final textScale in [1.0, 1.3]) {
       final name = '${density.name} at text scale $textScale';
 
@@ -77,7 +77,7 @@ void main() {
             WorkspaceState.monitor(),
             WorkspaceState.monitor()
                 .setLeft(tab: LeftTab.channels)
-                .setArmed(Phase.p),
+                .setArmed(PickPhase.p),
             WorkspaceState.monitor(folded: true).openModal(
               const WorkspaceModal.confirm(ConfirmAction.clearWorkspace()),
             ),
