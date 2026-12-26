@@ -72,7 +72,16 @@ class _PageState extends State<_Page> {
       visible: widget.visible,
       builder: (context, mode) => Column(
         children: [
-          Row(children: [mode.scaleMenu(context), mode.shareButton(context)]),
+          Row(
+            children: [
+              mode.scaleMenu(context),
+              mode.shareButton(context),
+              QnMenuButton(
+                label: '…',
+                entries: (context) => [mode.shareEntry(context)],
+              ),
+            ],
+          ),
           Expanded(
             child: Stack(
               fit: StackFit.expand,
@@ -268,6 +277,30 @@ void main() {
     expect(share().reason, l10n.mapShareIntensityReading);
     await settle(tester);
     await tester.tap(find.text(l10n.mapShareIntensity));
+    expect(
+      window.scope.workspace.state.modal,
+      const WorkspaceModal.shareIntensity(scale: 'cwa', t0: 0, t1: 60),
+    );
+  });
+
+  testWidgets('shares from the menu of a narrow toolbar', (tester) async {
+    final (window, _, l10n) = await open(tester);
+    Future<void> share() async {
+      await tester.tap(find.text('…'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(l10n.mapShareIntensity).last,
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await share();
+    expect(window.scope.workspace.state.modal, isNull);
+    await tester.tapAt(Offset.zero);
+    await tester.pumpAndSettle();
+    await settle(tester);
+    await share();
     expect(
       window.scope.workspace.state.modal,
       const WorkspaceModal.shareIntensity(scale: 'cwa', t0: 0, t1: 60),

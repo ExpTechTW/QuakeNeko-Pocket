@@ -132,6 +132,33 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
+  testWidgets('undoes from a menu too', (tester) async {
+    final window = FakeWindow(mode: WindowMode.desk);
+    final l10n = await pumpInWindow(
+      tester,
+      window,
+      const QnMenuButton(label: '…', entries: ReviewActions.entries),
+    );
+    Future<void> undo() async {
+      await tester.tap(find.text('…'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.keysUndo), warnIfMissed: false);
+      await tester.pumpAndSettle();
+    }
+
+    await undo();
+    expect(eventCommands(window), [
+      {'type': 'undo'},
+    ]);
+    await say(
+      tester,
+      window,
+      deskNotice([deskEvent(1)], more: {'pending': 'locate'}),
+    );
+    await undo();
+    expect(eventCommands(window), hasLength(1));
+  });
+
   testWidgets("shows the catalogue's magnitude until there is one", (
     tester,
   ) async {

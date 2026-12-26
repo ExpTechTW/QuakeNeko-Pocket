@@ -111,7 +111,7 @@ class IntensityModeView {
     label: AppLocalizations.of(context).mapShareIntensity,
     icon: Icons.ios_share,
     onPressed: onShare,
-    reason: shareReason,
+    reason: onShare == null ? shareReason : null,
   );
 }
 

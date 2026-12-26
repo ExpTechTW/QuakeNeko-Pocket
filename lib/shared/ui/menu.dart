@@ -62,7 +62,8 @@ final class QnMenuItem extends QnMenuEntry {
   /// Whether the choice holds; null for an action.
   final bool? checked;
 
-  /// Why it is disabled.
+  /// Why it is disabled. An entry with a reason is off, whatever [onPressed]
+  /// is, so it is null while the entry works.
   final String? reason;
 
   /// Whether something is lost.

@@ -312,8 +312,8 @@ class ReviewActions extends StatelessWidget {
         QnMenuItem(
           label: label,
           icon: icon,
-          reason: l10n.eventBusy,
-          onPressed: locked ? null : () => events.command(command),
+          reason: locked ? l10n.eventBusy : null,
+          onPressed: () => events.command(command),
         );
     return [
       item(l10n.keysUndo, Icons.undo, const EventCommand.undo()),
