@@ -85,7 +85,17 @@ void main() {
       tester.widget<QnProgressBar>(find.byType(QnProgressBar)).fraction,
       3 / 8,
     );
-    await tester.tap(find.byType(ScopeChip));
+    window.scope.workspace.setLeft(tab: LeftTab.map, collapsed: true);
+    await tester.pump();
+    final chip = find.byType(ScopeChip).hitTestable();
+    if (chip.evaluate().isNotEmpty) {
+      await tester.tap(chip);
+    } else {
+      // A narrow bar has the field in its menu.
+      await tester.tap(find.byIcon(Icons.more_horiz).hitTestable());
+      await pumpWork(tester);
+      await tester.tap(find.text(l10n.reviewShellDataTab));
+    }
     expect(window.scope.workspace.state.left.tab, LeftTab.data);
     expect(window.scope.workspace.state.left.collapsed, isFalse);
   });
