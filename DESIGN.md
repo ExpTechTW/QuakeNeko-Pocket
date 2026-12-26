@@ -166,7 +166,7 @@ status bar. `ShellMode.of` picks the arrangement from the window's size, and
   waves stay where they are under it.
 
 A page gives `WorkspaceShell` its tabs and its `WorkspaceController`. Folds,
-tabs, widths and the open dialog are then the controller's, and `HomePage` is
+tabs, widths and the open dialog are then the controller's, and `WindowPage` is
 the example. A phone starts with the waves alone.
 
 Two open panels on a phone leave about 70 px of waves. That is allowed, since
@@ -226,12 +226,13 @@ the edge of a label, and a long press that moves carries the row to another plac
 | `QnButton` | one height; one `primary` in a view. Without `onPressed` it needs a `reason` |
 | `QnSegmented` | exclusive choices are one control. Two buttons beside each other say that both can be on |
 | `QnTabs` | a strip of tabs; the host shows the panel |
-| `QnMenu`, `QnMenuButton`, `QnContextMenu` | a submenu replaces the list and has a way back: there is no room beside it |
+| `QnMenu`, `QnMenuButton`, `QnContextMenu` | a submenu replaces the list and has a way back: there is no room beside it. An entry with a `reason` is off, so give one only while it is. What an entry unfolds is scrolled into sight |
 | `QnPopover` | floats beside its anchor, in the page's own tree. A touch outside closes it and does nothing else |
 | `QnModalFrame`, `QnModalHost`, `showQnModal` | one dialog at a time. The body scrolls, the actions stay |
 | `StatusIcon`, `QnChip`, `QnCount`, `QnDot` | every `StatusLevel` has its own shape |
 | `QnProgressBar`, `QnProgressLabel` | 3 px, in the foreground colour; never 100 % before the work is done |
-| `QnPanelFrame`, `QnBar`, `QnCard`, `QnSectionHeader`, `QnSeparator` | frames and lines. Only the user folds a section |
+| `QnPanelFrame`, `QnBar`, `QnCard`, `QnSectionHeader`, `QnSeparator`, `QnDivider` | frames and lines: a separator stands in a bar, a divider lies across a column. Only the user folds a section |
+| `QnKeepScroll`, `QnOwnScroll` | a list in a tab keeps its place. What scrolls inside it is parted from it, or takes its offset over |
 | `QnListRow`, `QnEmptyState` | selected is `raised` with an accent bar, pressed is only `raised`. An empty area says why and what to do |
 | `QnTextField`, `QnFieldFrame`, `QnFieldNote` | an error is a line under the field, in words |
 | `TimeField` | see below |

@@ -109,7 +109,7 @@ Future<void> bootstrap() async {
   Log.info('QuakeNeko Pocket starting up');
   _refuseUnlessLaunchedByTool();
   // Phones honour this. Android 16 and later may ignore it on large screens;
-  // the home page stacks vertically when the window is taller than it is wide.
+  // `AppShell` stacks its panels when the window is taller than it is wide.
   await SystemChrome.setPreferredOrientations(const [
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,

@@ -32,16 +32,16 @@ a gate or the analyzer will tell you.
   gate only requires a reason comment; a wrong reason still passes.
   → [ARCHITECTURE.md § Calibrated time](ARCHITECTURE.md#calibrated-time)
 - **A live waveform that is `stale` or `offline` must never be presented as
-  current.** `WaveController.isStale` is true when the link is not `connected`
-  or no frame arrived within 3 s; `displayLive` / `displayFixedT1` then freeze
-  the plot at the last frame's `now` and the plot shows the outage banner. A
-  new view that draws live data reads the same flags — a trace that stopped
-  updating, drawn as if it were live, is the failure this rule exists for.
+  current.** `PlotClock` stops when the link is not `connected` or no frame
+  arrived within 3 s; the plot then stays at the last frame's `now` and its
+  `outage` shows the banner. A new view that draws live data reads the same
+  clock — a trace that stopped updating, drawn as if it were live, is the
+  failure this rule exists for.
   → [ARCHITECTURE.md § Waveform](ARCHITECTURE.md#waveform)
 - **Landscape is the only supported orientation, and a portrait window must
   still layout.** Android 16 ignores an app's orientation lock on a large
   screen (smallest width ≥ 600 dp). Phones honour the lock; a tablet turned
-  upright must not overflow. `HomePage` stacks when it is taller than it is
+  upright must not overflow. `AppShell` stacks when it is taller than it is
   wide. → [DESIGN.md § Landscape-first layout](DESIGN.md#landscape-first-layout)
 - **mise is required, and every workflow has a script under `tool/`.** Never
   type the toolchain: not `flutter`, not `dart`, not `mise exec`. A shell's PATH

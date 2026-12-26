@@ -13,15 +13,19 @@
 
 ## 狀態
 
-開發中，**Phase 0（骨架）**。目前有橫向首頁、設定（語言與主題）、以及檢查用的
-工具鏈。即時波形、Rust 引擎、地圖都還沒接上。順序與預設決定見
-[ROADMAP.md](ROADMAP.md)。
+開發中，**Phase 3（對齊桌面）**，還沒上架。操作邏輯跟桌面版一樣，分成兩個畫面：
+
+- **監看牆**：即時波形、測站、地圖與震度圖、自動與目錄事件、警報
+- **審閱台**：撈歷史波形或匯入檔案、挑選、自動挑選、定位、規模、儲存與匯出
+
+另有連續記錄圖、地動與震度分析、分享圖、設定與執行紀錄。訊號處理全在桌面版共用的
+Rust 引擎 `qn-engine`。還沒做的與後面的階段見 [ROADMAP.md](ROADMAP.md)。
 
 桌面版是 [QuakeNeko](https://github.com/ExpTechTW/QuakeNeko)。
 
 ## 開發環境
 
-- [mise](https://mise.jdx.dev)。Flutter **3.50.3** 釘在 `mise.toml`，不要改用別的 SDK。
+- [mise](https://mise.jdx.dev)。Flutter **3.50.3** 與 Rust **1.100.1** 釘在 `mise.toml`，不要改用別的 SDK。
 - 在 repo 根目錄執行一次 `mise install`。
 - 啟動、測試、分析都走 `tool/` 腳本。不要自己打 toolchain。
 
@@ -41,7 +45,7 @@ tool/check.sh                     # CI 在本機會跑的全部
 
 | 檔案 | 內容 |
 |---|---|
-| [ROADMAP.md](ROADMAP.md) | 階段、預設決定、預計的 Rust 橋接 |
+| [ROADMAP.md](ROADMAP.md) | 階段、預設決定、還沒做的 |
 | [AGENTS.md](AGENTS.md) | 工具鏈、怎麼跑、提交前要過什麼、版本號 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 分層與目前已有的契約 |
 | [DESIGN.md](DESIGN.md) | 橫向版面、主題、圖示、語系 |
@@ -50,4 +54,4 @@ tool/check.sh                     # CI 在本機會跑的全部
 
 ## 授權
 
-[AGPL-3.0-only](LICENSE)。與 QuakeNeko 相同；之後接上的引擎 crate 也是這份授權。
+[AGPL-3.0-only](LICENSE)。與 QuakeNeko 相同，引擎 crate 也是這份授權。
