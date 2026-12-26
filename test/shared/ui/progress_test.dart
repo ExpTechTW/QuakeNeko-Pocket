@@ -50,6 +50,28 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('a total may be lost and found again', (tester) async {
+    for (final fraction in [null, 0.5, null, 0.75, null]) {
+      await pumpUi(
+        tester,
+        SizedBox(
+          width: 200,
+          child: QnProgressBar(fraction: fraction, label: 'Fetching'),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull);
+      expect(
+        find.descendant(
+          of: find.byType(QnProgressBar),
+          matching: find.byType(FadeTransition),
+        ),
+        fraction == null ? findsOneWidget : findsNothing,
+      );
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('an unknown total breathes over the whole track', (tester) async {
     final semantics = tester.ensureSemantics();
     Widget bar(double? fraction) => SizedBox(

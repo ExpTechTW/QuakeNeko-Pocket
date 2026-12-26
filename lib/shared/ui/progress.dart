@@ -28,7 +28,7 @@ class QnProgressBar extends StatefulWidget {
 }
 
 class _QnProgressBarState extends State<QnProgressBar>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   AnimationController? _pulse;
 
   @override
