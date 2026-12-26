@@ -61,7 +61,7 @@ fi
 # saves nothing is a cache that can only be wrong. The two workflow gates
 # download their linter on the first run in a clone, and take a few hundredths
 # of a second on every run after that.
-for gate in workflows workflow_security tooling l10n pubspec_lock swift_packages build_info rust_toolchain; do
+for gate in workflows workflow_security tooling l10n pubspec_lock swift_packages build_info rust_toolchain rust_licenses; do
   step "check/$gate"
   "tool/check/$gate.sh"
 done

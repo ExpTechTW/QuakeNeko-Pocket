@@ -140,6 +140,10 @@ jobs:
       - name: Rust toolchain gate
         run: bash tool/check/rust_toolchain.sh
 
+      # The asset the licence page reads was made from this Cargo.lock.
+      - name: Rust licences gate
+        run: bash tool/check/rust_licenses.sh
+
       # Flutter/Dart come from mise.toml, so CI uses the exact pinned version
       # developers run locally. Only a push to main saves the SDK cache: a pull
       # request that saved its own copy would be the only reader, and would

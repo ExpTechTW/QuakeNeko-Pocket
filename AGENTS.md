@@ -107,6 +107,7 @@ tool/dev/analyze.sh
 | See what changed in the desktop files the bridge is ported from | `tool/dev/upstream_drift.sh` (`--diff`, and a revision, are optional) |
 | Import the desktop's strings, after bumping the QuakeNeko rev | `tool/gen/l10n_from_desktop.sh` |
 | Add or change a Pocket string (edit `tool/gen/l10n/pocket/` first) | `tool/gen/l10n_from_desktop.sh --merge` |
+| Collect the licences of the Rust crates, after any change of `rust/Cargo.lock` | `tool/gen/rust_licenses.sh` |
 | Regenerate the l10n getters by hand (a build does it anyway) | `tool/dev/l10n.sh` |
 | Throw away the build output | `tool/dev/clean.sh` |
 | Release build | `tool/dev/build.sh {android\|android-debug\|android-profile\|bundle\|ios\|ios-sim}` |
@@ -129,6 +130,7 @@ generators, `internal/` pieces other scripts call and nobody runs by hand.
 | `tool/dev/upstream_drift.sh` | reads the `// Upstream:` line of each ported file and compares that revision with `origin/main` of the QuakeNeko clone beside this repository (`QNP_QUAKENEKO` names another). It never writes there, not even a fetch. Run it before moving the engine revision, and set the sha in the file once its changes are ported or turned down |
 | `tool/gen/qnfr_fixtures.sh` | rewrites `test/fixtures/qnfr/` with `qn-engine`'s own `encode_frame` (the ignored test in `rust/tests/qnfr_fixtures.rs`); `tool/dev/rust_check.sh` only checks that the committed fixtures still `decode_frame`, so run this after bumping the QuakeNeko rev |
 | `tool/gen/l10n_from_desktop.sh` | copies the desktop's five locale files at the rev `rust/Cargo.toml` pins to `tool/gen/l10n/desktop/`, merges them with Pocket's own strings, and writes `lib/l10n/`; run it after bumping the QuakeNeko rev (see [DESIGN.md](DESIGN.md#localization)) |
+| `tool/gen/rust_licenses.sh` | writes `assets/licenses/rust.json.zlib`: the licences of the crates in the library, on iOS and Android, and of the engine's data and fonts. Needs Python 3.11. A crate without a licence file needs the text of its licence in `tool/gen/licenses/` |
 | `tool/check/commits.sh` | commit-message gate |
 | `tool/check/workflows.sh` | actionlint, via `tool/internal/pinned_tool.sh` |
 | `tool/check/workflow_security.sh` | zizmor `--offline`, via `tool/internal/pinned_tool.sh` |
@@ -141,6 +143,7 @@ generators, `internal/` pieces other scripts call and nobody runs by hand.
 | `tool/check/tooling.sh` | no bare toolchain command |
 | `tool/check/build_info.sh` | the committed stub and `tool/release/build_info.sh` declare the same names |
 | `tool/check/rust_toolchain.sh` | `mise.toml`'s rust version equals every cargokit toolchain, and the `// QNP patch:` markers are still in the vendored copy |
+| `tool/check/rust_licenses.sh` | the licence asset was made from the current `rust/Cargo.lock` |
 | `tool/internal/colorize_logs.sh` | colours log tags; `tool/run.sh` pipes into it |
 | `tool/internal/merge_lcov.sh` | merges lcov reports. CI does not shard, so nothing there calls it |
 | `tool/internal/pinned_tool.sh` | downloads a checksummed actionlint or zizmor into the git directory |
@@ -269,6 +272,7 @@ tool/check/pubspec_lock.sh
 tool/check/tooling.sh
 tool/check/build_info.sh
 tool/check/rust_toolchain.sh
+tool/check/rust_licenses.sh
 tool/dev/analyze.sh
 tool/dev/codegen.sh
 tool/dev/frb_codegen.sh
