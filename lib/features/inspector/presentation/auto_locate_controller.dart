@@ -57,9 +57,16 @@ final class AutoLocateController {
   ValueListenable<int?> get seconds => _seconds;
 
   /// Locates now, in place of the one that waits. Its inputs count as tried.
+  ///
+  /// Nothing happens while a job runs or the engine says what is missing, so a
+  /// keyboard shortcut can call it at any time.
   void locateNow() {
     final event = _session.event.value;
-    if (event == null) return;
+    if (event == null ||
+        event.pending != null ||
+        event.prerequisites.locate != null) {
+      return;
+    }
     final settings = effectiveLocate(
       _config.locate.value,
       _config.velocityModels.value,

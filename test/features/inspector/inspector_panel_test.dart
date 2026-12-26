@@ -19,6 +19,7 @@ import 'event_fixture.dart';
 void main() {
   late FakeWindow window;
   late AppLocalizations l10n;
+  late AutoLocateController autoLocate;
 
   Object? sent() => window.engine.lastArgs('event_command')?['cmd'];
   WorkspaceController workspace() => window.scope.workspace;
@@ -42,7 +43,7 @@ void main() {
     Set<EventSection>? only,
   }) async {
     window = FakeWindow(mode: WindowMode.desk);
-    final autoLocate = AutoLocateController.attach(window.scope);
+    autoLocate = AutoLocateController.attach(window.scope);
     if (only != null) {
       workspace().setEventPanel(
         open: {
@@ -211,6 +212,7 @@ void main() {
         },
       });
       await tester.tap(find.text(l10n.eventRelocate));
+      autoLocate.locateNow();
       expect(sent(), isNull);
     });
 
