@@ -5,6 +5,7 @@
 flutter = { version = "3.50.3", platforms = { linux-x64 = { url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_{{ version }}-stable.tar.xz" }, macos-arm64 = { url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_{{ version }}-stable.zip" }, macos-x64 = { url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_{{ version }}-stable.zip" }, windows-x64 = { url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_{{ version }}-stable.zip" } }, version_expr = 'fromJSON(body).releases | filter({ #.channel == "stable" }) | map({ replace(#.version, "-stable", "") }) | sortVersions()', version_list_url = "https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json" }
 # Same compiler QuakeNeko pins. cargokit is told this version by name
 # (`rustup run 1.100.1`); it does not follow rustup's `stable` channel.
+# The iOS build hook reads it from here.
 # See AGENTS.md → Cargokit toolchain pin.
 rust = { version = "1.100.1", profile = "minimal", components = "rustfmt,clippy", targets = "aarch64-apple-ios,aarch64-apple-ios-sim,aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android" }
 # `flutter_rust_bridge_codegen generate` shells out to `cargo expand`. Pinning

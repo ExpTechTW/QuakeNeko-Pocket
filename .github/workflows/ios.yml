@@ -55,8 +55,9 @@ jobs:
           persist-credentials: false
 
       # Flutter and Rust from mise.toml, including the iOS rust targets. The
-      # image's own rustup may already have `stable`. cargokit still runs
-      # `rustup run 1.100.1`, and the next-to-last step checks that it did.
+      # image's own rustup may already have `stable`. The build hook in
+      # rust_builder/ runs the version mise.toml pins, and the last step
+      # checks that it did.
       - name: Install toolchain (mise)
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:

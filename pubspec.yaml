@@ -79,5 +79,9 @@ dependency_overrides:
       ref: 815501ab42de81edf02c6c00c72663aa0e7fca44
 
 flutter:
+  config:
+    # The iOS project has no CocoaPods setup. A plugin without a Swift package
+    # makes Flutter write one; tool/check/swift_packages.sh refuses it.
+    enable-swift-package-manager: true
   generate: true
   uses-material-design: true

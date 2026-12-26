@@ -8,7 +8,7 @@ license = "AGPL-3.0-only"
 description = "Flutter bindings for the QuakeNeko engine."
 
 [lib]
-crate-type = ["cdylib", "staticlib"]
+crate-type = ["cdylib"]
 
 [dependencies]
 anyhow = "1"

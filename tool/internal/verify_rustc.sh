@@ -9,14 +9,13 @@
 # nightly. The APK's arm64 `libqnp_bridge.so` has to carry the same compiler.
 # The APK must also contain only `lib/arm64-v8a/`.
 #
-# iOS: Xcode drops cargokit's stdout, so the Flutter log never has that line.
-# The check is the binary. libstd's debug builds carry `rustc version 1.100.1`,
-# and a release build that strips that sentence still carries
+# iOS: a build hook compiles it, and Flutter prints what a hook writes only when
+# it fails, so the log never has that line. The check is the binary. libstd's
+# debug builds carry `rustc version 1.100.1`, and a release build that strips
+# that sentence still carries
 # `/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/`, the commit that sentence
-# names (1.100.1, 2026-11-25). Either one is enough. The vendored cargokit
-# (`logging.dart`) writes only to stdout and stderr and opens no log file, so
-# there is nothing else to read; the <build-log> argument is accepted and
-# ignored on iOS.
+# names (1.100.1, 2026-11-25). Either one is enough. The <build-log> argument is
+# accepted and ignored on iOS.
 source "$(dirname "${BASH_SOURCE[0]}")/../dev/_lib.sh"
 cd "$(repo_root)"
 
@@ -50,7 +49,7 @@ android)
   fi
   ;;
 ios)
-  # See the header: the Flutter log is not cargokit's stdout on iOS.
+  # See the header: the Flutter log does not have the hook's output.
   ;;
 *)
   echo "unknown platform $platform" >&2
