@@ -61,8 +61,16 @@ note() {
   printf '  %s\n' "$1" >&2
 }
 
+count_entries() { # <entries> <category> <locale>
+  local line n=0
+  while IFS= read -r line; do
+    [[ $line == "$2($3):"* ]] && n=$((n + 1))
+  done <<<"$1"
+  printf '%s' "$n"
+}
+
 check_one() { # <subject> <body> <label>
-  local subject body short bad
+  local subject body short bad entries locales platform line loc cat base n
   subject="$1"
   body="$2"
   short="$3"
@@ -136,25 +144,33 @@ check_one() { # <subject> <body> <label>
     bad=1
   fi
 
-  entries="$(printf '%s\n' "$body" | grep -E "$LINE_RE" || true)"
-
-  # A line that starts like an entry but does not match is the failure mode
-  # worth naming: it is silently not an entry, and the only symptom is a
-  # shorter published list. `en_US` for `en-US` is the one that will happen.
-  while IFS= read -r cand; do
-    [ -n "$cand" ] || continue
-    grep -Eq "$LINE_RE" <<<"$cand" || {
-      note "malformed entry: $cand"
+  # Matched by Bash itself: a complex pattern does not reach an external grep
+  # whole on Windows. And every `grep -q` in this file reads a here-string.
+  # `printf … | grep -q` cannot be trusted under `pipefail`: grep leaves at its
+  # first match, printf dies writing the next line, and that failure is the
+  # answer — for a message of any length, on some runs and not on others.
+  entries=''
+  locales=''
+  while IFS= read -r line; do
+    if [[ $line =~ $LINE_RE ]]; then
+      entries+="${entries:+$'\n'}$line"
+      loc="${BASH_REMATCH[2]}"
+      case " $locales " in
+      *" $loc "*) ;;
+      *) locales+="${locales:+ }$loc" ;;
+      esac
+    elif [[ $line =~ ^(New|Optimization|Fix)[\ \(] ]]; then
+      # A line that starts like an entry but does not match is the failure mode
+      # worth naming: it is silently not an entry, and the only symptom is a
+      # shorter published list. `en_US` for `en-US` is the one that will happen.
+      note "malformed entry: $line"
       note "  expected  Category(locale): text  e.g. New(en-US): the map …"
       bad=1
-    }
-  done <<EOF
-$(printf '%s\n' "$body" | grep -E '^(New|Optimization|Fix)[ (]' || true)
-EOF
+    fi
+  done <<<"$body"
 
   # Every declared locale must be one the app actually ships.
-  for loc in $(printf '%s\n' "$entries" | sed -E "s/$LINE_RE/\\2/" | sort -u); do
-    [ -n "$loc" ] || continue
+  for loc in $locales; do
     case " $KNOWN_LOCALES " in
     *" $loc "*) ;;
     *)
@@ -164,33 +180,42 @@ EOF
     esac
   done
 
-  # A user-facing type must say what to publish; nothing else has to.
-  if grep -Eq "^($USER_FACING)(\(|:)" <<<"$subject"; then
-    if [ -z "$entries" ]; then
+  if [ -z "$entries" ]; then
+    # A user-facing type must say what to publish; nothing else has to.
+    if [[ $subject =~ ^($USER_FACING)(\(|:) ]]; then
       note "a $USER_FACING commit needs at least one 'New|Optimization|Fix(<locale>): ...' line"
       bad=1
-    else
-      for loc in $REQUIRED_LOCALES; do
-        grep -Eq "^[A-Za-z]+\($loc\):" <<<"$entries" || {
-          note "missing $loc entries — every published entry needs one"
-          bad=1
-        }
-      done
-      # The languages are published as parallel lists, so an entry written in
-      # one language and forgotten in another silently ships a shorter list to
-      # those readers. Counting per category catches it.
-      for cat in New Optimization Fix; do
-        base="$(printf '%s\n' "$entries" | grep -Ec "^$cat\(zh-Hant\):" || true)"
-        for loc in $(printf '%s\n' "$entries" | sed -E "s/$LINE_RE/\\2/" | sort -u); do
-          [ -n "$loc" ] && [ "$loc" != zh-Hant ] || continue
-          n="$(printf '%s\n' "$entries" | grep -Ec "^$cat\($loc\):" || true)"
-          [ "$n" -eq 0 ] || [ "$n" -eq "$base" ] || {
-            note "$cat has $base zh-Hant entries but $n for $loc — they must pair up"
-            bad=1
-          }
-        done
-      done
     fi
+  else
+    # An entry is published whatever the type of its commit, so a `chore` that
+    # carries one owes both languages too.
+    for loc in $REQUIRED_LOCALES; do
+      case " $locales " in
+      *" $loc "*) ;;
+      *)
+        note "missing $loc entries — every published entry needs one"
+        bad=1
+        ;;
+      esac
+    done
+    # The languages are published as parallel lists, so an entry written in one
+    # language and forgotten in another silently ships a shorter list to those
+    # readers. An optional language may leave a whole category out; a required
+    # one may not.
+    for cat in New Optimization Fix; do
+      base="$(count_entries "$entries" "$cat" zh-Hant)"
+      for loc in $locales; do
+        [ "$loc" != zh-Hant ] || continue
+        n="$(count_entries "$entries" "$cat" "$loc")"
+        [ "$n" -ne "$base" ] || continue
+        case " $REQUIRED_LOCALES " in
+        *" $loc "*) ;;
+        *) [ "$n" -ne 0 ] || continue ;;
+        esac
+        note "$cat has $base zh-Hant entries but $n for $loc — they must pair up"
+        bad=1
+      done
+    done
   fi
 
   # 4. `Platform:` is required once there are changelog entries. The release
