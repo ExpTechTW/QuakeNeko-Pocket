@@ -11,6 +11,7 @@ import 'package:quakeneko_pocket/core/engine/model/responses.dart';
 import 'package:quakeneko_pocket/features/settings/domain/engine_text.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/widgets/setting_parts.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
+import 'package:quakeneko_pocket/shared/files/file_intake.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
 /// Asks whether [paths] are used until the app ends or go into the library,
@@ -48,6 +49,8 @@ class _ResponseImportDialogState extends State<ResponseImportDialog> {
   String? _error;
 
   Future<void> _import() async {
+    // The dialog can be closed while the engine still reads them.
+    final release = holdFiles(context, widget.paths);
     setState(() {
       _busy = true;
       _error = null;
@@ -66,6 +69,7 @@ class _ResponseImportDialogState extends State<ResponseImportDialog> {
     } on Object catch (error) {
       if (mounted) setState(() => _error = engineText(error));
     } finally {
+      release();
       if (mounted) setState(() => _busy = false);
     }
   }

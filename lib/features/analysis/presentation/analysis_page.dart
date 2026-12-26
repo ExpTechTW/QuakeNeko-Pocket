@@ -18,6 +18,7 @@ import 'package:quakeneko_pocket/features/analysis/presentation/analysis_missing
 import 'package:quakeneko_pocket/features/analysis/presentation/analysis_report_body.dart';
 import 'package:quakeneko_pocket/features/analysis/presentation/share_image_dialog.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
+import 'package:quakeneko_pocket/shared/files/drop_region.dart';
 import 'package:quakeneko_pocket/shared/files/share_png.dart';
 import 'package:quakeneko_pocket/shared/shell/fitting_row.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
@@ -38,8 +39,9 @@ class AnalysisPage extends StatefulWidget {
   /// showed. Without both, everything the engine holds is analysed.
   ///
   /// [onOpenResponses] opens the response library in the settings.
-  /// [onImportResponses] asks how to use the response files picked here; the
-  /// button is left out without it.
+  /// [onImportResponses] asks how to use the response files picked here or
+  /// dropped on the page, and keeps them until it is answered. Without it the
+  /// button is left out and the page takes no files.
   const AnalysisPage({
     required this.nslc,
     required this.onBack,
@@ -138,7 +140,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
   void _say(String message) {
     setState(() => _message = message);
     _messageEnds?.cancel();
-    _messageEnds = Timer(const Duration(seconds: 6), () {
+    _messageEnds = Timer(PageNote.time, () {
       if (mounted) setState(() => _message = null);
     });
   }
@@ -152,6 +154,14 @@ class _AnalysisPageState extends State<AnalysisPage> {
       if (mounted) _say(l10n.filesPickerFailed(error: '$error'));
       return;
     }
+    await _sortFiles(paths, ask);
+  }
+
+  Future<void> _sortFiles(
+    List<String> paths,
+    ValueChanged<List<String>> ask,
+  ) async {
+    // The files may come when the page was left. Nobody would see the question.
     if (!mounted) return;
     await routeAnalysisDrop(
       paths,
@@ -162,13 +172,22 @@ class _AnalysisPageState extends State<AnalysisPage> {
         ask(responses);
       },
       noResponses: () {
-        if (mounted) _say(l10n.analysisDropNoResponse);
+        if (mounted) _say(AppLocalizations.of(context).analysisDropNoResponse);
       },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final ask = widget.onImportResponses;
+    return DropRegion(
+      hint: AppLocalizations.of(context).analysisDropRelease,
+      onFiles: ask == null ? null : (paths) => _sortFiles(paths, ask),
+      child: _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.qnColors;
     return ListenableBuilder(
@@ -202,30 +221,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                   ],
                 ),
                 if (_message case final message?)
-                  Positioned(
-                    left: 12,
-                    right: 12,
-                    bottom: 12 + MediaQuery.paddingOf(context).bottom,
-                    child: Center(
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colors.panel,
-                            borderRadius: QnRadius.all,
-                            border: Border.all(
-                              color: colors.warn.withValues(alpha: 0.5),
-                            ),
-                          ),
-                          child: Text(message, style: context.qnText.sm),
-                        ),
-                      ),
-                    ),
-                  ),
+                  PageNote(message, level: StatusLevel.warn),
               ],
             ),
           ),

@@ -1,10 +1,11 @@
 /// Response files that come in with other files, and the ones in use only until
 /// the app ends. Port of the desktop's `responseDrops.ts`.
 ///
-/// On the desktop the files are dropped on a window. Here they come from the
-/// system's file picker, and the rules for them are the same: the engine tells
-/// waveforms from responses by what a file holds, waveforms load at once, and
-/// for responses the user is asked how to use them.
+/// On the desktop the files are dropped on a window. Here they are dragged in
+/// from another app or come from the system's file picker, and the rules for
+/// them are the same: the engine tells waveforms from responses by what a file
+/// holds, waveforms load at once, and for responses the user is asked how to
+/// use them.
 library;
 
 import 'package:quakeneko_pocket/core/engine/engine_commands.dart';
@@ -20,25 +21,23 @@ enum ResponseUse {
   saved,
 }
 
-/// Sorts the files chosen on the review desk.
+/// Sorts the files dropped on the review desk.
 ///
-/// The waveforms among [paths] load at once, with the rule [append]; a failure
-/// goes to [report]. The response files go to [askResponses]. When the engine
+/// The waveforms among [paths] go to [loadWaves] at once, and this completes
+/// when that does. The response files go to [askResponses]. When the engine
 /// cannot sort them, every file is loaded as a waveform, and its error says
 /// what is wrong with it.
 ///
-/// [owned] is true while something else takes the files, such as the open
-/// settings page. Nothing happens then.
+/// The desktop asks here whether the open settings own the drop. A page over
+/// the desk covers it for a drag as well, so there is nothing to ask.
 Future<void> routeWindowDrop(
   List<String> paths, {
   required EngineWindow engine,
-  required bool append,
   required void Function(List<String> paths) askResponses,
-  required void Function(Object error) report,
-  bool owned = false,
+  required Future<void> Function(List<String> paths) loadWaves,
 }) async {
   final clean = _notBlank(paths);
-  if (owned || clean.isEmpty) return;
+  if (clean.isEmpty) return;
   DroppedPaths split;
   try {
     split = await _classify(engine, clean);
@@ -46,15 +45,10 @@ Future<void> routeWindowDrop(
     split = DroppedPaths(responses: const [], others: clean);
   }
   if (split.responses.isNotEmpty) askResponses(split.responses);
-  if (split.others.isEmpty) return;
-  try {
-    await engine.importMseedPaths(split.others, append: append);
-  } on Object catch (error) {
-    report(error);
-  }
+  if (split.others.isNotEmpty) await loadWaves(split.others);
 }
 
-/// Sorts the files chosen on an analysis page.
+/// Sorts the files chosen or dropped on an analysis page.
 ///
 /// It shows one channel and loads no waveforms, so only the response files
 /// count. They go to [askResponses]; without any, or when the engine cannot
@@ -64,10 +58,9 @@ Future<void> routeAnalysisDrop(
   required EngineWindow engine,
   required void Function(List<String> paths) askResponses,
   required void Function() noResponses,
-  bool owned = false,
 }) async {
   final clean = _notBlank(paths);
-  if (owned || clean.isEmpty) return;
+  if (clean.isEmpty) return;
   List<String> responses;
   try {
     responses = (await _classify(engine, clean)).responses;

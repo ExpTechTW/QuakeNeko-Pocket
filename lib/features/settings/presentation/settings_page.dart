@@ -4,6 +4,10 @@ library;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:quakeneko_pocket/core/engine/engine_commands.dart';
+import 'package:quakeneko_pocket/core/engine/engine_hub.dart';
+import 'package:quakeneko_pocket/core/window/window_scope.dart';
 import 'package:quakeneko_pocket/features/settings/domain/notification_access.dart';
 import 'package:quakeneko_pocket/features/settings/domain/settings_section.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/sections/about_section.dart';
@@ -19,6 +23,7 @@ import 'package:quakeneko_pocket/features/settings/presentation/sections/time_se
 import 'package:quakeneko_pocket/features/settings/presentation/widgets/background_setting.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/widgets/setting_parts.dart';
 import 'package:quakeneko_pocket/l10n/gen/app_localizations.dart';
+import 'package:quakeneko_pocket/shared/files/drop_region.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
 /// From this width on the list stays beside the section.
@@ -66,6 +71,7 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   late SettingsSection? _section = widget.initialSection;
+  late final EngineWindow _engine = context.read<WindowScope>().window;
   final SectionBack _inner = SectionBack(null);
 
   @override
@@ -89,8 +95,19 @@ class _SettingsPageState extends State<SettingsPage> {
     setState(() => _section = section);
   }
 
+  /// Response files dropped anywhere on the page go into the library while its
+  /// section is open. The section hears of them as of any other import.
+  Future<void> _importResponses(List<String> paths) =>
+      _engine.importResponseFiles(paths);
+
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => DropRegion(
+    hint: AppLocalizations.of(context).responsesDropHint,
+    onFiles: _section == SettingsSection.responses ? _importResponses : null,
+    child: _page(context),
+  );
+
+  Widget _page(BuildContext context) => Scaffold(
     backgroundColor: context.qnColors.panel,
     body: SafeArea(
       child: LayoutBuilder(

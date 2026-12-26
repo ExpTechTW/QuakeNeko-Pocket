@@ -8,6 +8,7 @@ export 'package:quakeneko_pocket/shared/ui/keep_scroll.dart';
 export 'package:quakeneko_pocket/shared/ui/list_row.dart';
 export 'package:quakeneko_pocket/shared/ui/menu.dart';
 export 'package:quakeneko_pocket/shared/ui/modal.dart';
+export 'package:quakeneko_pocket/shared/ui/page_note.dart';
 export 'package:quakeneko_pocket/shared/ui/panel.dart';
 export 'package:quakeneko_pocket/shared/ui/popover.dart';
 export 'package:quakeneko_pocket/shared/ui/pressable.dart';

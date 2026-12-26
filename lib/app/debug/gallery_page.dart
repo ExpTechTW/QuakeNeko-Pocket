@@ -480,6 +480,18 @@ class _ListsState extends State<_Lists> {
             onAction: _nothing,
           ),
         ),
+        const SizedBox(
+          height: 56,
+          child: Stack(children: [PageNote('Reading the files', busy: true)]),
+        ),
+        const SizedBox(
+          height: 56,
+          child: Stack(
+            children: [
+              PageNote('Could not read a.xml', level: StatusLevel.danger),
+            ],
+          ),
+        ),
       ],
     ),
   );

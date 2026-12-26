@@ -15,72 +15,57 @@ Object? classify(Map<String, Object?> args) {
   };
 }
 
-FakeEngineWindow fake() => FakeEngineWindow()
-  ..answers['classify_dropped_paths'] = classify
-  ..answers['import_mseed_paths'] = 1;
+FakeEngineWindow fake() =>
+    FakeEngineWindow()..answers['classify_dropped_paths'] = classify;
 
 const EngineCommandException io = EngineCommandException('io');
 
 void main() {
-  group('files chosen on the review desk', () {
+  group('files dropped on the review desk', () {
     late FakeEngineWindow engine;
     late List<List<String>> asked;
-    late List<Object> reported;
+    late List<List<String>> loaded;
 
     setUp(() {
       engine = fake();
       asked = [];
-      reported = [];
+      loaded = [];
     });
 
-    Future<void> drop(
-      List<String> paths, {
-      bool append = false,
-      bool owned = false,
-    }) => routeWindowDrop(
+    Future<void> drop(List<String> paths) => routeWindowDrop(
       paths,
       engine: engine,
-      append: append,
-      owned: owned,
       askResponses: asked.add,
-      report: reported.add,
+      loadWaves: (waves) async => loaded.add(waves),
     );
 
-    test('asks about response files and imports nothing', () async {
+    test('asks about response files and loads nothing', () async {
       await drop(['/r/RESP.TW.NACB..HHZ', '/r/TW.xml']);
       expect(asked, [
         ['/r/RESP.TW.NACB..HHZ', '/r/TW.xml'],
       ]);
-      expect(engine.lastArgs('import_mseed_paths'), isNull);
+      expect(loaded, isEmpty);
     });
 
-    test('imports waveforms with the append rule', () async {
-      await drop(['/w/a.mseed', '/w/b.mseed'], append: true);
-      expect(engine.lastArgs('import_mseed_paths'), {
-        'paths': ['/w/a.mseed', '/w/b.mseed'],
-        'append': true,
-      });
+    test('loads waveforms at once', () async {
+      await drop(['/w/a.mseed', '/w/b.mseed']);
+      expect(loaded, [
+        ['/w/a.mseed', '/w/b.mseed'],
+      ]);
       expect(asked, isEmpty);
     });
 
-    test('does both for a choice of both', () async {
+    test('does both for a drop of both', () async {
       await drop(['/w/a.mseed', '/r/TW.xml', '/w/b.mseed']);
-      expect(engine.lastArgs('import_mseed_paths'), {
-        'paths': ['/w/a.mseed', '/w/b.mseed'],
-        'append': false,
-      });
+      expect(loaded, [
+        ['/w/a.mseed', '/w/b.mseed'],
+      ]);
       expect(asked, [
         ['/r/TW.xml'],
       ]);
     });
 
-    test('does nothing while something else owns the files', () async {
-      await drop(['/w/a.mseed', '/r/TW.xml'], owned: true);
-      expect(engine.calls, isEmpty);
-      expect(asked, isEmpty);
-    });
-
-    test('ignores blank paths and an empty choice', () async {
+    test('ignores blank paths and an empty drop', () async {
       await drop(['', '  ']);
       expect(engine.calls, isEmpty);
       await drop(['', '/w/a.mseed']);
@@ -92,17 +77,10 @@ void main() {
     test('loads every file as a waveform when the split fails', () async {
       engine.answers['classify_dropped_paths'] = io;
       await drop(['/w/a.mseed', '/r/TW.xml']);
-      expect(engine.lastArgs('import_mseed_paths')!['paths'], [
-        '/w/a.mseed',
-        '/r/TW.xml',
+      expect(loaded, [
+        ['/w/a.mseed', '/r/TW.xml'],
       ]);
       expect(asked, isEmpty);
-    });
-
-    test('reports a waveform import that fails', () async {
-      engine.answers['import_mseed_paths'] = io;
-      await drop(['/w/a.mseed']);
-      expect(reported, [io]);
     });
   });
 
@@ -117,14 +95,12 @@ void main() {
       none = 0;
     });
 
-    Future<void> drop(List<String> paths, {bool owned = false}) =>
-        routeAnalysisDrop(
-          paths,
-          engine: engine,
-          owned: owned,
-          askResponses: asked.add,
-          noResponses: () => none++,
-        );
+    Future<void> drop(List<String> paths) => routeAnalysisDrop(
+      paths,
+      engine: engine,
+      askResponses: asked.add,
+      noResponses: () => none++,
+    );
 
     test('asks about the response files only', () async {
       await drop(['/d/TW.NACB.xml', '/d/wave.mseed']);
@@ -145,8 +121,7 @@ void main() {
       expect((asked.length, none), (0, 1));
     });
 
-    test('does nothing while a question is open, or for no files', () async {
-      await drop(['/d/TW.NACB.xml'], owned: true);
+    test('does nothing for no files', () async {
       await drop(['  ', '']);
       expect(engine.calls, isEmpty);
       expect((asked.length, none), (0, 0));

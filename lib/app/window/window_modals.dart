@@ -9,18 +9,21 @@ import 'package:quakeneko_pocket/features/analysis/presentation/share_image_dial
 import 'package:quakeneko_pocket/features/channel/presentation/channel_details_dialog.dart';
 import 'package:quakeneko_pocket/features/review/presentation/confirm_modals.dart';
 import 'package:quakeneko_pocket/features/settings/presentation/response_import_dialog.dart';
+import 'package:quakeneko_pocket/shared/files/file_intake.dart';
 import 'package:quakeneko_pocket/shared/ui/ui.dart';
 
 /// Asks how to use the response files [paths], from a page over a window.
 ///
-/// A page has no window state of its own to hold the question.
+/// A page has no window state of its own to hold the question. Files that came
+/// from another app are kept until it is closed.
 Future<void> askResponses(BuildContext context, List<String> paths) {
   final engine = context.read<WindowScope>().window;
+  final release = holdFiles(context, paths);
   return showQnModal<void>(
     context,
     builder: (_, close) =>
         ResponseImportDialog(paths: paths, engine: engine, onClose: close),
-  );
+  ).whenComplete(release);
 }
 
 /// The dialog of [modal] in the window of [context].

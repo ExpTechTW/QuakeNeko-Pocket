@@ -25,6 +25,7 @@ import 'package:quakeneko_pocket/features/inspector/presentation/inspector_panel
 import 'package:quakeneko_pocket/features/map/presentation/map_tab.dart';
 import 'package:quakeneko_pocket/features/review/data/system_wave_files.dart';
 import 'package:quakeneko_pocket/features/review/presentation/data_tab.dart';
+import 'package:quakeneko_pocket/features/review/presentation/desk_drops.dart';
 import 'package:quakeneko_pocket/features/review/presentation/desk_top_bar.dart';
 import 'package:quakeneko_pocket/features/review/presentation/history_station_map.dart';
 import 'package:quakeneko_pocket/features/review/presentation/open_desks.dart';
@@ -79,7 +80,10 @@ class _WindowPageState extends State<WindowPage> {
     child: ReviewHandoffPrompts(
       handoff: _windows.handoff,
       host: _windows.host,
-      child: _desk ? _deskShell(context) : _liveShell(context),
+      // The monitor wall takes no files, as on the desktop.
+      child: _desk
+          ? DeskDropRegion(child: _deskShell(context))
+          : _liveShell(context),
     ),
   );
 
