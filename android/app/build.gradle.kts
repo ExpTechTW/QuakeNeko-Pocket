@@ -36,18 +36,22 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
 
+        // Only arm64-v8a and armeabi-v7a. x86_64 is not built for.
+        ndk {
+            abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a"))
+        }
+
         // `flutter build apk --target-platform` arrives as -Ptarget-platform.
         // The Flutter plugin then sets abiFilters to every ABI it knows, so a
         // plugin AAR still packs the others into an APK that flag asked to
-        // keep to one. Override only when the property is set; a build
-        // without it stays the fat debug APK.
+        // keep to one. Override only when the property is set, and only to
+        // one of the two ABIs above.
         val targetPlatform = findProperty("target-platform") as? String
         if (!targetPlatform.isNullOrEmpty()) {
             val abiByPlatform =
                 mapOf(
                     "android-arm" to "armeabi-v7a",
                     "android-arm64" to "arm64-v8a",
-                    "android-x64" to "x86_64",
                 )
             ndk {
                 abiFilters.clear()
