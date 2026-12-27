@@ -41,11 +41,10 @@ android {
             abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a"))
         }
 
-        // `flutter build apk --target-platform` arrives as -Ptarget-platform.
-        // The Flutter plugin then sets abiFilters to every ABI it knows, so a
-        // plugin AAR still packs the others into an APK that flag asked to
-        // keep to one. Override only when the property is set, and only to
-        // one of the two ABIs above.
+        // Flutter 3.50 still names android-x64 when --target-platform is
+        // omitted (`flutter build apk` / `appbundle` defaults). Skipping that
+        // name keeps those default builds working; asking for x86_64 alone
+        // still fails below because no supported ABI remains.
         val targetPlatform = findProperty("target-platform") as? String
         if (!targetPlatform.isNullOrEmpty()) {
             val abiByPlatform =
@@ -56,9 +55,15 @@ android {
             ndk {
                 abiFilters.clear()
                 for (name in targetPlatform.split(',')) {
-                    abiFilters +=
-                        abiByPlatform[name]
-                            ?: error("Unknown target-platform '$name'")
+                    val abi = abiByPlatform[name]
+                    if (abi != null) {
+                        abiFilters += abi
+                    } else if (name != "android-x64") {
+                        error("Unknown target-platform '$name'")
+                    }
+                }
+                if (abiFilters.isEmpty()) {
+                    error("No supported ABI in target-platform '$targetPlatform'")
                 }
             }
         }
