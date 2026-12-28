@@ -46,6 +46,17 @@ run against the wrong SDK announces nothing: it builds, it runs, its tests pass.
 the gates, `gen/` fixtures, strings and licences, `release/` versioning and
 notes, `internal/` pieces other scripts and CI call and nobody runs by hand.
 
+For local packaging, `./version.sh` prompts for `major.minor[.patch]` and an
+optional `+build-number`. It updates `pubspec.yaml`, generated in-app metadata,
+and the ignored `.local-version.json`. Without an explicit build number it uses
+the Git-derived ordinal or the previous local ordinal plus one, whichever is
+higher. Published store ordinals are not checked; supply a higher number when
+uploading to a store. Subsequent `tool/dev/build.sh` calls apply this metadata
+to native versions and generated build info. Delete `.local-version.json` to
+stop applying the override. CI ignores it and keeps deriving versions from
+Git. No commit, tag, build, signing, or upload is performed by the version
+script.
+
 | Do this | Run |
 |---|---|
 | Start the app | `tool/run.sh`, on Windows `tool\run.ps1` (see [Running](#running)) |
@@ -62,6 +73,7 @@ notes, `internal/` pieces other scripts and CI call and nobody runs by hand.
 | Collect the licences of what is in the Rust library, after any change of `rust/Cargo.lock` | `tool/gen/rust_licenses.sh`. Needs Python 3.11. A crate without a licence file needs the text of its licence in `tool/gen/licenses/` |
 | Build for Android | `tool/dev/build.sh {android\|bundle\|android-debug\|android-profile}`. The first two are release builds, signed with `android/key.properties`, or with the debug key when there is none |
 | Build for iOS, unsigned | `tool/dev/build.sh {ios\|ios-sim}`: a release for a device, a debug build for the simulator |
+| Prepare a local package version | `./version.sh` (or `./version.sh 26.1.0+126000999`) |
 | Throw away the build output and resolve again | `tool/dev/clean.sh` |
 | Everything `ci.yml` runs | `tool/check.sh` (see [Before pushing](#before-pushing)) |
 | Before writing any commit | `tool/commit.sh`; the git hooks run it whether you do or not (see [commit.md](commit.md)) |

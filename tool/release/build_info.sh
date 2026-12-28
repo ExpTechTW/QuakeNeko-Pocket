@@ -26,12 +26,14 @@ label=""
 code="0"
 train=""
 date=""
-if version="$(tool/release/version.sh 2>/dev/null)"; then
+if version="$(tool/release/version.sh "$@" 2>/dev/null)"; then
   eval "$version"
   label="${QNP_LABEL:-}"
   code="${QNP_CODE:-0}"
   train="${QNP_TRAIN:-}"
   date="${QNP_DATE:-}"
+elif [[ ${1:-} == --local ]]; then
+  exit 1
 fi
 
 new="$(cat <<EOF
