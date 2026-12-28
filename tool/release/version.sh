@@ -41,6 +41,31 @@
 # Needs full history: run actions/checkout with `fetch-depth: 0`.
 set -euo pipefail
 
+# Local packaging opts in explicitly. CI never reads this override.
+if [[ ${1:-} == --local ]]; then
+  cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+  if [[ -f .local-version.json ]]; then
+    python3 - <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+data = json.loads(Path('.local-version.json').read_text())
+for key, pattern in [('label', r'[0-9]+\.[0-9]+(?:\.[0-9]+)?'),
+                     ('train', r'[0-9]+\.[0-9]+(?:\.[0-9]+)?'),
+                     ('date', r'[0-9]{2}-[0-9]{2}-[0-9]{2}')]:
+    if not isinstance(data.get(key), str) or not re.fullmatch(pattern, data[key]):
+        sys.exit('Invalid local version metadata; run ./version.sh again.')
+if type(data.get('code')) is not int or not 0 < data['code'] <= 2100000000:
+    sys.exit('Invalid local build number; run ./version.sh again.')
+for key in ('label', 'train', 'code', 'date'):
+    print(f'QNP_{key.upper()}={data[key]}')
+PY
+    exit
+  fi
+fi
+
 # The code is a floor plus the commit count. Nothing more: it only has to go
 # up, and one per commit is the smallest step that always does.
 #

@@ -20,6 +20,19 @@ cd "$(repo_root)"
 target="${1:-}"
 shift || true
 
+# Apply the local package version to native metadata and the in-app label.
+local_args=()
+if [[ ${CI:-} != true && -f .local-version.json ]]; then
+  version="$(tool/release/version.sh --local)"
+  eval "$version"
+  export QNP_LABEL QNP_TRAIN QNP_CODE QNP_DATE
+  tool/release/build_info.sh --local
+  local_args=(
+    "--build-name=$QNP_TRAIN"
+    "--build-number=$QNP_CODE"
+  )
+fi
+
 # A debug-signed APK, for installing over a `tool/run.sh` build.
 #
 # Release and debug are signed with different keys, so `adb install -r` refuses
@@ -28,16 +41,16 @@ shift || true
 # anyone iterating on native code) has to hand every build back to a human to
 # install, which is exactly how three rounds of shader fixes reached nobody.
 case "$target" in
-  android)       pinned flutter build apk --release "$@" ;;
-  android-debug) pinned flutter build apk --debug "$@" ;;
-  android-profile) pinned flutter build apk --profile "$@" ;;
-  bundle)  pinned flutter build appbundle --release "$@" ;;
+  android)       pinned flutter build apk --release ${local_args[@]+"${local_args[@]}"} "$@" ;;
+  android-debug) pinned flutter build apk --debug ${local_args[@]+"${local_args[@]}"} "$@" ;;
+  android-profile) pinned flutter build apk --profile ${local_args[@]+"${local_args[@]}"} "$@" ;;
+  bundle)  pinned flutter build appbundle --release ${local_args[@]+"${local_args[@]}"} "$@" ;;
   # No --release: `flutter build ios` is release by default, and hardcoding it
   # would fight the `--debug` the iOS smoke-test build passes.
-  ios)     pinned flutter build ios --no-codesign "$@" ;;
+  ios)     pinned flutter build ios --no-codesign ${local_args[@]+"${local_args[@]}"} "$@" ;;
   # Simulator binaries are not signed either. `--debug` matches the acceptance
   # build; `--no-codesign` is the same rule as the device build above.
-  ios-sim) pinned flutter build ios --simulator --debug --no-codesign "$@" ;;
+  ios-sim) pinned flutter build ios --simulator --debug --no-codesign ${local_args[@]+"${local_args[@]}"} "$@" ;;
   *)
     printf 'usage: tool/dev/build.sh {android|android-debug|android-profile|bundle|ios|ios-sim} [flutter build args]\n' >&2
     exit 2
